@@ -213,6 +213,7 @@ This app supports open repository in external tools listed in the table below.
 | VSCodium                      | YES     | YES   | YES   |
 | Cursor                        | YES     | YES   | YES   |
 | Sublime Text                  | YES     | YES   | YES   |
+| Kate                          | YES     | YES   | YES   |
 | Zed                           | YES     | YES   | YES   |
 | Visual Studio                 | YES     | NO    | NO    |
 

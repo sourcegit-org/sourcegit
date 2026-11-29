@@ -117,6 +117,9 @@ namespace SourceGit.Views
                         }
 
                         menu.Items.Add(item);
+
+                        if (CreateUnrealProjectMenuItem(dupTool, fullpath) is { } unrealProjectItem)
+                            menu.Items.Add(unrealProjectItem);
                     }
                 }
 
@@ -151,6 +154,35 @@ namespace SourceGit.Views
                 menu.Open(button);
                 ev.Handled = true;
             }
+        }
+
+        private static MenuItem CreateUnrealProjectMenuItem(Models.ExternalTool tool, string repositoryPath)
+        {
+            var projects = tool.MakeUnrealProjectLaunchOptions(repositoryPath);
+            if (projects == null || projects.Count == 0)
+                return null;
+
+            var item = new MenuItem();
+            item.Header = App.Text("Repository.OpenIn", $"{tool.Name} (uproject)");
+            item.Icon = new Image { Width = 16, Height = 16, Source = tool.IconImage };
+
+            foreach (var project in projects)
+            {
+                var target = item;
+                if (projects.Count > 1)
+                {
+                    target = new MenuItem { Header = project.Title };
+                    item.Items.Add(target);
+                }
+
+                target.Click += (_, e) =>
+                {
+                    tool.Launch(project.Args);
+                    e.Handled = true;
+                };
+            }
+
+            return item;
         }
 
         private async void OpenStatistics(object _, RoutedEventArgs e)
