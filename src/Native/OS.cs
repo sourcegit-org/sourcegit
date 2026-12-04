@@ -34,6 +34,7 @@ namespace SourceGit.Native
             void OpenInFileManager(string path);
             void OpenBrowser(string url);
             void OpenWithDefaultEditor(string file);
+            void OpenWithChooser(string file);
 
             bool SupportSetSid();
             string GetSetSidExecutable();
@@ -314,6 +315,16 @@ namespace SourceGit.Native
         public static void OpenWithDefaultEditor(string file)
         {
             _backend.OpenWithDefaultEditor(file);
+        }
+
+        /// <summary>
+        ///     Opens a file with a program the user picks. Only Windows has a per-file chooser
+        ///     (the shell's "Open with" dialog); the other backends fall back to the registered
+        ///     default program and say so, because they cannot list candidate applications here.
+        /// </summary>
+        public static void OpenWithChooser(string file)
+        {
+            _backend.OpenWithChooser(file);
         }
 
         public static string GetAbsPath(string root, string sub)

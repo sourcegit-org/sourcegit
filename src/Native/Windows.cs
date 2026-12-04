@@ -220,6 +220,27 @@ namespace SourceGit.Native
             Process.Start(start);
         }
 
+        public void OpenWithChooser(string file)
+        {
+            // Windows is the only platform with a real per-file chooser: the shell's "Open with"
+            // dialog (openas verb). If a shell registration is missing the verb cannot start,
+            // so fall back to the registered default program instead of doing nothing.
+            try
+            {
+                Process.Start(new ProcessStartInfo(new FileInfo(file).FullName)
+                {
+                    UseShellExecute = true,
+                    Verb = "openas",
+                    CreateNoWindow = true,
+                });
+            }
+            catch (Exception e)
+            {
+                Models.Notification.Send(string.Empty, $"无法打开“打开方式”对话框，改用默认程序: {e.Message}");
+                OpenWithDefaultEditor(file);
+            }
+        }
+
         public bool SupportSetSid()
         {
             return false;
