@@ -55,6 +55,13 @@
                     Data="{StaticResource Icons.Repositories}"
                     Fill="{DynamicResource Brush.FG1}"
                     IsVisible="{Binding IsRepository}"/>
+              <!-- File of the working copy (tracked or untracked, never ignored). It has no tab
+                   and no status: it can only be handed to an external program from its menu. -->
+              <Path Width="14" Height="14"
+                    VerticalAlignment="Center"
+                    Data="{StaticResource Icons.File}"
+                    Fill="{DynamicResource Brush.FG2}"
+                    IsVisible="{Binding IsFile}"/>
               <TextBlock Text="{Binding Name}"
                          VerticalAlignment="Center"
                          MaxWidth="132"

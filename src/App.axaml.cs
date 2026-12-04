@@ -62,10 +62,16 @@ namespace SourceGit
             builder.UsePlatformDetect();
             builder.LogToTrace();
             builder.WithInterFont();
-            builder.With(new FontManagerOptions()
+            // Only set when the platform has a family that is guaranteed to exist; an
+            // unresolvable name makes Avalonia fail to build the default glyph typeface.
+            var defaultFamily = Models.PlatformFonts.PrimaryFamily;
+            if (!string.IsNullOrEmpty(defaultFamily))
             {
-                DefaultFamilyName = Models.PlatformFonts.PrimaryFamily
-            });
+                builder.With(new FontManagerOptions()
+                {
+                    DefaultFamilyName = defaultFamily
+                });
+            }
             builder.ConfigureFonts(manager =>
             {
                 var monospace = new EmbeddedFontCollection(

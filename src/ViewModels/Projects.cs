@@ -660,7 +660,7 @@ namespace SourceGit.ViewModels
 
         private static void SortChildren(ProjectTreeNode node)
         {
-            var sorted = node.Children.OrderBy(c => c.IsRepository ? 1 : 0)
+            var sorted = node.Children.OrderBy(c => c.IsRepository ? 1 : (c.IsFile ? 2 : 0))
                 .ThenBy(c => c.Name, StringComparer.CurrentCultureIgnoreCase)
                 .ToList();
 
@@ -707,6 +707,12 @@ namespace SourceGit.ViewModels
         {
             foreach (var child in node.Children)
             {
+                // The file layer is deliberately skipped: "expand all" is about the repository
+                // skeleton, and materialising every file of every repository at once is exactly
+                // what the lazy per-repository expansion exists to avoid.
+                if (child.InFileLayer)
+                    continue;
+
                 child.IsExpanded = expanded;
                 ApplyExpandedRecursive(child, expanded);
             }
@@ -716,6 +722,9 @@ namespace SourceGit.ViewModels
         {
             foreach (var child in node.Children)
             {
+                if (child.InFileLayer)
+                    continue;
+
                 if (!string.IsNullOrEmpty(child.FullPath))
                     keys.Add(Models.RepositoryScanner.Key(child.FullPath));
 
@@ -729,6 +738,11 @@ namespace SourceGit.ViewModels
                 return;
 
             if (sender is not ProjectTreeNode node || string.IsNullOrEmpty(node.FullPath))
+                return;
+
+            // File-layer nodes are transient: their expand state must never leak into
+            // projects.json, or the next start would try to restore paths that no longer exist.
+            if (node.InFileLayer || node.IsFile)
                 return;
 
             var key = Models.RepositoryScanner.Key(node.FullPath);

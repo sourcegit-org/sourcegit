@@ -308,6 +308,18 @@ namespace SourceGit.Views
         private void UpdateRemoveButton()
         {
             var node = Tree.SelectedItem as ViewModels.ProjectTreeNode;
+
+            // Files and the directories derived from the file list live only in the view; they
+            // are not part of projects.json, so there is nothing to remove and the button says
+            // so by going flat instead of pretending it would delete something.
+            if (node != null && (node.IsFile || node.InFileLayer))
+            {
+                RemoveButton.Content = "移除";
+                RemoveButton.IsEnabled = false;
+                return;
+            }
+
+            RemoveButton.IsEnabled = true;
             RemoveButton.Content = node == null ? "移除" : GetRemoveLabel(node);
         }
 
@@ -365,6 +377,23 @@ namespace SourceGit.Views
         {
             NodeMenu.Items.Clear();
 
+            // The file layer is a read-only peek into the working copy: a file has no tab, no
+            // status and no removal, only the two ways to hand it to something outside the app.
+            if (node.IsFile)
+            {
+                AddItem("用外部程序打开…", () => Native.OS.OpenWithChooser(node.FullPath));
+                AddItem("在文件管理器打开", () => Native.OS.OpenInFileManager(node.FullPath));
+                AddTaskItem("复制路径", () => CopyPathAsync(node.FullPath));
+                return;
+            }
+
+            if (node.InFileLayer)
+            {
+                AddItem("在文件管理器打开", () => Native.OS.OpenInFileManager(node.FullPath));
+                AddTaskItem("复制路径", () => CopyPathAsync(node.FullPath));
+                return;
+            }
+
             var projectNode = FindProjectNode(node);
 
             if (node.IsRepository)
@@ -372,6 +401,7 @@ namespace SourceGit.Views
                 AddItem("打开", node.Open);
                 AddItem("在文件管理器打开", () => Native.OS.OpenInFileManager(node.FullPath));
                 AddItem("在终端打开", () => Native.OS.OpenTerminal(node.FullPath));
+                AddTaskItem("刷新文件列表", () => node.ReloadFileLayerAsync());
                 AddTaskItem("复制路径", () => CopyPathAsync(node.FullPath));
                 AddSeparator();
             }

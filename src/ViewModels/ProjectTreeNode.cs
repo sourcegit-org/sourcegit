@@ -7,9 +7,10 @@ using CommunityToolkit.Mvvm.ComponentModel;
 namespace SourceGit.ViewModels
 {
     /// <summary>
-    ///     Node of the left-side project tree. Three kinds of nodes exist:
-    ///     project (container), directory (only kept when it leads to repositories) and
-    ///     repository (double-click opens a regular repository tab).
+    ///     Node of the left-side project tree. Four kinds of nodes exist:
+    ///     project (container), directory (only kept when it leads to repositories),
+    ///     repository (double-click opens a regular repository tab) and file (lives in the
+    ///     lazily built file layer below a repository and only ever opens externally).
     /// </summary>
     public class ProjectTreeNode : ObservableObject
     {
@@ -46,18 +47,55 @@ namespace SourceGit.ViewModels
         }
 
         /// <summary>
-        ///     An intermediate directory: neither the project container nor a repository.
+        ///     An intermediate directory: neither the project container, a repository nor a file.
         ///     Used by the view to pick the folder icon instead of the repository icon.
         /// </summary>
         public bool IsDirectory
         {
-            get => !IsProject && !_isRepository;
+            get => !IsProject && !_isRepository && !_isFile;
         }
+
+        /// <summary>
+        ///     A real file below a repository. Such a node never opens a tab: it exists so the
+        ///     working copy can be browsed in place, and the only action on it is the context
+        ///     menu handing the path to an external program.
+        /// </summary>
+        public bool IsFile
+        {
+            get => _isFile;
+            set
+            {
+                if (SetProperty(ref _isFile, value))
+                    OnPropertyChanged(nameof(IsDirectory));
+            }
+        }
+
+        /// <summary>
+        ///     True for every node that belongs to the file layer of a repository (both the
+        ///     derived directories and the files themselves). Such nodes are created lazily,
+        ///     are never persisted in projects.json and are skipped by "expand/collapse all".
+        /// </summary>
+        public bool InFileLayer
+        {
+            get;
+            set;
+        } = false;
+
+        /// <summary>Repository this file-layer node belongs to; null outside the file layer.</summary>
+        public string RepositoryPath
+        {
+            get;
+            set;
+        } = string.Empty;
 
         public bool IsExpanded
         {
             get => _isExpanded;
-            set => SetProperty(ref _isExpanded, value);
+            set
+            {
+                if (SetProperty(ref _isExpanded, value) && value)
+                    _ = LoadFileLayerAsync();
+            }
         }
 
         public ProjectTreeNode Parent
@@ -171,10 +209,79 @@ namespace SourceGit.ViewModels
                 App.GetLauncher().OpenRepositoryInTab(_fullPath, null);
         }
 
+        /// <summary>
+        ///     Reads the repository's visible file list on its first expansion and builds the whole
+        ///     file layer from it in one pass.
+        ///
+        ///     Every directory node must be created together with its children, because Avalonia's
+        ///     TreeViewItem decides whether a row is expandable from the collection it was bound to:
+        ///     a directory whose children only arrive after the user clicks a not-yet-existing
+        ///     expander can never be opened. Eager node building costs plain objects only — git runs
+        ///     once per repository and the view still creates rows only for expanded branches.
+        /// </summary>
+        private async System.Threading.Tasks.Task LoadFileLayerAsync()
+        {
+            if (!_isRepository || _fileLayerLoaded || _fileLayerLoading)
+                return;
+
+            if (!Directory.Exists(_fullPath))
+                return;
+
+            _fileLayerLoading = true;
+            try
+            {
+                var index = await Models.RepositoryFileIndex.BuildAsync(_fullPath, System.Threading.CancellationToken.None);
+                foreach (var child in index.Children)
+                    Children.Add(CreateFileNode(child, this, _fullPath));
+
+                _fileLayerLoaded = true;
+            }
+            catch (System.Exception e)
+            {
+                Models.Notification.Send(_fullPath, $"读取文件列表失败: {e.Message}", true);
+            }
+            finally
+            {
+                _fileLayerLoading = false;
+            }
+        }
+
+        private static ProjectTreeNode CreateFileNode(Models.RepositoryFileNode source, ProjectTreeNode parent, string repoPath)
+        {
+            var node = new ProjectTreeNode
+            {
+                Name = source.Name,
+                FullPath = source.FullPath,
+                Parent = parent,
+                InFileLayer = true,
+                IsFile = !source.IsDirectory,
+                RepositoryPath = repoPath,
+            };
+
+            foreach (var child in source.Children)
+                node.Children.Add(CreateFileNode(child, node, repoPath));
+
+            return node;
+        }
+
+        /// <summary>Drops the cached file layer and rebuilds it (used by the context menu).</summary>
+        public async System.Threading.Tasks.Task ReloadFileLayerAsync()
+        {
+            if (!_isRepository)
+                return;
+
+            _fileLayerLoaded = false;
+            Children.Clear();
+            await LoadFileLayerAsync();
+        }
+
         private string _name = string.Empty;
         private string _fullPath = string.Empty;
         private bool _isRepository = false;
+        private bool _isFile = false;
         private bool _isExpanded = false;
+        private bool _fileLayerLoaded = false;
+        private bool _fileLayerLoading = false;
         private Models.DirtyState _status = Models.DirtyState.None;
         private int _dirtyRepositories = 0;
         private int _localChanges = 0;

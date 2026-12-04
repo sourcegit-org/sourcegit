@@ -27,7 +27,9 @@ namespace SourceGit.Models
                 if (OperatingSystem.IsMacOS())
                     return "Helvetica Neue,PingFang SC";
 
-                return "Noto Sans,Noto Sans CJK SC,Source Han Sans SC,DejaVu Sans";
+                // Linux: only family names that really exist in fontconfig are listed. "Noto Sans"
+                // is a fontconfig alias, not a family, so it must not lead the chain.
+                return "Noto Sans CJK SC,Source Han Sans SC,DejaVu Sans";
             }
         }
 
@@ -50,13 +52,23 @@ namespace SourceGit.Models
         }
 
         /// <summary>
-        ///     Family used for controls that do not set a font themselves (Avalonia's
-        ///     FontManagerOptions only takes a single name, so this is the first family above).
+        ///     Family handed to Avalonia's FontManagerOptions, which is the default for controls
+        ///     that set no font of their own.
+        ///
+        ///     Windows and macOS ship one guaranteed system family, so a single name is safe there.
+        ///     Linux has no such guarantee: "Noto Sans" is not a real family on hosts that only
+        ///     install Noto Sans CJK, and Avalonia then fails to build a glyph typeface for the
+        ///     default (the failure surfaces deep inside the compositor and kills the window). So
+        ///     Linux returns empty and Avalonia falls back to the fontconfig default, while the
+        ///     UI keeps its explicit family chain through the Fonts.Default resource.
         /// </summary>
         public static string PrimaryFamily
         {
             get
             {
+                if (OperatingSystem.IsLinux())
+                    return string.Empty;
+
                 var comma = DefaultFamily.IndexOf(',');
                 return comma < 0 ? DefaultFamily : DefaultFamily.Substring(0, comma).Trim();
             }
