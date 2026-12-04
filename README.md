@@ -274,6 +274,8 @@ dotnet build
 dotnet run --project src/SourceGit.csproj
 ```
 
+For application test commands, coverage reports, and CI details, see [Testing](tests/README.md).
+
 Thanks to all the people who contribute.
 
 [![Contributors](https://contrib.rocks/image?repo=sourcegit-org/sourcegit&columns=20)](https://github.com/sourcegit-org/sourcegit/graphs/contributors)

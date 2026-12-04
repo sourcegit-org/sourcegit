@@ -1,0 +1,39 @@
+{
+  "codeCoverage": {
+    "Configuration": {
+      "IncludeTestAssembly": false,
+      "ExcludeAssembliesWithoutSources": "None",
+      "CodeCoverage": {
+        "SkipAutoProperties": false,
+        "ModulePaths": {
+          "mergeDefaults": false,
+          "Include": ["(^|.*[\\\\/])SourceGit\\.dll$"],
+          "Exclude": []
+        },
+        "Attributes": {
+          "mergeDefaults": false,
+          "Exclude": [
+            "^System\\.Diagnostics\\.CodeAnalysis\\.ExcludeFromCodeCoverageAttribute$",
+            "^System\\.CodeDom\\.Compiler\\.GeneratedCodeAttribute$"
+          ]
+        },
+        "Functions": {
+          "mergeDefaults": false,
+          "Exclude": []
+        },
+        "Sources": {
+          "mergeDefaults": false,
+          "Exclude": []
+        },
+        "CompanyNames": {
+          "mergeDefaults": false,
+          "Exclude": []
+        },
+        "PublicKeyTokens": {
+          "mergeDefaults": false,
+          "Exclude": []
+        }
+      }
+    }
+  }
+}

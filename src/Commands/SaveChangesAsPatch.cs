@@ -54,7 +54,7 @@ namespace SourceGit.Commands
             var starter = new ProcessStartInfo();
             starter.WorkingDirectory = repo;
             starter.FileName = Native.OS.GitExecutable;
-            starter.Arguments = $"diff --no-color --no-ext-diff --ignore-cr-at-eol --unified=4 {opt}";
+            starter.Arguments = $"diff --binary --no-color --no-ext-diff --ignore-cr-at-eol --unified=4 {opt}";
             starter.UseShellExecute = false;
             starter.CreateNoWindow = true;
             starter.WindowStyle = ProcessWindowStyle.Hidden;
@@ -62,10 +62,14 @@ namespace SourceGit.Commands
 
             try
             {
+                var startPosition = writer.Position;
                 using var proc = Process.Start(starter)!;
                 await proc.StandardOutput.BaseStream.CopyToAsync(writer).ConfigureAwait(false);
                 await proc.WaitForExitAsync().ConfigureAwait(false);
-                return proc.ExitCode == 0;
+                // --no-index returns 1 for differences, but also for access errors with no patch.
+                // Only count output from this command, since earlier selections share the writer.
+                return proc.ExitCode == 0 ||
+                    (proc.ExitCode == 1 && opt.IsNoIndex && writer.Position > startPosition);
             }
             catch (Exception e)
             {

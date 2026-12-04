@@ -10,6 +10,9 @@ jobs:
   build:
     name: Build
     uses: ./.github/workflows/build.yml
+  tests:
+    name: Tests
+    uses: ./.github/workflows/test.yml
   version:
     name: Prepare version string
     runs-on: ubuntu-latest
@@ -22,7 +25,7 @@ jobs:
         id: version
         run: echo "version=$(cat VERSION)" >> "$GITHUB_OUTPUT"
   package:
-    needs: [build, version]
+    needs: [build, tests, version]
     name: Package
     uses: ./.github/workflows/package.yml
     with:

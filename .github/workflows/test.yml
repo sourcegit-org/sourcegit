@@ -1,0 +1,70 @@
+name: Tests
+on:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+env:
+  AVALONIA_TELEMETRY_OPTOUT: '1'
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  TESTINGPLATFORM_TELEMETRY_OPTOUT: '1'
+
+jobs:
+  test:
+    name: App tests (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Checkout sources
+        uses: actions/checkout@v6
+        with:
+          submodules: true
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+      - name: Run all application tests with coverage
+        run: dotnet test --project tests/SourceGit.Tests/SourceGit.Tests.csproj --configuration Release -p:DisableAOT=true --report-trx --report-trx-filename sourcegit.trx --results-directory TestResults --coverage --coverage-output-format cobertura --coverage-output coverage.cobertura.xml
+      - name: Summarize full-suite coverage
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $reports = @(Get-ChildItem -LiteralPath TestResults -Filter 'coverage.cobertura.xml' -File)
+          if ($reports.Count -ne 1) { throw "Expected one application coverage report, found $($reports.Count)." }
+          [xml] $coverage = Get-Content -LiteralPath $reports[0].FullName -Raw
+          [xml] $results = Get-Content -LiteralPath TestResults/sourcegit.trx -Raw
+          $counts = $results.TestRun.ResultSummary.Counters
+          $linesCovered = [long] $coverage.DocumentElement.GetAttribute('lines-covered')
+          $linesValid = [long] $coverage.DocumentElement.GetAttribute('lines-valid')
+          $branchesCovered = [long] $coverage.DocumentElement.GetAttribute('branches-covered')
+          $branchesValid = [long] $coverage.DocumentElement.GetAttribute('branches-valid')
+          if ($linesValid -le 0 -or $branchesValid -le 0) { throw 'Application coverage is empty.' }
+          $culture = [Globalization.CultureInfo]::InvariantCulture
+          $linePercent = ($linesCovered / $linesValid).ToString('P2', $culture)
+          $branchPercent = ($branchesCovered / $branchesValid).ToString('P2', $culture)
+          $summary = @"
+          ## Application test coverage
+
+          Tests: $($counts.passed) / $($counts.total) passed.
+
+          | Metric | Covered / total | Coverage |
+          | --- | ---: | ---: |
+          | Lines | $linesCovered / $linesValid | $linePercent |
+          | Branches | $branchesCovered / $branchesValid | $branchPercent |
+          "@
+          $summary | Set-Content -LiteralPath TestResults/coverage-summary.md
+          $summary | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+          Write-Output $summary
+      - name: Upload test results, coverage, and rendered frames
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: tests-${{ matrix.os }}
+          path: |
+            TestResults/
+            tests/SourceGit.Tests/bin/Release/net10.0/TestScreenshots/
