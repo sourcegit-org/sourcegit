@@ -42,8 +42,8 @@
             </MultiBinding>
           </Popup.IsOpen>
 
-          <Border Margin="8" VerticalAlignment="Top" Effect="drop-shadow(0 0 8 #80000000)">
-            <Border Padding="4"
+          <Border Margin="8" VerticalAlignment="Top">
+            <Border BoxShadow="0 0 8 0 #80000000" Padding="4"
                     BorderThickness="1" BorderBrush="{DynamicResource Brush.PopupBorder}"
                     Background="{DynamicResource Brush.Popup}"
                     CornerRadius="4">

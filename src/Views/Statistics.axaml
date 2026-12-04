@@ -240,10 +240,9 @@
                         ClipToBounds="False">
           <ContentControl.DataTemplates>
             <DataTemplate DataType="v:PieChartToolTip">
-              <Border BorderThickness="1"
+              <Border BoxShadow="0 0 12 0 #80000000" BorderThickness="1"
                       BorderBrush="{DynamicResource Brush.PopupBorder}"
                       Background="{DynamicResource Brush.Popup}"
-                      Effect="drop-shadow(0 0 12 #80000000)"
                       CornerRadius="4">
                 <StackPanel Margin="8" Orientation="Vertical">
                   <StackPanel Orientation="Horizontal">

@@ -163,8 +163,8 @@
             Background="Transparent"
             IsVisible="{Binding CommandPalette, Converter={x:Static ObjectConverters.IsNotNull}}"
             PointerPressed="OnCloseCommandPalette">
-      <Border Width="420" HorizontalAlignment="Center" VerticalAlignment="Center" Effect="drop-shadow(0 0 12 #60000000)">
-        <Border Background="{DynamicResource Brush.Popup}"
+      <Border Width="420" HorizontalAlignment="Center" VerticalAlignment="Center">
+        <Border BoxShadow="0 0 12 0 #60000000" Background="{DynamicResource Brush.Popup}"
                 BorderThickness="1" BorderBrush="{DynamicResource Brush.PopupBorder}"
                 CornerRadius="8">
           <ContentControl Margin="16,10,16,12" Content="{Binding CommandPalette}">

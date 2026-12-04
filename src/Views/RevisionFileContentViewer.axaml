@@ -40,8 +40,8 @@
 
     <DataTemplate DataType="m:RevisionImageFile">
       <Grid RowDefinitions="*,Auto" Margin="0,8" VerticalAlignment="Center" HorizontalAlignment="Center">
-        <Border Grid.Row="0" HorizontalAlignment="Center" Effect="drop-shadow(0 0 8 #A0000000)">
-          <Border Background="{DynamicResource Brush.Window}">
+        <Border Grid.Row="0" HorizontalAlignment="Center">
+          <Border BoxShadow="0 0 8 0 #A0000000" Background="{DynamicResource Brush.Window}">
             <Border BorderThickness="1" BorderBrush="{DynamicResource Brush.Border1}" Margin="8">
               <v:ImageView Image="{Binding Image}"/>
             </Border>

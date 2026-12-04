@@ -128,8 +128,8 @@
                   Cursor="BottomRightCorner"
                   Tag="{x:Static WindowEdge.SouthEast}"/>
 
-          <Grid Margin="{TemplateBinding Padding}" Effect="drop-shadow(0 0 12 #60000000)">
-            <Border x:Name="PART_ContentRoot"
+          <Grid Margin="{TemplateBinding Padding}">
+            <Border BoxShadow="0 0 12 0 #60000000" x:Name="PART_ContentRoot"
                     Background="{DynamicResource Brush.Window}"
                     BorderBrush="{DynamicResource Brush.WindowBorder}"
                     BorderThickness="1"
@@ -198,8 +198,8 @@
     <Setter Property="TextBlock.TextDecorations" Value=""/>
     <Setter Property="Template">
       <ControlTemplate>
-        <Grid Margin="8" Effect="drop-shadow(0 0 8 #60000000)">
-          <Border Padding="8,6"
+        <Grid Margin="8">
+          <Border BoxShadow="0 0 8 0 #60000000" Padding="8,6"
                   CornerRadius="4"
                   Background="{DynamicResource Brush.Popup}"
                   BorderBrush="{DynamicResource Brush.PopupBorder}"
@@ -226,8 +226,8 @@
 
     <Setter Property="Template">
       <ControlTemplate>
-        <Grid Margin="4" Effect="drop-shadow(0 0 4 #80000000)">
-          <Border Name="LayoutRoot"
+        <Grid Margin="4">
+          <Border BoxShadow="0 0 4 0 #80000000" Name="LayoutRoot"
                   Padding="12"
                   Background="{DynamicResource Brush.Popup}"
                   BorderThickness="1"
@@ -769,8 +769,8 @@
     <Setter Property="VerticalOffset" Value="-6"/>
     <Setter Property="Template">
       <ControlTemplate>
-        <Grid Margin="6" Effect="drop-shadow(0 0 6 #80000000)">
-          <Border BorderThickness="1"
+        <Grid Margin="6">
+          <Border BoxShadow="0 0 6 0 #80000000" BorderThickness="1"
                   BorderBrush="{DynamicResource Brush.PopupBorder}"
                   Background="{DynamicResource Brush.Popup}"
                   CornerRadius="{TemplateBinding CornerRadius}"
@@ -794,8 +794,8 @@
   <Style Selector="MenuFlyoutPresenter">
     <Setter Property="Template">
       <ControlTemplate>
-        <Grid Margin="4" Effect="drop-shadow(0 0 4 #80000000)">
-          <Border Name="LayoutRoot"
+        <Grid Margin="4">
+          <Border BoxShadow="0 0 4 0 #80000000" Name="LayoutRoot"
                   Background="{DynamicResource Brush.Popup}"
                   BorderBrush="{DynamicResource Brush.PopupBorder}"
                   BorderThickness="1"
@@ -907,8 +907,8 @@
                  HorizontalOffset="-4"
                  VerticalOffset="-4"
                  IsOpen="{TemplateBinding IsSubMenuOpen, Mode=TwoWay}">
-            <Grid Margin="6" Effect="drop-shadow(0 0 6 #80000000)">
-              <Border Padding="8,4"
+            <Grid Margin="6">
+              <Border BoxShadow="0 0 6 0 #80000000" Padding="8,4"
                       MaxHeight="400"
                       BorderThickness="1" BorderBrush="{DynamicResource Brush.PopupBorder}"
                       Background="{DynamicResource Brush.Popup}"

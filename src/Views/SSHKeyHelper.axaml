@@ -158,9 +158,8 @@
           <DataTemplate DataType="vm:SSHKeyGenerator">
             <Grid Background="Transparent">
               <Border HorizontalAlignment="Center" VerticalAlignment="Top"
-                      Background="Transparent"
-                      Effect="drop-shadow(0 0 8 #8F000000)">
-                <Border Width="500"
+                      Background="Transparent">
+                <Border BoxShadow="0 0 8 0 #8F000000" Width="500"
                         Background="{DynamicResource Brush.Popup}"
                         BorderThickness="1,0,1,1" BorderBrush="{DynamicResource Brush.PopupBorder}"
                         CornerRadius="0,0,8,8">
