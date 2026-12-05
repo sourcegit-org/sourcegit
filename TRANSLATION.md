@@ -6,6 +6,8 @@ This document shows the translation status of each locale file in the repository
 
 ### ![en_US](https://img.shields.io/badge/en__US-%E2%88%9A-brightgreen)
 
+### ![ar__SA](https://img.shields.io/badge/ar__SA-%E2%88%9A-brightgreen)
+
 ### ![ca__ES](https://img.shields.io/badge/ca__ES-97.90%25-yellow)
 
 <details>
