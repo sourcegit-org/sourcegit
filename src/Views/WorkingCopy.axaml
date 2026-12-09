@@ -169,11 +169,7 @@
       </Grid>
 
       <!-- Splitter -->
-      <GridSplitter Grid.Row="2"
-                    MinHeight="1"
-                    HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
-                    Background="{DynamicResource Brush.Border0}"
-                    Focusable="False"/>
+      <GridSplitter Grid.Row="2"/>
 
       <!-- Staged -->
       <Grid Grid.Row="3" RowDefinitions="27,*">
@@ -231,12 +227,8 @@
     </Grid>
 
     <GridSplitter Grid.Column="1"
-                  MinWidth="1"
-                  HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
-                  Background="Transparent"
                   BorderThickness="1,0,0,0"
-                  BorderBrush="{DynamicResource Brush.Border0}"
-                  Focusable="False"/>
+                  BorderBrush="{DynamicResource Brush.Border0}"/>
 
     <!-- Right -->
     <Grid Grid.Column="2" Margin="4,4,6,0">
@@ -272,10 +264,7 @@
       </Grid>
 
       <!-- Splitter -->
-      <GridSplitter Grid.Row="1" MinHeight="1"
-                    HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
-                    Background="Transparent"
-                    Focusable="False"/>
+      <GridSplitter Grid.Row="1"/>
 
       <!-- Commit Message -->
       <v:CommitMessageToolBox Grid.Row="2"

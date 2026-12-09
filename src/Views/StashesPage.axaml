@@ -135,7 +135,7 @@
                                     ViewMode="{Binding Source={x:Static vm:Preferences.Instance}, Path=ChangeViewMode, Mode=TwoWay}"/>
         </Grid>
       </Border>
-
+      
       <!-- View Changes -->
       <Border Grid.Row="4" Background="{DynamicResource Brush.Contents}">
         <v:ChangeCollectionView ViewMode="{Binding Source={x:Static vm:Preferences.Instance}, Path=ChangeViewMode, Mode=OneWay}"
@@ -148,12 +148,8 @@
     </Grid>
 
     <GridSplitter Grid.Column="1"
-                  MinWidth=".5"
-                  HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
-                  Background="Transparent"
                   BorderThickness="1,0,0,0"
-                  BorderBrush="{DynamicResource Brush.Border0}"
-                  Focusable="False"/>
+                  BorderBrush="{DynamicResource Brush.Border0}"/>
 
     <!-- Right -->
     <Grid Grid.Column="2" Margin="4,4,6,4">
