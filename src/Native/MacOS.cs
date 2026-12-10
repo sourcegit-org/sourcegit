@@ -132,6 +132,14 @@ namespace SourceGit.Native
             Process.Start("open", file.Quoted());
         }
 
+        public void OpenWithChooser(string file)
+        {
+            // macOS has no per-file chooser, only the "Open With" list inside Finder's context
+            // menu. Reveal the file and tell the user where to pick the program.
+            Models.Notification.Send(string.Empty, "macOS 没有“打开方式”对话框，已在 Finder 中显示该文件；请在其右键菜单里选择程序。");
+            OpenInFileManager(file);
+        }
+
         public bool SupportSetSid()
         {
             return File.Exists(_setsidExecutable);
