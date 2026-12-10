@@ -12,6 +12,8 @@ using Avalonia.Controls;
 using Avalonia.Platform;
 using Avalonia.Threading;
 
+using Microsoft.Win32;
+
 namespace SourceGit.Native
 {
     [SupportedOSPlatform("windows")]
@@ -157,6 +159,7 @@ namespace SourceGit.Native
             finder.Cursor(() => Path.Combine(localAppDataDir, @"Programs\Cursor\Cursor.exe"));
             finder.FindJetBrainsFromToolbox(() => Path.Combine(localAppDataDir, @"JetBrains\Toolbox"));
             finder.SublimeText(FindSublimeText);
+            finder.Kate(FindKate);
             finder.Zed(FindZed);
             return finder.Tools;
         }
@@ -416,6 +419,31 @@ namespace SourceGit.Native
             {
                 // Just ignore.
             }
+        }
+
+        private string FindKate()
+        {
+            var registryLocations = new[]
+            {
+                (RegistryHive.CurrentUser, RegistryView.Default),
+                (RegistryHive.LocalMachine, RegistryView.Registry64),
+                (RegistryHive.LocalMachine, RegistryView.Registry32),
+            };
+
+            foreach (var (hive, view) in registryLocations)
+            {
+                using var baseKey = RegistryKey.OpenBaseKey(hive, view);
+                using var kate = baseKey.OpenSubKey(@"SOFTWARE\KDE\Kate");
+                if (kate?.GetValue("Install_Dir") is not string installDir || !Path.IsPathFullyQualified(installDir))
+                    continue;
+
+                var executable = Path.Combine(installDir, "bin", "kate.exe");
+                if (File.Exists(executable))
+                    return executable;
+            }
+
+            var findInPath = new StringBuilder("kate.exe", 512);
+            return PathFindOnPath(findInPath, null) ? findInPath.ToString() : string.Empty;
         }
 
         private string FindZed()
