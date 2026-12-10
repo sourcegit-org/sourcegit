@@ -172,6 +172,12 @@ For `OpenAI`:
 
 * `Server` must be `https://api.openai.com/v1`
 
+For `Nodecode` ([docs](https://nodecode.ai/docs/cyber), memory-only ZDR):
+
+* `Server` should be `https://api.nodecode.ai/v1`
+* `API Key` should be a Nodecode API key (prefixed with `sk-nc-`)
+* Set `Model` to `nodecode-cyber-v1`
+
 For `OrcaRouter`:
 
 * `Server` should be `https://api.orcarouter.ai/v1`
