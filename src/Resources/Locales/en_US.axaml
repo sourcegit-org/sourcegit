@@ -34,6 +34,7 @@
   <x:String x:Key="Text.AGit.CreatePullRequest.TopicAsPushOption" xml:space="preserve">Send topic as push option (-o topic=...)</x:String>
   <x:String x:Key="Text.AGit.CreatePullRequest.Track" xml:space="preserve">Track the pull request (pull and push to update it)</x:String>
   <x:String x:Key="Text.AGit.Documentation" xml:space="preserve">AGit-Flow Documentation</x:String>
+  <x:String x:Key="Text.AGit.Init" xml:space="preserve">Initialize AGit-Flow</x:String>
   <x:String x:Key="Text.AGit.OpenPullRequest" xml:space="preserve">Open Pull Request $#{0}$ in Browser</x:String>
   <x:String x:Key="Text.AGit.PullFromPullRequest" xml:space="preserve">Pull from Pull Request $#{0}$...</x:String>
   <x:String x:Key="Text.AGit.PullFromPullRequest.From" xml:space="preserve">Pull Request:</x:String>

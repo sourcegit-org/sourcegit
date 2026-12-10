@@ -461,6 +461,31 @@ namespace SourceGit.Views
 
             var hasRemotes = repo.Remotes.Count > 0;
 
+            var menu = new ContextMenu();
+            menu.Placement = PlacementMode.BottomEdgeAlignedLeft;
+
+            // Like Git-Flow, AGit-flow is opted in per repository: set `push.default=upstream` (--local),
+            // then ask for a pull request that the current branch will track.
+            if (!repo.IsAGitFlowEnabled())
+            {
+                var init = new MenuItem();
+                init.Header = App.Text("AGit.Init");
+                init.Icon = this.CreateMenuIcon("Icons.Init");
+                init.Click += async (_, e) =>
+                {
+                    e.Handled = true;
+                    await repo.SetAGitPushDefaultUpstreamAsync(false, true);
+
+                    // Skip the pull request when the current branch can't track one, or already does.
+                    if (repo.IsAGitFlowEnabled() && hasRemotes && repo.CurrentBranch is { IsDetachedHead: false, AGitLink: null } && repo.CanCreatePopup())
+                        repo.ShowPopup(new ViewModels.AGitCreatePullRequest(repo, null) { Track = true });
+                };
+
+                menu.Items.Add(init);
+                menu.Open(control);
+                return;
+            }
+
             var createPullRequest = new MenuItem();
             createPullRequest.Header = App.Text("AGit.CreatePullRequest");
             createPullRequest.Icon = this.CreateMenuIcon("Icons.CreatePR");
@@ -472,8 +497,6 @@ namespace SourceGit.Views
                 e.Handled = true;
             };
 
-            var menu = new ContextMenu();
-            menu.Placement = PlacementMode.BottomEdgeAlignedLeft;
             menu.Items.Add(createPullRequest);
 
             var current = repo.CurrentBranch;

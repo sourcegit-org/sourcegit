@@ -626,6 +626,15 @@ namespace SourceGit.ViewModels
                 _branches.Find(x => x.IsLocal && x.Name.Equals(GitFlow.DevelopmentBranch, StringComparison.Ordinal)) != null;
         }
 
+        /// <summary>
+        ///     AGit-flow is opted in per repository ("Initialize AGit-Flow") with `git config --local push.default upstream`,
+        ///     which the Forgejo documentation asks for once per repository.
+        /// </summary>
+        public bool IsAGitFlowEnabled()
+        {
+            return _isAGitFlowEnabled;
+        }
+
         public Models.GitFlowBranchType GetGitFlowType(Models.Branch b)
         {
             if (!IsGitFlowEnabled())
@@ -753,6 +762,10 @@ namespace SourceGit.ViewModels
                 var config = await new Commands.Config(FullPath).ReadAllAsync().ConfigureAwait(false);
                 _hasAllowedSignersFile = config.TryGetValue("gpg.ssh.allowedsignersfile", out var allowedSignersFile) && !string.IsNullOrEmpty(allowedSignersFile);
                 GitFlow.Parse(config);
+
+                // `git config -l` merges all scopes, so read the repository scope alone.
+                // shortcut: read here only (like Git-Flow), so a `git config` run outside SourceGit shows after the next full refresh; watch `.git/config` if users ask.
+                _isAGitFlowEnabled = await Commands.AGit.IsPushDefaultUpstreamAsync(FullPath).ConfigureAwait(false);
             });
         }
 
@@ -886,7 +899,12 @@ namespace SourceGit.ViewModels
             log.Complete();
 
             if (succ)
+            {
+                if (!global)
+                    _isAGitFlowEnabled = enabled;
+
                 SendNotification(App.Text(enabled ? "AGit.PushDefaultUpstream.Enabled" : "AGit.PushDefaultUpstream.Disabled", global ? "--global" : "--local"));
+            }
         }
 
         public void ApplyPatch()
@@ -2192,6 +2210,7 @@ namespace SourceGit.ViewModels
         private Models.RepositoryUIStates _uiStates = null;
         private Models.FilterMode _historyFilterMode = Models.FilterMode.None;
         private bool _hasAllowedSignersFile = false;
+        private bool _isAGitFlowEnabled = false;
         private ulong _queryLocalChangesTimes = 0;
 
         private Models.Watcher _watcher = null;
