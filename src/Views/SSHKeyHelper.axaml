@@ -96,11 +96,7 @@
       </Border>
 
       <!-- Splitter -->
-      <GridSplitter Grid.Column="1"
-                    MinWidth="1"
-                    HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
-                    Background="Transparent"
-                    Focusable="False"/>                    
+      <GridSplitter Grid.Column="1"/>   
 
       <!-- Right (Selected Key) -->
       <ContentControl Grid.Column="2" Margin="8,2,0,0">

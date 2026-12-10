@@ -302,11 +302,7 @@
     </Grid>
 
     <GridSplitter Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="3"
-                  MinWidth="1" MinHeight="1"
-                  HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
-                  Background="Transparent"
                   BorderBrush="{DynamicResource Brush.Border0}"
-                  Focusable="False"
                   IsEnabled="{Binding #ThisControl.IsDetailsPanelExpanded, Mode=OneWay}"/>
 
     <Grid Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="3" >

@@ -117,11 +117,7 @@
       </Border>
     </Grid>
 
-    <GridSplitter Grid.Column="1"
-                  MinWidth="1"
-                  HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
-                  Background="Transparent"
-                  Focusable="False"/>
+    <GridSplitter Grid.Column="1"/>
 
     <!-- Right: File Content Viewer -->
     <Border Grid.Column="2" CornerRadius="4" BorderThickness="1" BorderBrush="{DynamicResource Brush.Border2}">

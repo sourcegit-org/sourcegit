@@ -632,12 +632,8 @@
 
             <!-- Splitter -->
             <GridSplitter Grid.Column="1"
-                          Width="3" MinWidth="3" MaxWidth="3"
-                          HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
-                          Background="Transparent"
                           BorderThickness="0,0,1,0"
-                          BorderBrush="{DynamicResource Brush.Border0}"
-                          Focusable="False">
+                          BorderBrush="{DynamicResource Brush.Border0}">
               <GridSplitter.IsVisible>
                 <MultiBinding Converter="{x:Static BoolConverters.Or}">
                   <Binding ElementName="ThisControl" Path="IsCommitSearchPanelVisible"/>
