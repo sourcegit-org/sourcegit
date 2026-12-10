@@ -87,6 +87,15 @@ namespace SourceGit.Commands
         }
 
         /// <summary>
+        ///     Fetches the head of a pull request into a new local branch: `git fetch remote refs/pull/N/head:refs/heads/local`.
+        /// </summary>
+        public async Task<bool> FetchPullRequestAsync(int number, string localBranch)
+        {
+            Args = $"fetch --progress --verbose {_remote} {Models.AGit.GetPullRequestRef(number)}:refs/heads/{localBranch}";
+            return await ExecAsync().ConfigureAwait(false);
+        }
+
+        /// <summary>
         ///     Makes a local branch track a pull request, so that `git pull` and `git push` (with `push.default=upstream`) use it:
         ///     `git config branch.local.merge refs/pull/N/head` and `git config branch.local.remote remote`.
         /// </summary>

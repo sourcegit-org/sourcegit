@@ -499,6 +499,19 @@ namespace SourceGit.Views
 
             menu.Items.Add(createPullRequest);
 
+            var checkoutPullRequest = new MenuItem();
+            checkoutPullRequest.Header = App.Text("AGit.CheckoutPullRequest");
+            checkoutPullRequest.Icon = this.CreateMenuIcon("Icons.Check");
+            checkoutPullRequest.IsEnabled = hasRemotes;
+            checkoutPullRequest.Click += (_, e) =>
+            {
+                if (repo.CanCreatePopup())
+                    repo.ShowPopup(new ViewModels.AGitCheckoutPullRequest(repo));
+                e.Handled = true;
+            };
+
+            menu.Items.Add(checkoutPullRequest);
+
             var current = repo.CurrentBranch;
             if (current?.AGitLink != null)
             {
