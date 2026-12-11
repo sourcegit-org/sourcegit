@@ -106,48 +106,112 @@ namespace SourceGit.ViewModels
 
             foreach (var tag in tags)
             {
-                var sepIdx = tag.Name.IndexOf('/');
-                if (sepIdx == -1)
+                var segments = GetFolderSegments(tag.Name);
+                if (segments == null)
                 {
                     nodes.Add(new TagTreeNode(tag, 0));
+                    continue;
                 }
-                else
+
+                TagTreeNode lastFolder = null;
+                var depth = 0;
+
+                foreach (var folder in segments)
                 {
-                    TagTreeNode lastFolder = null;
-                    int depth = 0;
-
-                    while (sepIdx != -1)
+                    if (folders.TryGetValue(folder, out var value))
                     {
-                        var folder = tag.Name.Substring(0, sepIdx);
-                        if (folders.TryGetValue(folder, out var value))
-                        {
-                            lastFolder = value;
-                            lastFolder.Counter++;
-                        }
-                        else if (lastFolder == null)
-                        {
-                            lastFolder = new TagTreeNode(folder, expanded.Contains(folder), depth);
-                            folders.Add(folder, lastFolder);
-                            InsertFolder(nodes, lastFolder);
-                        }
-                        else
-                        {
-                            var cur = new TagTreeNode(folder, expanded.Contains(folder), depth);
-                            folders.Add(folder, cur);
-                            InsertFolder(lastFolder.Children, cur);
-                            lastFolder = cur;
-                        }
-
-                        depth++;
-                        sepIdx = tag.Name.IndexOf('/', sepIdx + 1);
+                        lastFolder = value;
+                        lastFolder.Counter++;
+                    }
+                    else if (lastFolder == null)
+                    {
+                        lastFolder = new TagTreeNode(folder, expanded.Contains(folder), depth);
+                        folders.Add(folder, lastFolder);
+                        InsertFolder(nodes, lastFolder);
+                    }
+                    else
+                    {
+                        var cur = new TagTreeNode(folder, expanded.Contains(folder), depth);
+                        folders.Add(folder, cur);
+                        InsertFolder(lastFolder.Children, cur);
+                        lastFolder = cur;
                     }
 
-                    lastFolder?.Children.Add(new TagTreeNode(tag, depth));
+                    depth++;
                 }
+
+                lastFolder?.Children.Add(new TagTreeNode(tag, depth));
             }
 
             folders.Clear();
             return nodes;
+        }
+
+        // Returns the cumulative folder keys a tag should be grouped under,
+        // or null when it stays an ungrouped root leaf (the common case,
+        // so no list is allocated for it).
+        // "/"-delimited names keep their exact previous behaviour. A flat
+        // name with no "/" that looks like "vMAJOR.MINOR[.PATCH][-suffix]"
+        // (the leading 'v' is optional) is grouped under synthesized
+        // "vMAJOR" / "vMAJOR.MINOR" folders instead, so repos that tag
+        // releases as e.g. "v1.2.3" (no slash) also benefit from
+        // "Show tags as tree". Parsed by hand (no Regex), in the same
+        // style as NumericSort/RefName elsewhere in this codebase, since
+        // this runs once per tag on every tree rebuild.
+        private static List<string> GetFolderSegments(string name)
+        {
+            var slashIdx = name.IndexOf('/');
+            if (slashIdx != -1)
+            {
+                var result = new List<string>();
+                var idx = slashIdx;
+                while (idx != -1)
+                {
+                    result.Add(name.Substring(0, idx));
+                    idx = name.IndexOf('/', idx + 1);
+                }
+
+                return result;
+            }
+
+            if (!TryParseVersionPrefix(name, out var major, out var minor))
+                return null;
+
+            return [$"v{major}", $"v{major}.{minor}"];
+        }
+
+        // Scans a leading "v?MAJOR.MINOR" prefix without regex backtracking:
+        // optional 'v'/'V', a run of digits, a literal '.', then another
+        // run of digits. Anything after (".PATCH", "-rc1", ...) is ignored.
+        private static bool TryParseVersionPrefix(string name, out ReadOnlySpan<char> major, out ReadOnlySpan<char> minor)
+        {
+            major = default;
+            minor = default;
+
+            var span = name.AsSpan();
+            var pos = 0;
+            if (pos < span.Length && (span[pos] == 'v' || span[pos] == 'V'))
+                pos++;
+
+            var majorStart = pos;
+            while (pos < span.Length && char.IsAsciiDigit(span[pos]))
+                pos++;
+
+            if (pos == majorStart || pos >= span.Length || span[pos] != '.')
+                return false;
+
+            major = span.Slice(majorStart, pos - majorStart);
+            pos++;
+
+            var minorStart = pos;
+            while (pos < span.Length && char.IsAsciiDigit(span[pos]))
+                pos++;
+
+            if (pos == minorStart)
+                return false;
+
+            minor = span.Slice(minorStart, pos - minorStart);
+            return true;
         }
 
         private static void InsertFolder(List<TagTreeNode> collection, TagTreeNode subFolder)
