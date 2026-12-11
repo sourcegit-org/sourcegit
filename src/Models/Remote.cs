@@ -22,6 +22,9 @@ namespace SourceGit.Models
         [GeneratedRegex(@"^git@([\w\.\-]+):([\w\.\-/~%]+/[\w\-\.%]+)\.git$")]
         private static partial Regex REG_TO_VISIT_URL_CAPTURE();
 
+        [GeneratedRegex(@"^ssh://(?:[\w\-]+@)?([\w\.\-]+)(?::[0-9]+)?/([\w\.\-/~%]+/[\w\-\.%]+?)(?:\.git)?$")]
+        private static partial Regex REG_SSH_TO_VISIT_URL_CAPTURE();
+
         private static readonly Regex[] URL_FORMATS = [
             REG_HTTPS(),
             REG_GIT(),
@@ -78,7 +81,11 @@ namespace SourceGit.Models
                 return true;
             }
 
+            // `git@<host>:<path>.git` or `ssh://[<user>@]<host>[:<port>]/<path>[.git]`. The SSH port says nothing about the web one, so it's dropped.
             var match = REG_TO_VISIT_URL_CAPTURE().Match(URL);
+            if (!match.Success)
+                match = REG_SSH_TO_VISIT_URL_CAPTURE().Match(URL);
+
             if (match.Success)
             {
                 var host = match.Groups[1].Value;
@@ -87,6 +94,9 @@ namespace SourceGit.Models
                 if (host.Equals("ssh.bitbucket.org", StringComparison.Ordinal))
                     host = "bitbucket.org";
 
+                // Nothing registers the hosts since remotes are read from the config, so do it here: the first call
+                // starts a background check of the host and assumes HTTPS meanwhile.
+                HTTPSValidator.Add(host);
                 var supportHTTPS = HTTPSValidator.IsSupported(host);
                 var scheme = supportHTTPS ? "https" : "http";
                 url = $"{scheme}://{host}/{match.Groups[2].Value}";

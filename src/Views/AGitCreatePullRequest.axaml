@@ -1,0 +1,154 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:m="using:SourceGit.Models"
+             xmlns:vm="using:SourceGit.ViewModels"
+             xmlns:v="using:SourceGit.Views"
+             mc:Ignorable="d" d:DesignWidth="500" d:DesignHeight="450"
+             x:Class="SourceGit.Views.AGitCreatePullRequest"
+             x:DataType="vm:AGitCreatePullRequest">
+  <StackPanel Orientation="Vertical" Margin="8,0">
+    <StackPanel Orientation="Horizontal">
+      <Path Width="16" Height="16"
+            Data="{StaticResource Icons.PullRequest}"/>
+
+      <TextBlock FontSize="18"
+                 Margin="8,0,0,0"
+                 Classes="bold"
+                 Text="{DynamicResource Text.AGit.CreatePullRequest.Title}"/>
+    </StackPanel>
+
+    <Grid Margin="0,16,0,0" RowDefinitions="32,32,32,32,Auto,32,32,Auto,32,32,Auto">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="Auto" MinWidth="140"/>
+        <ColumnDefinition Width="*"/>
+      </Grid.ColumnDefinitions>
+
+      <TextBlock Grid.Row="0" Grid.Column="0"
+                 HorizontalAlignment="Right" VerticalAlignment="Center"
+                 Margin="0,0,8,0"
+                 Text="{DynamicResource Text.AGit.CreatePullRequest.Local}"/>
+      <v:BranchSelector Grid.Row="0" Grid.Column="1"
+                        Height="28"
+                        VerticalAlignment="Center" HorizontalAlignment="Stretch"
+                        Branches="{Binding LocalBranches}"
+                        SelectedBranch="{Binding SelectedLocalBranch, Mode=TwoWay}"
+                        IsEnabled="{Binding !HasSpecifiedLocalBranch}"/>
+
+      <TextBlock Grid.Row="1" Grid.Column="0"
+                 HorizontalAlignment="Right" VerticalAlignment="Center"
+                 Margin="0,0,8,0"
+                 Text="{DynamicResource Text.AGit.CreatePullRequest.Remote}"/>
+      <ComboBox Grid.Row="1" Grid.Column="1"
+                Height="28" Padding="8,0"
+                VerticalAlignment="Center" HorizontalAlignment="Stretch"
+                ItemsSource="{Binding Remotes}"
+                SelectedItem="{Binding SelectedRemote, Mode=TwoWay}">
+        <ComboBox.ItemTemplate>
+          <DataTemplate x:DataType="{x:Type m:Remote}">
+            <StackPanel Orientation="Horizontal" Height="20" VerticalAlignment="Center">
+              <Path Margin="0,2,8,0" Width="14" Height="14" Fill="{DynamicResource Brush.FG1}" Data="{StaticResource Icons.Remote}"/>
+              <TextBlock Text="{Binding Name}"/>
+            </StackPanel>
+          </DataTemplate>
+        </ComboBox.ItemTemplate>
+      </ComboBox>
+
+      <TextBlock Grid.Row="2" Grid.Column="0"
+                 HorizontalAlignment="Right" VerticalAlignment="Center"
+                 Margin="0,0,8,0"
+                 Text="{DynamicResource Text.AGit.CreatePullRequest.Target}"/>
+      <v:BranchSelector Grid.Row="2" Grid.Column="1"
+                        Height="28"
+                        VerticalAlignment="Center" HorizontalAlignment="Stretch"
+                        Branches="{Binding TargetBranches, Mode=OneWay}"
+                        SelectedBranch="{Binding SelectedTargetBranch, Mode=TwoWay}"
+                        UsePureName="True"/>
+
+      <TextBlock Grid.Row="3" Grid.Column="0"
+                 HorizontalAlignment="Right" VerticalAlignment="Center"
+                 Margin="0,0,8,0"
+                 Text="{DynamicResource Text.AGit.CreatePullRequest.RefType}"/>
+      <ComboBox Grid.Row="3" Grid.Column="1"
+                Height="28" Padding="8,0"
+                VerticalAlignment="Center" HorizontalAlignment="Stretch"
+                SelectedIndex="{Binding RefType, Mode=TwoWay}">
+        <ComboBoxItem Content="{DynamicResource Text.AGit.CreatePullRequest.RefType.For}"/>
+        <ComboBoxItem Content="{DynamicResource Text.AGit.CreatePullRequest.RefType.Draft}"/>
+        <ComboBoxItem Content="{DynamicResource Text.AGit.CreatePullRequest.RefType.ForReview}"/>
+      </ComboBox>
+
+      <Grid Grid.Row="4" Grid.Column="1"
+            ColumnDefinitions="Auto,*"
+            Margin="0,2,0,6"
+            IsVisible="{Binding IsRefTypeIgnored}">
+        <Path Grid.Column="0"
+              Width="14" Height="14"
+              VerticalAlignment="Top"
+              Margin="0,1,0,0"
+              Data="{StaticResource Icons.Error}"
+              Fill="DarkOrange"/>
+        <TextBlock Grid.Column="1" Margin="8,0,0,0"
+                   Text="{DynamicResource Text.AGit.CreatePullRequest.RefTypeIgnored}"
+                   TextWrapping="Wrap"
+                   Foreground="DarkOrange"/>
+      </Grid>
+
+      <TextBlock Grid.Row="5" Grid.Column="0"
+                 HorizontalAlignment="Right" VerticalAlignment="Center"
+                 Margin="0,0,8,0"
+                 Text="{DynamicResource Text.AGit.CreatePullRequest.Topic}"/>
+      <v:BranchOrTagNameTextBox Grid.Row="5" Grid.Column="1"
+                                Height="26"
+                                VerticalAlignment="Center"
+                                CornerRadius="3"
+                                Text="{Binding Topic, Mode=TwoWay}"
+                                Watermark="{DynamicResource Text.AGit.CreatePullRequest.Topic.Placeholder}"
+                                ToolTip.Tip="{DynamicResource Text.AGit.CreatePullRequest.Topic.Tip}"/>
+
+      <TextBlock Grid.Row="6" Grid.Column="0"
+                 HorizontalAlignment="Right" VerticalAlignment="Center"
+                 Margin="0,0,8,0"
+                 Text="{DynamicResource Text.AGit.CreatePullRequest.PRTitle}"/>
+      <TextBox Grid.Row="6" Grid.Column="1"
+               Height="26"
+               VerticalAlignment="Center"
+               CornerRadius="3"
+               Text="{Binding Title, Mode=TwoWay}"
+               Watermark="{DynamicResource Text.AGit.CreatePullRequest.PRTitle.Placeholder}"/>
+
+      <TextBlock Grid.Row="7" Grid.Column="0"
+                 HorizontalAlignment="Right" VerticalAlignment="Top"
+                 Margin="0,10,8,0"
+                 Text="{DynamicResource Text.AGit.CreatePullRequest.Description}"/>
+      <TextBox Grid.Row="7" Grid.Column="1"
+               Height="100"
+               Margin="0,4"
+               AcceptsReturn="True" AcceptsTab="False"
+               TextWrapping="Wrap"
+               VerticalAlignment="Center" VerticalContentAlignment="Top"
+               CornerRadius="3"
+               Watermark="{DynamicResource Text.AGit.CreatePullRequest.Description.Placeholder}"
+               Text="{Binding Description, Mode=TwoWay}"
+               Tag="{Binding Source={x:Static v:StealHotKey.Enter}}"/>
+
+      <CheckBox Grid.Row="8" Grid.Column="1"
+                Content="{DynamicResource Text.AGit.CreatePullRequest.TopicAsPushOption}"
+                IsChecked="{Binding TopicAsPushOption, Mode=TwoWay}"
+                ToolTip.Tip="-o topic=..."/>
+
+      <CheckBox Grid.Row="9" Grid.Column="1"
+                Content="{DynamicResource Text.AGit.CreatePullRequest.ForcePush}"
+                IsChecked="{Binding ForcePush, Mode=TwoWay}"
+                ToolTip.Tip="-o force-push=true"/>
+
+      <CheckBox Grid.Row="10" Grid.Column="1"
+                Height="32"
+                Content="{DynamicResource Text.AGit.CreatePullRequest.Track}"
+                IsChecked="{Binding Track, Mode=TwoWay}"
+                IsVisible="{Binding IsTrackVisible}"
+                ToolTip.Tip="branch.&lt;name&gt;.merge = refs/pull/&lt;N&gt;/head"/>
+    </Grid>
+  </StackPanel>
+</UserControl>

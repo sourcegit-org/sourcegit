@@ -626,6 +626,15 @@ namespace SourceGit.ViewModels
                 _branches.Find(x => x.IsLocal && x.Name.Equals(GitFlow.DevelopmentBranch, StringComparison.Ordinal)) != null;
         }
 
+        /// <summary>
+        ///     AGit-flow is opted in per repository ("Initialize AGit-Flow") with `git config --local push.default upstream`,
+        ///     which the Forgejo documentation asks for once per repository.
+        /// </summary>
+        public bool IsAGitFlowEnabled()
+        {
+            return _isAGitFlowEnabled;
+        }
+
         public Models.GitFlowBranchType GetGitFlowType(Models.Branch b)
         {
             if (!IsGitFlowEnabled())
@@ -753,6 +762,10 @@ namespace SourceGit.ViewModels
                 var config = await new Commands.Config(FullPath).ReadAllAsync().ConfigureAwait(false);
                 _hasAllowedSignersFile = config.TryGetValue("gpg.ssh.allowedsignersfile", out var allowedSignersFile) && !string.IsNullOrEmpty(allowedSignersFile);
                 GitFlow.Parse(config);
+
+                // `git config -l` merges all scopes, so read the repository scope alone.
+                // shortcut: read here only (like Git-Flow), so a `git config` run outside SourceGit shows after the next full refresh; watch `.git/config` if users ask.
+                _isAGitFlowEnabled = await Commands.AGit.IsPushDefaultUpstreamAsync(FullPath).ConfigureAwait(false);
             });
         }
 
@@ -790,6 +803,18 @@ namespace SourceGit.ViewModels
                 return;
             }
 
+            // A branch that tracks a pull request (AGit-flow) has no upstream branch. Pull from the pull request instead.
+            var agitRemote = FindAGitRemote(_currentBranch);
+            if (agitRemote != null)
+            {
+                var agitPull = new AGitPullFromPullRequest(this, _currentBranch, agitRemote);
+                if (autoStart)
+                    await ShowAndStartPopupAsync(agitPull);
+                else
+                    ShowPopup(agitPull);
+                return;
+            }
+
             var pull = new Pull(this, null);
             if (autoStart && pull.SelectedBranch != null)
                 await ShowAndStartPopupAsync(pull);
@@ -814,10 +839,72 @@ namespace SourceGit.ViewModels
                 return;
             }
 
+            // Like `git push` with `push.default=upstream`: a branch that tracks a pull request (AGit-flow) updates it.
+            var agitRemote = FindAGitRemote(_currentBranch);
+            if (agitRemote != null)
+            {
+                var agitPush = new AGitPushToPullRequest(this, _currentBranch, agitRemote);
+                if (autoStart)
+                    await ShowAndStartPopupAsync(agitPush);
+                else
+                    ShowPopup(agitPush);
+                return;
+            }
+
             if (autoStart)
                 await ShowAndStartPopupAsync(new Push(this, null));
             else
                 ShowPopup(new Push(this, null));
+        }
+
+        /// <summary>
+        ///     Returns the remote of the pull request that the given local branch tracks (AGit-flow), if it still exists.
+        /// </summary>
+        public Models.Remote FindAGitRemote(Models.Branch branch)
+        {
+            var link = branch?.AGitLink;
+            if (link == null)
+                return null;
+
+            return _remotes.Find(x => x.Name.Equals(link.Remote, StringComparison.Ordinal));
+        }
+
+        /// <summary>
+        ///     Stops tracking the pull request (AGit-flow): unsets `branch.<name>.merge` and `branch.<name>.remote`.
+        /// </summary>
+        public async Task StopTrackingAGitPullRequestAsync(Models.Branch branch)
+        {
+            if (branch?.AGitLink == null)
+                return;
+
+            var log = CreateLog("AGit: Stop Tracking Pull Request");
+            await Commands.AGit.UnlinkAsync(FullPath, branch.Name, log);
+            log.Complete();
+            MarkBranchesDirtyManually();
+        }
+
+        /// <summary>
+        ///     Whether `push.default` is `upstream` in the repository config (or the global config), which makes `git push`
+        ///     without arguments update the pull request that the current branch tracks (AGit-flow).
+        /// </summary>
+        public async Task<bool> IsAGitPushDefaultUpstreamAsync(bool global)
+        {
+            return await Commands.AGit.IsPushDefaultUpstreamAsync(global ? null : FullPath);
+        }
+
+        public async Task SetAGitPushDefaultUpstreamAsync(bool global, bool enabled)
+        {
+            var log = CreateLog(global ? "AGit: Set Global push.default" : "AGit: Set push.default");
+            var succ = await Commands.AGit.SetPushDefaultUpstreamAsync(global ? null : FullPath, enabled, log);
+            log.Complete();
+
+            if (succ)
+            {
+                if (!global)
+                    _isAGitFlowEnabled = enabled;
+
+                SendNotification(App.Text(enabled ? "AGit.PushDefaultUpstream.Enabled" : "AGit.PushDefaultUpstream.Disabled", global ? "--global" : "--local"));
+            }
         }
 
         public void ApplyPatch()
@@ -973,6 +1060,7 @@ namespace SourceGit.ViewModels
                 Remote = b.Remote,
                 IsUpstreamGone = b.IsUpstreamGone,
                 WorktreePath = b.WorktreePath,
+                AGitLink = b.AGitLink,
             };
 
             _branches.Remove(b);
@@ -1271,7 +1359,18 @@ namespace SourceGit.ViewModels
             Task.Run(async () =>
             {
                 var branches = await new Commands.QueryBranches(FullPath).GetResultAsync().ConfigureAwait(false);
-                var remotes = await new Commands.QueryRemotes(FullPath).GetResultAsync().ConfigureAwait(false);
+                var config = await new Commands.Config(FullPath).ReadAllAsync().ConfigureAwait(false);
+                var remotes = Commands.QueryRemotes.Parse(config);
+                var agitLinks = Models.AGit.ParseLinks(config);
+                foreach (var b in branches)
+                {
+                    if (b.IsLocal &&
+                        !b.IsDetachedHead &&
+                        agitLinks.TryGetValue(b.Name, out var link) &&
+                        remotes.Exists(x => x.Name.Equals(link.Remote, StringComparison.Ordinal)))
+                        b.AGitLink = link;
+                }
+
                 var builder = BuildBranchTree(branches, remotes);
 
                 Dispatcher.UIThread.Post(() =>
@@ -2092,6 +2191,7 @@ namespace SourceGit.ViewModels
         private Models.RepositoryUIStates _uiStates = null;
         private Models.FilterMode _historyFilterMode = Models.FilterMode.None;
         private bool _hasAllowedSignersFile = false;
+        private bool _isAGitFlowEnabled = false;
         private ulong _queryLocalChangesTimes = 0;
 
         private Models.Watcher _watcher = null;
