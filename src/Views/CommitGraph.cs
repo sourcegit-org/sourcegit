@@ -169,6 +169,7 @@ namespace SourceGit.Views
         {
             var dotFill = DotBrush;
             var dotFillPen = new Pen(dotFill, 2);
+            const double ringRadius = 8; // Lanes are 12px apart: keep the ring clear of the next lane.
             var grayedPen = new Pen(Brushes.Gray, Models.CommitGraph.GetPen(0).Thickness);
 
             foreach (var dot in graph.Dots)
@@ -187,7 +188,7 @@ namespace SourceGit.Views
                         context.DrawEllipse(dotFill, pen, center, 6, 6);
                         context.DrawEllipse(pen.Brush, null, center, 3, 3);
                         if (dot.IsCollapsed)
-                            context.DrawEllipse(null, pen, center, 9, 9);
+                            context.DrawEllipse(null, new Pen(pen.Brush, 1), center, ringRadius, ringRadius);
                         break;
                     case Models.CommitGraph.DotType.Merge:
                         context.DrawEllipse(pen.Brush, null, center, 6, 6);
@@ -198,7 +199,7 @@ namespace SourceGit.Views
                         context.DrawEllipse(pen.Brush, null, center, 6, 6);
                         context.DrawLine(dotFillPen, new Point(center.X - 3, center.Y), new Point(center.X + 3, center.Y));
                         context.DrawLine(dotFillPen, new Point(center.X, center.Y - 3), new Point(center.X, center.Y + 3));
-                        context.DrawEllipse(null, pen, center, 9, 9);
+                        context.DrawEllipse(null, new Pen(pen.Brush, 1), center, ringRadius, ringRadius);
                         break;
                     default:
                         context.DrawEllipse(dotFill, pen, center, 3, 3);

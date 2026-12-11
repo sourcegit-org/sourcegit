@@ -225,6 +225,7 @@ namespace SourceGit.Views
                 e.Key is Key.Left or Key.Right &&
                 SelectedItems is { Count: 1 } single &&
                 single[0] is Models.Commit { Parents.Count: > 1 } merge &&
+                merge.IsMergeCollapsed != (e.Key == Key.Left) &&
                 this.FindAncestorOfType<Histories>()?.DataContext is ViewModels.Histories { IsMergeCollapseEnabled: true } vm)
             {
                 e.Handled = true;
@@ -455,9 +456,10 @@ namespace SourceGit.Views
             if (selected[0] is not Models.Commit { Parents.Count: > 0 } commit)
                 return;
 
+            // Look in all the loaded commits: NavigateTo expands a collapsed merge that hides a child.
             var children = new List<Models.Commit>();
             var sha = commit.SHA;
-            foreach (var c in vm.Commits)
+            foreach (var c in vm.AllCommits)
             {
                 foreach (var p in c.Parents)
                 {
@@ -937,7 +939,10 @@ namespace SourceGit.Views
             if (merge == null)
                 return;
 
-            histories.ToggleMergeCollapsed(merge);
+            // The second press of a double-click must not toggle the merge back.
+            if (e.ClickCount < 2)
+                histories.ToggleMergeCollapsed(merge);
+
             e.Handled = true;
         }
 

@@ -117,6 +117,11 @@ namespace SourceGit.ViewModels
             }
         }
 
+        public List<Models.Commit> AllCommits
+        {
+            get => _allCommits;
+        }
+
         public bool IsMergeCollapseEnabled
         {
             get => !_repo.UIStates.HistoryShowFlags.HasFlag(Models.HistoryShowFlags.FirstParentOnly);
@@ -308,26 +313,7 @@ namespace SourceGit.ViewModels
             if (!IsMergeCollapseEnabled || merge == null || merge.Parents.Count < 2 || merge.IsMergeCollapsed == collapsed)
                 return;
 
-            var states = _repo.UIStates;
-            var toggled = states.ToggledMerges;
-            toggled.Remove(merge.SHA);
-
-            if (collapsed != states.CollapseAllMerges)
-            {
-                toggled.Add(merge.SHA);
-                if (toggled.Count > MaxToggledMerges)
-                {
-                    // Drop the merges that are no longer loaded first. Only then drop the oldest entries.
-                    var loaded = new HashSet<string>(_allCommits.Count);
-                    foreach (var c in _allCommits)
-                        loaded.Add(c.SHA);
-
-                    toggled.RemoveAll(x => !loaded.Contains(x));
-                    if (toggled.Count > MaxToggledMerges)
-                        toggled.RemoveRange(0, toggled.Count - MaxToggledMerges);
-                }
-            }
-
+            SetMergeToggle(merge.SHA, collapsed);
             ApplyCollapse();
         }
 
@@ -352,14 +338,22 @@ namespace SourceGit.ViewModels
             var commit = _allCommits.Find(x => x.SHA.StartsWith(commitSHA, StringComparison.Ordinal));
             if (commit != null)
             {
-                // Expand the collapsed merges that hide this commit (outer merges first, then nested ones).
-                for (var i = 0; i < MaxToggledMerges && _collapseResult.Owner.TryGetValue(commit.SHA, out var ownerSHA); i++)
+                if (_collapseResult.Hidden.Contains(commit.SHA))
                 {
-                    var owner = _allCommits.Find(x => x.SHA.Equals(ownerSHA, StringComparison.Ordinal));
-                    if (owner == null || !owner.IsMergeCollapsed)
-                        break;
+                    // Expand the collapsed merges that hide this commit (outer merges first, then nested ones).
+                    // Work on a local copy of the state, then refresh the list and the graph only once.
+                    var collapsed = BuildCollapsedMerges();
+                    var result = _collapseResult;
+                    for (var i = 0; i < MaxToggledMerges && result.Owner.TryGetValue(commit.SHA, out var ownerSHA); i++)
+                    {
+                        if (!collapsed.Remove(ownerSHA))
+                            break;
 
-                    SetMergeCollapsed(owner, false);
+                        SetMergeToggle(ownerSHA, false);
+                        result = ComputeCollapse(collapsed);
+                    }
+
+                    ApplyCollapse();
                 }
 
                 if (!_collapseResult.Hidden.Contains(commit.SHA))
@@ -369,6 +363,34 @@ namespace SourceGit.ViewModels
                 }
             }
 
+            NavigateToUnloadedCommit(commitSHA);
+        }
+
+        private void SetMergeToggle(string sha, bool collapsed)
+        {
+            var states = _repo.UIStates;
+            var toggled = states.ToggledMerges;
+            toggled.Remove(sha);
+
+            if (collapsed != states.CollapseAllMerges)
+            {
+                toggled.Add(sha);
+                if (toggled.Count > MaxToggledMerges)
+                {
+                    // Drop the merges that are no longer loaded first. Only then drop the oldest entries.
+                    var loaded = new HashSet<string>(_allCommits.Count);
+                    foreach (var c in _allCommits)
+                        loaded.Add(c.SHA);
+
+                    toggled.RemoveAll(x => !loaded.Contains(x));
+                    if (toggled.Count > MaxToggledMerges)
+                        toggled.RemoveRange(0, toggled.Count - MaxToggledMerges);
+                }
+            }
+        }
+
+        private void NavigateToUnloadedCommit(string commitSHA)
+        {
             Task.Run(async () =>
             {
                 var c = await new Commands.QuerySingleCommit(_repo.FullPath, commitSHA)
@@ -625,7 +647,7 @@ namespace SourceGit.ViewModels
                 DetailContext = new Models.Count(_selectedCommits.Count);
             }
 
-            if (_repo.UIStates.GraphHighlighting >= Models.CommitGraphHighlighting.SelectedCommitsOnly)
+            if (!_isApplyingCollapse && _repo.UIStates.GraphHighlighting >= Models.CommitGraphHighlighting.SelectedCommitsOnly)
                 GenerateGraph(_commits);
         }
 
@@ -639,7 +661,7 @@ namespace SourceGit.ViewModels
             ApplyCollapse();
         }
 
-        private void ApplyCollapse()
+        private HashSet<string> BuildCollapsedMerges()
         {
             var states = _repo.UIStates;
             var collapsed = new HashSet<string>();
@@ -653,25 +675,38 @@ namespace SourceGit.ViewModels
                 }
             }
 
-            List<Models.Commit> visible;
+            return collapsed;
+        }
+
+        private Models.MergeCollapseResult ComputeCollapse(HashSet<string> collapsed)
+        {
             if (collapsed.Count == 0)
+                return s_noCollapse;
+
+            var shas = new List<string>(_allCommits.Count);
+            var parents = new List<List<string>>(_allCommits.Count);
+            foreach (var c in _allCommits)
             {
-                _collapseResult = s_noCollapse;
+                shas.Add(c.SHA);
+                parents.Add(c.Parents);
+            }
+
+            var head = _allCommits.Find(x => x.IsCurrentHead)?.SHA;
+            return Models.MergeCollapse.Compute(shas, parents, collapsed, head);
+        }
+
+        private void ApplyCollapse()
+        {
+            var collapsed = BuildCollapsedMerges();
+            _collapseResult = ComputeCollapse(collapsed);
+
+            List<Models.Commit> visible;
+            if (_collapseResult.Hidden.Count == 0)
+            {
                 visible = _allCommits;
             }
             else
             {
-                var shas = new List<string>(_allCommits.Count);
-                var parents = new List<List<string>>(_allCommits.Count);
-                foreach (var c in _allCommits)
-                {
-                    shas.Add(c.SHA);
-                    parents.Add(c.Parents);
-                }
-
-                var head = _allCommits.Find(x => x.IsCurrentHead)?.SHA;
-                _collapseResult = Models.MergeCollapse.Compute(shas, parents, collapsed, head);
-
                 visible = new List<Models.Commit>(_allCommits.Count - _collapseResult.Hidden.Count);
                 foreach (var c in _allCommits)
                 {
@@ -690,9 +725,20 @@ namespace SourceGit.ViewModels
             }
 
             _collapsedMerges = collapsed;
+
+            // Update the selection first, then generate the graph once with the final selection.
+            _isApplyingCollapse = true;
+            try
+            {
+                if (SetProperty(ref _commits, visible, nameof(Commits)))
+                    PostCommitsChanged();
+            }
+            finally
+            {
+                _isApplyingCollapse = false;
+            }
+
             GenerateGraph(visible);
-            if (SetProperty(ref _commits, visible, nameof(Commits)))
-                PostCommitsChanged();
         }
 
         private void GenerateGraph(List<Models.Commit> commits)
@@ -722,6 +768,7 @@ namespace SourceGit.ViewModels
         private List<Models.Commit> _commits = [];
         private HashSet<string> _collapsedMerges = [];
         private Models.MergeCollapseResult _collapseResult = s_noCollapse;
+        private bool _isApplyingCollapse = false;
         private Models.CommitGraph _graph = null;
         private List<Models.Commit> _selectedCommits = [];
         private Models.Bisect _bisect = null;
