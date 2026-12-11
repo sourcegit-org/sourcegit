@@ -186,11 +186,19 @@ namespace SourceGit.Views
                     case Models.CommitGraph.DotType.Head:
                         context.DrawEllipse(dotFill, pen, center, 6, 6);
                         context.DrawEllipse(pen.Brush, null, center, 3, 3);
+                        if (dot.IsCollapsed)
+                            context.DrawEllipse(null, pen, center, 9, 9);
                         break;
                     case Models.CommitGraph.DotType.Merge:
                         context.DrawEllipse(pen.Brush, null, center, 6, 6);
                         context.DrawLine(dotFillPen, new Point(center.X, center.Y - 3), new Point(center.X, center.Y + 3));
                         context.DrawLine(dotFillPen, new Point(center.X - 3, center.Y), new Point(center.X + 3, center.Y));
+                        break;
+                    case Models.CommitGraph.DotType.CollapsedMerge:
+                        context.DrawEllipse(pen.Brush, null, center, 6, 6);
+                        context.DrawLine(dotFillPen, new Point(center.X - 3, center.Y), new Point(center.X + 3, center.Y));
+                        context.DrawLine(dotFillPen, new Point(center.X, center.Y - 3), new Point(center.X, center.Y + 3));
+                        context.DrawEllipse(null, pen, center, 9, 9);
                         break;
                     default:
                         context.DrawEllipse(dotFill, pen, center, 3, 3);
