@@ -24,6 +24,7 @@
   <x:String x:Key="Text.App.Hide" xml:space="preserve">Ocultar SourceGit</x:String>
   <x:String x:Key="Text.App.HideOthers" xml:space="preserve">Ocultar Otros</x:String>
   <x:String x:Key="Text.App.ShowAll" xml:space="preserve">Mostrar Todo</x:String>
+  <x:String x:Key="Text.App.ShowMainWindow" xml:space="preserve">Mostrar ventana principal</x:String>
   <x:String x:Key="Text.Apply.3Way" xml:space="preserve">Merge a 3 vías (3-Way)</x:String>
   <x:String x:Key="Text.Apply.CommitChanges" xml:space="preserve">Hacer commit a los cambios</x:String>
   <x:String x:Key="Text.Apply.CommitChanges.Tip" xml:space="preserve">Utiliza `git am` en lugar de `git apply`</x:String>
@@ -90,6 +91,30 @@
   <x:String x:Key="Text.BranchCM.ResetToSelectedCommit" xml:space="preserve">Resetear ${0}$ a ${1}$...</x:String>
   <x:String x:Key="Text.BranchCM.SwitchToWorktree" xml:space="preserve">Cambiar a ${0}$ (árbol de trabajo)</x:String>
   <x:String x:Key="Text.BranchCM.Tracking" xml:space="preserve">Establecer Rama de Seguimiento...</x:String>
+  <x:String x:Key="Text.BranchPrune" xml:space="preserve">Podar ramas</x:String>
+  <x:String x:Key="Text.BranchPrune.All" xml:space="preserve">Fetch de todas las ramas</x:String>
+  <x:String x:Key="Text.BranchPrune.Cancel" xml:space="preserve">Detener</x:String>
+  <x:String x:Key="Text.BranchPrune.CheckAll" xml:space="preserve">Seleccionar todo</x:String>
+  <x:String x:Key="Text.BranchPrune.Filter" xml:space="preserve">Filtrar ramas</x:String>
+  <x:String x:Key="Text.BranchPrune.Hint.Busy" xml:space="preserve">Todavía se está leyendo un remoto; vuelva a aplicar cuando termine</x:String>
+  <x:String x:Key="Text.BranchPrune.Hint.Empty" xml:space="preserve">Conserva al menos una rama para el remoto {0}</x:String>
+  <x:String x:Key="Text.BranchPrune.Hint.NoChange" xml:space="preserve">No hay cambios, no se aplicó ninguna poda de ramas</x:String>
+  <x:String x:Key="Text.BranchPrune.Hint.NoRemote" xml:space="preserve">Este repositorio no tiene ningún remoto configurado</x:String>
+  <x:String x:Key="Text.BranchPrune.Hint.Skipped" xml:space="preserve">No se pudo leer {0}, así que no se modificó su refspec para no romper los fetch posteriores. Reinténtelo con una red estable</x:String>
+  <x:String x:Key="Text.BranchPrune.Invert" xml:space="preserve">Invertir selección</x:String>
+  <x:String x:Key="Text.BranchPrune.Missing" xml:space="preserve">ELIMINADA</x:String>
+  <x:String x:Key="Text.BranchPrune.Progress.Fetch" xml:space="preserve">Obteniendo {0}...</x:String>
+  <x:String x:Key="Text.BranchPrune.Progress.Read" xml:space="preserve">Leyendo las ramas remotas de {0}...</x:String>
+  <x:String x:Key="Text.BranchPrune.Reload" xml:space="preserve">Recargar</x:String>
+  <x:String x:Key="Text.BranchPrune.ReloadAll" xml:space="preserve">Recargar todo</x:String>
+  <x:String x:Key="Text.BranchPrune.ReloadAll.Tip" xml:space="preserve">Leer la lista de ramas de todos los remotos</x:String>
+  <x:String x:Key="Text.BranchPrune.Status.Canceled" xml:space="preserve">Detenido</x:String>
+  <x:String x:Key="Text.BranchPrune.Status.Loading" xml:space="preserve">Leyendo...</x:String>
+  <x:String x:Key="Text.BranchPrune.Status.Local" xml:space="preserve">Solo referencias locales</x:String>
+  <x:String x:Key="Text.BranchPrune.Status.Synced" xml:space="preserve">Sincronizado</x:String>
+  <x:String x:Key="Text.BranchPrune.Status.Timeout" xml:space="preserve">Tiempo de espera agotado</x:String>
+  <x:String x:Key="Text.BranchPrune.Status.Unreachable" xml:space="preserve">No accesible</x:String>
+  <x:String x:Key="Text.BranchPrune.Tip" xml:space="preserve">Solo las ramas marcadas se obtendrán en refs/remotes/&lt;remote&gt;/*; las demás se podan de este repositorio pero siguen en el servidor. La lista parte de las referencias locales, así que pulsa Recargar para leer la lista real de ramas de un remoto.</x:String>
   <x:String x:Key="Text.BranchTree.Ahead" xml:space="preserve">{0} commit(s) adelante</x:String>
   <x:String x:Key="Text.BranchTree.AheadBehind" xml:space="preserve">{0} commit(s) adelante, {1} commit(s) detrás</x:String>
   <x:String x:Key="Text.BranchTree.Behind" xml:space="preserve">{0} commit(s) detrás</x:String>
@@ -749,6 +774,10 @@
   <x:String x:Key="Text.Preferences.Shell.Args.ToolTip" xml:space="preserve">Puedes utilizar '.' para indicar el directorio de trabajo y '$FOLDER_NAME' para el nombre puro de la carpeta.</x:String>
   <x:String x:Key="Text.Preferences.Shell.Path" xml:space="preserve">Ruta</x:String>
   <x:String x:Key="Text.Preferences.Shell.Type" xml:space="preserve">Shell/Terminal</x:String>
+  <x:String x:Key="Text.Preferences.Tray" xml:space="preserve">Bandeja</x:String>
+  <x:String x:Key="Text.Preferences.Tray.CloseToTray" xml:space="preserve">Permanecer en la bandeja del sistema al cerrar la ventana en lugar de salir</x:String>
+  <x:String x:Key="Text.Preferences.Tray.FetchWhileInTray" xml:space="preserve">Seguir haciendo fetch automático de las ramas remotas mientras está oculto</x:String>
+  <x:String x:Key="Text.Preferences.Tray.Tip" xml:space="preserve">Hacer clic en el icono de la bandeja siempre devuelve la ventana. Desactivar el fetch automático ahorra red mientras está oculto, y se ejecuta un fetch justo después de mostrar la ventana.</x:String>
   <x:String x:Key="Text.PruneRemote" xml:space="preserve">Podar Remoto</x:String>
   <x:String x:Key="Text.PruneRemote.Target" xml:space="preserve">Destino:</x:String>
   <x:String x:Key="Text.PruneWorktrees" xml:space="preserve">Podar Árboles de trabajo</x:String>

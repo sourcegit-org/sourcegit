@@ -223,6 +223,9 @@ namespace SourceGit.Views
 
             var preferences = ViewModels.Preferences.Instance;
             preferences.Save();
+            // [wxd-gaming] 新增：让 CloseToTray 立刻反映到托盘图标，无需重启程序。
+            // en: Apply CloseToTray to the tray icon right away, no restart needed.
+            App.ApplyTrayIcon();
         }
 
         private async void SelectThemeOverrideFile(object _, RoutedEventArgs e)

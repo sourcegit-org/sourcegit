@@ -39,6 +39,28 @@
     <StyleInclude Source="/Resources/Styles.axaml"/>
   </Application.Styles>
 
+  <!-- [wxd-gaming] 新增：常驻托盘图标。默认隐藏，由 App.ApplyTrayIcon 按 CloseToTray 控制显隐；
+       单击走 Command 而非 Clicked 事件，因为 macOS 不会触发 Clicked。
+       en: Tray icon that outlives the main window. It stays hidden until App.ApplyTrayIcon turns it
+       on from the CloseToTray preference, and the single click goes through Command because macOS
+       never raises TrayIcon.Clicked. -->
+  <TrayIcon.Icons>
+    <TrayIcons>
+      <TrayIcon Icon="/App.ico"
+                IsVisible="False"
+                ToolTipText="SourceGit"
+                Command="{x:Static s:App.ShowMainWindowCommand}">
+        <TrayIcon.Menu>
+          <NativeMenu>
+            <NativeMenuItem Header="{DynamicResource Text.App.ShowMainWindow}" Command="{x:Static s:App.ShowMainWindowCommand}"/>
+            <NativeMenuItemSeparator/>
+            <NativeMenuItem Header="{DynamicResource Text.Quit}" Command="{x:Static s:App.QuitCommand}"/>
+          </NativeMenu>
+        </TrayIcon.Menu>
+      </TrayIcon>
+    </TrayIcons>
+  </TrayIcon.Icons>
+
   <NativeMenu.Menu>
     <NativeMenu>
       <NativeMenuItem Header="{DynamicResource Text.About.Menu}" Command="{x:Static s:App.OpenAboutCommand}"/>

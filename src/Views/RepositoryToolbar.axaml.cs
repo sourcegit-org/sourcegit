@@ -522,6 +522,17 @@ namespace SourceGit.Views
             }
         }
 
+        // [wxd-gaming] 新增：分支剪裁入口的点击处理。
+        // en: Click handler for the prune entry, which only forwards to the repository view model.
+        private void PruneBranches(object sender, RoutedEventArgs e)
+        {
+            if (DataContext is ViewModels.Repository repo)
+            {
+                repo.PruneBranches();
+                e.Handled = true;
+            }
+        }
+
         private void NavigateToHead(object sender, RoutedEventArgs e)
         {
             if (DataContext is ViewModels.Repository { CurrentBranch: { } head } repo)

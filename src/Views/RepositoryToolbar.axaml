@@ -127,7 +127,9 @@
       <Button Width="0" Height="0" Click="FetchDirectlyByHotKey" IsVisible="False" HotKey="{OnPlatform Ctrl+Down, macOS=⌘+Down}"/>
     </StackPanel>
 
-    <Grid Grid.Column="3" HorizontalAlignment="Right" ColumnDefinitions="Auto,*,32,32,6">
+    <Grid Grid.Column="3" HorizontalAlignment="Right" ColumnDefinitions="Auto,*,32,32,32,6">
+      <!-- [wxd-gaming] 修改：分支区末尾新增「分支剪裁」按钮，ColumnDefinitions 同步加一列 32
+           en: Prune button appended to the branch cluster; its ColumnDefinitions grew by one 32 slot. -->
       <Path Grid.Column="0"
             Width="13" Height="13"
             Margin="18,0,0,0"
@@ -161,10 +163,21 @@
             <Setter Property="MaxWidth" Value="400"/>
           </Style>
         </ToggleButton.Styles>
-        
+
         <Path Width="14" Height="14"
               Data="{StaticResource Icons.Magic}"/>
       </ToggleButton>
+
+      <!-- [wxd-gaming] 新增：按仓库剪裁远程跟踪分支的入口
+           en: Entry point for pruning the remote-tracking branches of this repository. -->
+      <Button Grid.Column="4"
+              Classes="icon_button"
+              Width="32"
+              Click="PruneBranches"
+              ToolTip.Tip="{DynamicResource Text.BranchPrune}">
+        <Path Width="14" Height="14"
+              Data="{StaticResource Icons.Filter}"/>
+      </Button>
     </Grid>
   </Grid>
 </UserControl>

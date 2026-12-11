@@ -45,7 +45,10 @@ namespace SourceGit.ViewModels
                 ProgressDescription = desc;
         }
 
-        public void Cleanup()
+        // [wxd-gaming] 修改：改为 virtual，让弹窗在被关闭/取消时能收尾自己的后台任务（如分支剪裁的远端读取）。
+        // en: Made virtual so a popup can tear down its own background work (the prune dialog cancels its
+        // pending remote reads) when it is closed or cancelled.
+        public virtual void Cleanup()
         {
             _log?.Unsubscribe(this);
         }

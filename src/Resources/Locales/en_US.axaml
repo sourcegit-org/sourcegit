@@ -20,6 +20,7 @@
   <x:String x:Key="Text.App.Hide" xml:space="preserve">Hide SourceGit</x:String>
   <x:String x:Key="Text.App.HideOthers" xml:space="preserve">Hide Others</x:String>
   <x:String x:Key="Text.App.ShowAll" xml:space="preserve">Show All</x:String>
+  <x:String x:Key="Text.App.ShowMainWindow" xml:space="preserve">Show Main Window</x:String>
   <x:String x:Key="Text.Apply.3Way" xml:space="preserve">3-Way merge</x:String>
   <x:String x:Key="Text.Apply.CommitChanges" xml:space="preserve">Commit changes</x:String>
   <x:String x:Key="Text.Apply.CommitChanges.Tip" xml:space="preserve">Use `git am` instead of `git apply`</x:String>
@@ -88,6 +89,30 @@
   <x:String x:Key="Text.BranchCM.SwitchToWorktree" xml:space="preserve">Switch to ${0}$ (worktree)</x:String>
   <x:String x:Key="Text.BranchCM.Tracking" xml:space="preserve">Set Tracking Branch...</x:String>
   <x:String x:Key="Text.BranchCM.Unpin" xml:space="preserve">Unpin ${0}$</x:String>
+  <x:String x:Key="Text.BranchPrune" xml:space="preserve">Prune Branches</x:String>
+  <x:String x:Key="Text.BranchPrune.All" xml:space="preserve">Fetch all</x:String>
+  <x:String x:Key="Text.BranchPrune.Cancel" xml:space="preserve">Stop</x:String>
+  <x:String x:Key="Text.BranchPrune.CheckAll" xml:space="preserve">Select All</x:String>
+  <x:String x:Key="Text.BranchPrune.Filter" xml:space="preserve">Filter branches</x:String>
+  <x:String x:Key="Text.BranchPrune.Hint.Busy" xml:space="preserve">Some remote is still being read - please apply again once it finishes</x:String>
+  <x:String x:Key="Text.BranchPrune.Hint.Empty" xml:space="preserve">Please keep at least one branch for remote {0}</x:String>
+  <x:String x:Key="Text.BranchPrune.Hint.NoChange" xml:space="preserve">Nothing changed, no branch prune was applied</x:String>
+  <x:String x:Key="Text.BranchPrune.Hint.NoRemote" xml:space="preserve">No remote has been configured for this repository</x:String>
+  <x:String x:Key="Text.BranchPrune.Hint.Skipped" xml:space="preserve">Could not read {0}, so its refspec was left unchanged to keep later fetches working. Please retry once the network is stable.</x:String>
+  <x:String x:Key="Text.BranchPrune.Invert" xml:space="preserve">Invert</x:String>
+  <x:String x:Key="Text.BranchPrune.Missing" xml:space="preserve">GONE</x:String>
+  <x:String x:Key="Text.BranchPrune.Progress.Fetch" xml:space="preserve">Fetching {0}...</x:String>
+  <x:String x:Key="Text.BranchPrune.Progress.Read" xml:space="preserve">Reading remote branches of {0}...</x:String>
+  <x:String x:Key="Text.BranchPrune.Reload" xml:space="preserve">Reload</x:String>
+  <x:String x:Key="Text.BranchPrune.ReloadAll" xml:space="preserve">Reload All</x:String>
+  <x:String x:Key="Text.BranchPrune.ReloadAll.Tip" xml:space="preserve">Read the branch list from every remote</x:String>
+  <x:String x:Key="Text.BranchPrune.Status.Canceled" xml:space="preserve">Stopped</x:String>
+  <x:String x:Key="Text.BranchPrune.Status.Loading" xml:space="preserve">Reading...</x:String>
+  <x:String x:Key="Text.BranchPrune.Status.Local" xml:space="preserve">Local refs only</x:String>
+  <x:String x:Key="Text.BranchPrune.Status.Synced" xml:space="preserve">Synced</x:String>
+  <x:String x:Key="Text.BranchPrune.Status.Timeout" xml:space="preserve">Timed out</x:String>
+  <x:String x:Key="Text.BranchPrune.Status.Unreachable" xml:space="preserve">Unreachable</x:String>
+  <x:String x:Key="Text.BranchPrune.Tip" xml:space="preserve">Only the checked branches will be fetched into refs/remotes/&lt;remote&gt;/*, the others are pruned from this repository but still kept on the server. The list starts from local refs, so hit Reload to read the real branch list of a remote.</x:String>
   <x:String x:Key="Text.BranchTree.Ahead" xml:space="preserve">{0} commit(s) ahead</x:String>
   <x:String x:Key="Text.BranchTree.AheadBehind" xml:space="preserve">{0} commit(s) ahead, {1} commit(s) behind</x:String>
   <x:String x:Key="Text.BranchTree.Behind" xml:space="preserve">{0} commit(s) behind</x:String>
@@ -750,6 +775,10 @@
   <x:String x:Key="Text.Preferences.Shell.Args.ToolTip" xml:space="preserve">You can use '.' to indicate working directory and '$FOLDER_NAME' for the pure folder name of it.</x:String>
   <x:String x:Key="Text.Preferences.Shell.Path" xml:space="preserve">Path</x:String>
   <x:String x:Key="Text.Preferences.Shell.Type" xml:space="preserve">Shell/Terminal</x:String>
+  <x:String x:Key="Text.Preferences.Tray" xml:space="preserve">Tray</x:String>
+  <x:String x:Key="Text.Preferences.Tray.CloseToTray" xml:space="preserve">Stay in the system tray when closing the window, instead of quitting</x:String>
+  <x:String x:Key="Text.Preferences.Tray.FetchWhileInTray" xml:space="preserve">Keep auto-fetching remote branches while hidden in the tray</x:String>
+  <x:String x:Key="Text.Preferences.Tray.Tip" xml:space="preserve">Clicking the tray icon always brings the window back. Turning auto-fetch off saves network while hidden, and a fetch runs again right after the window is shown.</x:String>
   <x:String x:Key="Text.PruneRemote" xml:space="preserve">Prune Remote</x:String>
   <x:String x:Key="Text.PruneRemote.Target" xml:space="preserve">Target:</x:String>
   <x:String x:Key="Text.PruneWorktrees" xml:space="preserve">Prune Worktrees</x:String>

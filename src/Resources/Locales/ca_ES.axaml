@@ -24,6 +24,7 @@
   <x:String x:Key="Text.App.Hide" xml:space="preserve">Amaga SourceGit</x:String>
   <x:String x:Key="Text.App.HideOthers" xml:space="preserve">Amaga els altres</x:String>
   <x:String x:Key="Text.App.ShowAll" xml:space="preserve">Mostra-ho tot</x:String>
+  <x:String x:Key="Text.App.ShowMainWindow" xml:space="preserve">Mostra la finestra principal</x:String>
   <x:String x:Key="Text.Apply.3Way" xml:space="preserve">Fusió a 3 bandes</x:String>
   <x:String x:Key="Text.Apply.File.Placeholder" xml:space="preserve">Seleccioneu el fitxer de pedaç que cal aplicar</x:String>
   <x:String x:Key="Text.Apply.IgnoreWS" xml:space="preserve">Ignora els canvis d'espais en blanc</x:String>
@@ -88,6 +89,30 @@
   <x:String x:Key="Text.BranchCM.ResetToSelectedCommit" xml:space="preserve">Restableix ${0}$ a ${1}$...</x:String>
   <x:String x:Key="Text.BranchCM.SwitchToWorktree" xml:space="preserve">Canvia a ${0}$ (arbre de treball)</x:String>
   <x:String x:Key="Text.BranchCM.Tracking" xml:space="preserve">Estableix la branca de seguiment...</x:String>
+  <x:String x:Key="Text.BranchPrune" xml:space="preserve">Podar les branques</x:String>
+  <x:String x:Key="Text.BranchPrune.All" xml:space="preserve">Obtén totes les branques</x:String>
+  <x:String x:Key="Text.BranchPrune.Cancel" xml:space="preserve">Atura</x:String>
+  <x:String x:Key="Text.BranchPrune.CheckAll" xml:space="preserve">Selecciona-ho tot</x:String>
+  <x:String x:Key="Text.BranchPrune.Filter" xml:space="preserve">Filtra les branques</x:String>
+  <x:String x:Key="Text.BranchPrune.Hint.Busy" xml:space="preserve">Encara s'esta llegint un remot; torneu a aplicar quan acabi</x:String>
+  <x:String x:Key="Text.BranchPrune.Hint.Empty" xml:space="preserve">Cal mantenir almenys una branca per al remot {0}</x:String>
+  <x:String x:Key="Text.BranchPrune.Hint.NoChange" xml:space="preserve">No ha canviat res, no s'ha aplicat cap poda de branques</x:String>
+  <x:String x:Key="Text.BranchPrune.Hint.NoRemote" xml:space="preserve">Aquest dipòsit no té cap remot configurat</x:String>
+  <x:String x:Key="Text.BranchPrune.Hint.Skipped" xml:space="preserve">No s'ha pogut llegir {0}, així que el seu refspec no s'ha canviat per no trencar els fetch posteriors. Torneu-ho a provar amb una xarxa estable</x:String>
+  <x:String x:Key="Text.BranchPrune.Invert" xml:space="preserve">Inverteix la selecció</x:String>
+  <x:String x:Key="Text.BranchPrune.Missing" xml:space="preserve">ELIMINADA</x:String>
+  <x:String x:Key="Text.BranchPrune.Progress.Fetch" xml:space="preserve">Obtenint {0}...</x:String>
+  <x:String x:Key="Text.BranchPrune.Progress.Read" xml:space="preserve">Llegint les branques remotes de {0}...</x:String>
+  <x:String x:Key="Text.BranchPrune.Reload" xml:space="preserve">Torna a carregar</x:String>
+  <x:String x:Key="Text.BranchPrune.ReloadAll" xml:space="preserve">Torna a carregar tot</x:String>
+  <x:String x:Key="Text.BranchPrune.ReloadAll.Tip" xml:space="preserve">Llegeix la llista de branques de tots els remot</x:String>
+  <x:String x:Key="Text.BranchPrune.Status.Canceled" xml:space="preserve">Aturat</x:String>
+  <x:String x:Key="Text.BranchPrune.Status.Loading" xml:space="preserve">Llegint...</x:String>
+  <x:String x:Key="Text.BranchPrune.Status.Local" xml:space="preserve">Només referències locals</x:String>
+  <x:String x:Key="Text.BranchPrune.Status.Synced" xml:space="preserve">Sincronitzat</x:String>
+  <x:String x:Key="Text.BranchPrune.Status.Timeout" xml:space="preserve">Temps d'espera exhaurit</x:String>
+  <x:String x:Key="Text.BranchPrune.Status.Unreachable" xml:space="preserve">Inabastable</x:String>
+  <x:String x:Key="Text.BranchPrune.Tip" xml:space="preserve">Només les branques marcades s'obtindran a refs/remotes/&lt;remote&gt;/*, les altres es poden d'aquest dipòsit però es mantenen al servidor. La llista parteix de les referències locals, així que prem Torna a carregar per llegir la llista real de branques d'un remot.</x:String>
   <x:String x:Key="Text.BranchTree.Ahead" xml:space="preserve">{0} comissions per davant</x:String>
   <x:String x:Key="Text.BranchTree.AheadBehind" xml:space="preserve">{0} comissions per davant, {1} comissions per darrere</x:String>
   <x:String x:Key="Text.BranchTree.Behind" xml:space="preserve">{0} comissions per darrere</x:String>
@@ -739,6 +764,10 @@
   <x:String x:Key="Text.Preferences.Shell.Args.ToolTip" xml:space="preserve">Podeu utilitzar '.' per indicar el directori de treball i '$FOLDER_NAME' per al nom de la carpeta sense la ruta.</x:String>
   <x:String x:Key="Text.Preferences.Shell.Path" xml:space="preserve">Ruta</x:String>
   <x:String x:Key="Text.Preferences.Shell.Type" xml:space="preserve">Shell/Terminal</x:String>
+  <x:String x:Key="Text.Preferences.Tray" xml:space="preserve">Safata</x:String>
+  <x:String x:Key="Text.Preferences.Tray.CloseToTray" xml:space="preserve">Roman a la safata del sistema en tancar la finestra en lloc de sortir</x:String>
+  <x:String x:Key="Text.Preferences.Tray.FetchWhileInTray" xml:space="preserve">Continuar obtenint branques remotes mentre és a la safata</x:String>
+  <x:String x:Key="Text.Preferences.Tray.Tip" xml:space="preserve">Fer clic a la icona de la safata sempre fa tornar la finestra. Desactivar l'obtenció automàtica estalvia xarxa mentre és oculta, i just després de mostrar la finestra se'n fa una altra.</x:String>
   <x:String x:Key="Text.PruneRemote" xml:space="preserve">Poda el remot</x:String>
   <x:String x:Key="Text.PruneRemote.Target" xml:space="preserve">Objectiu:</x:String>
   <x:String x:Key="Text.PruneWorktrees" xml:space="preserve">Poda els arbres de treball</x:String>

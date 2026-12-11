@@ -106,14 +106,36 @@ namespace SourceGit
             var finalLocaleKey = locale?.Key ?? "en_US";
 
             if (Current is not App app ||
-                app.Resources[finalLocaleKey] is not ResourceDictionary targetLocale ||
-                targetLocale == app._activeLocale)
+                app.Resources[finalLocaleKey] is not ResourceDictionary targetLocale)
+                return;
+
+            var merged = app.Resources.MergedDictionaries;
+
+            // [wxd-gaming] 新增：把 en_US 常驻在最底层。后加入的字典优先，所以当前语言仍然覆盖它，
+            // 只有该语言没翻译的键才回落到英文，界面不会再出现 Text.xxx 这种原始键名。
+            // en: Keep en_US merged as the bottom layer. Later dictionaries win, so the active locale
+            // still overrides it and only the keys that locale never translated fall back to English
+            // instead of rendering the raw resource key.
+            var baseLocale = app.Resources["en_US"] as ResourceDictionary;
+            if (baseLocale != null && !merged.Contains(baseLocale))
+                merged.Insert(0, baseLocale);
+
+            if (ReferenceEquals(targetLocale, app._activeLocale))
                 return;
 
             if (app._activeLocale != null)
-                app.Resources.MergedDictionaries.Remove(app._activeLocale);
+                merged.Remove(app._activeLocale);
 
-            app.Resources.MergedDictionaries.Add(targetLocale);
+            if (ReferenceEquals(targetLocale, baseLocale))
+            {
+                // en_US 已经在最底层合并过了，再叠加一份只会让同一字典出现两次。
+                // en: The base layer already serves en_US, so merging it again would only list the same
+                // dictionary twice.
+                app._activeLocale = null;
+                return;
+            }
+
+            merged.Add(targetLocale);
             app._activeLocale = targetLocale;
         }
 
@@ -227,13 +249,64 @@ namespace SourceGit
             return Current is App app ? app._launcher : null;
         }
 
+        // [wxd-gaming] 修改：常驻托盘时主窗口从不真正关闭，OnClosed 里的偏好保存不会执行，改在这里兜底。
+        // 只在真正拥有主窗口的进程里保存：askpass、提交信息编辑器这些短命进程读到的是启动时的旧快照，
+        // 整体回写会盖掉主实例刚存下去的设置。
+        // en: With the tray preference on, the main window is only hidden, so its OnClosed never runs to
+        // persist the preferences - quitting has to do it instead. Only the process that owns a launcher
+        // may write them: the short lived askpass and commit message processes hold a startup snapshot and
+        // would overwrite whatever the running instance saved last.
         public static void Quit(int exitCode)
         {
+            // Shutdown 关主窗口时会再走一遍 OnClosed -> Quit，这里挡住第二次，避免重入 Shutdown。
+            // en: Closing the main window during Shutdown reaches OnClosed -> Quit again; this stops the
+            // second call from re-entering Shutdown.
+            if (IsQuitting)
+                return;
+
+            IsQuitting = true;
+
+            if (GetLauncher() != null)
+                ViewModels.Preferences.Instance.Save();
+
             if (Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
                 desktop.Shutdown(exitCode);
             else
                 Environment.Exit(exitCode);
         }
+
+        // [wxd-gaming] 新增：主窗口是否被收进托盘，后台自动拉取据此决定是否暂缓。
+        // en: Whether the main window is folded into the tray; the background auto-fetch consults it to
+        // decide whether this round should be deferred.
+        public static bool IsHiddenInTray
+        {
+            get;
+            set;
+        } = false;
+
+        // [wxd-gaming] 新增：正在退出。托盘模式把关闭拦截成隐藏，退出流程必须跳过这个拦截，
+        // 否则 desktop.Shutdown 会被自己的 OnClosing 取消掉。
+        // en: Set while the app is really shutting down. Tray mode turns a close into a hide, and the
+        // shutdown would otherwise be cancelled by that very interception.
+        public static bool IsQuitting
+        {
+            get;
+            set;
+        } = false;
+
+        // [wxd-gaming] 新增：同步托盘图标显隐，让 CloseToTray 在设置界面改完立刻生效而不必重启。
+        // en: Push the CloseToTray preference onto the tray icon so the settings dialog takes effect at
+        // once instead of after a restart.
+        public static void ApplyTrayIcon()
+        {
+            if (Current is not App app)
+                return;
+
+            var icons = TrayIcon.GetIcons(app);
+            if (icons is { Count: > 0 })
+                icons[0].IsVisible = ViewModels.Preferences.Instance.CloseToTray;
+        }
+
         #endregion
 
         #region Overrides
@@ -495,6 +568,7 @@ namespace SourceGit
 
             var pref = ViewModels.Preferences.Instance;
             pref.SetCanModify();
+            ApplyTrayIcon();
 
             _launcher = new ViewModels.Launcher(startupRepo);
             desktop.MainWindow = new Views.Launcher() { DataContext = _launcher };
@@ -522,7 +596,7 @@ namespace SourceGit
                 {
                     _launcher.TryOpenRepositoryFromPath(repo);
                     if (desktop.MainWindow is Views.Launcher main)
-                        main.BringToTop();
+                        main.ShowFromTray();
                 });
             };
 

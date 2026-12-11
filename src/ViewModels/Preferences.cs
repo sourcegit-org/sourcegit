@@ -199,6 +199,26 @@ namespace SourceGit.ViewModels
             set => SetProperty(ref _checkRepositoryStatusOnWelcome, value);
         }
 
+        // [wxd-gaming] 新增：偏好设置/托盘页。关闭窗口时常驻托盘而不退出进程，默认关闭，避免改变老用户的使用习惯。
+        // 走 SetProperty 而不是自动属性：托盘页第二个复选框的可启用状态绑定在 CloseToTray 上，需要变更通知才会跟着刷新。
+        // en: Preferences/Tray page. Closing the window only hides it into the tray instead of quitting.
+        // Off by default so existing users keep the old behaviour until they opt in. It uses SetProperty
+        // rather than an auto property because the second checkbox enables itself on CloseToTray.
+        public bool CloseToTray
+        {
+            get => _closeToTray;
+            set => SetProperty(ref _closeToTray, value);
+        }
+
+        // [wxd-gaming] 新增：收进托盘后是否继续按原节奏自动拉取远端；关掉它可以省流量和后台连接。
+        // en: Whether the auto-fetch keeps its normal cadence while the window sits in the tray. Turning
+        // it off saves bandwidth and background connections.
+        public bool FetchWhileInTray
+        {
+            get => _fetchWhileInTray;
+            set => SetProperty(ref _fetchWhileInTray, value);
+        }
+
         public string IgnoreUpdateTag
         {
             get => _ignoreUpdateTag;
@@ -815,6 +835,8 @@ namespace SourceGit.ViewModels
 
         private bool _check4UpdatesOnStartup = true;
         private bool _checkRepositoryStatusOnWelcome = true;
+        private bool _closeToTray = false;
+        private bool _fetchWhileInTray = true;
         private double _lastCheckUpdateTime = 0;
         private string _ignoreUpdateTag = string.Empty;
 
