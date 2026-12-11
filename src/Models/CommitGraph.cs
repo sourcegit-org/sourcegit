@@ -64,11 +64,14 @@ namespace SourceGit.Models
             Default,
             Head,
             Merge,
+            CollapsedMerge,
         }
 
         public class Dot
         {
             public DotType Type;
+            public bool IsMerge;
+            public bool IsCollapsed;
             public Point Center;
             public int Color;
             public bool IsHighlighted;
@@ -78,7 +81,7 @@ namespace SourceGit.Models
         public List<Link> Links { get; } = [];
         public List<Dot> Dots { get; } = [];
 
-        public static CommitGraph Generate(List<Commit> commits, bool firstParentOnlyEnabled, CommitGraphHighlighting highlighting, HashSet<string> highlightExtraCommits)
+        public static CommitGraph Generate(List<Commit> commits, bool firstParentOnlyEnabled, HashSet<string> collapsedMerges, HashSet<string> hiddenCommits, CommitGraphHighlighting highlighting, HashSet<string> highlightExtraCommits)
         {
             const double unitWidth = 12;
             const double halfWidth = 6;
@@ -205,16 +208,21 @@ namespace SourceGit.Models
                 // Calculate link position of this commit.
                 var position = new Point(major?.LastX ?? offsetX, offsetY);
                 var dotColor = major?.Path.Color ?? 0;
-                var anchor = new Dot() { Center = position, Color = dotColor, IsHighlighted = isHighlighted };
+                var isMerge = commit.Parents.Count > 1;
+                var isCollapsed = isMerge && collapsedMerges != null && collapsedMerges.Contains(commit.SHA);
+                var anchor = new Dot() { Center = position, Color = dotColor, IsHighlighted = isHighlighted, IsMerge = isMerge, IsCollapsed = isCollapsed };
                 if (commit.IsCurrentHead)
                     anchor.Type = DotType.Head;
-                else if (commit.Parents.Count > 1)
+                else if (isCollapsed)
+                    anchor.Type = DotType.CollapsedMerge;
+                else if (isMerge)
                     anchor.Type = DotType.Merge;
                 else
                     anchor.Type = DotType.Default;
                 temp.Dots.Add(anchor);
 
-                // Deal with other parents (the first parent has been processed)
+                // Deal with other parents (the first parent has been processed). Hidden parents of a collapsed merge
+                // get no curve. A parent that is still visible (e.g. HEAD or another branch's tip) keeps its curve.
                 if (!firstParentOnlyEnabled)
                 {
                     if (highlighting == CommitGraphHighlighting.SelectedCommitsOnlyFirstParent)
@@ -223,6 +231,9 @@ namespace SourceGit.Models
                     for (int j = 1; j < commit.Parents.Count; j++)
                     {
                         var parentHash = commit.Parents[j];
+                        if (isCollapsed && hiddenCommits != null && hiddenCommits.Contains(parentHash))
+                            continue;
+
                         var parent = unsolved.Find(x => x.Next.Equals(parentHash, StringComparison.Ordinal));
                         if (parent != null)
                         {

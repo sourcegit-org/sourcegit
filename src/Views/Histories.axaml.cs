@@ -135,9 +135,18 @@ namespace SourceGit.Views
         {
             base.OnPropertyChanged(change);
 
+            // After the items source is replaced (e.g. a merge is collapsed or expanded), the DataGrid drops its row
+            // selection on the next measure. The selection must be applied again even if the commit is the same.
+            if (change.Property == ItemsSourceProperty)
+                _itemsSourceChanged = true;
+
             if (change.Property == SelectedCommitsProperty && IsLoaded && !_ignoreSelectionChanged)
             {
-                if (change.OldValue is List<Models.Commit> { Count: 1 } old &&
+                var itemsSourceChanged = _itemsSourceChanged;
+                _itemsSourceChanged = false;
+
+                if (!itemsSourceChanged &&
+                    change.OldValue is List<Models.Commit> { Count: 1 } old &&
                     change.NewValue is List<Models.Commit> { Count: 1 } cur &&
                     old[0] == cur[0])
                     ScrollIntoView(old[0], null);
@@ -212,6 +221,18 @@ namespace SourceGit.Views
 
         protected override async void OnKeyDown(KeyEventArgs e)
         {
+            if (e.KeyModifiers == KeyModifiers.None &&
+                e.Key is Key.Left or Key.Right &&
+                SelectedItems is { Count: 1 } single &&
+                single[0] is Models.Commit { Parents.Count: > 1 } merge &&
+                merge.IsMergeCollapsed != (e.Key == Key.Left) &&
+                this.FindAncestorOfType<Histories>()?.DataContext is ViewModels.Histories { IsMergeCollapseEnabled: true } vm)
+            {
+                e.Handled = true;
+                vm.SetMergeCollapsed(merge, e.Key == Key.Left);
+                return;
+            }
+
             if (e.KeyModifiers == KeyModifiers.Alt)
             {
                 if (e.Key == Key.Up)
@@ -291,6 +312,7 @@ namespace SourceGit.Views
         }
 
         private bool _ignoreSelectionChanged = false;
+        private bool _itemsSourceChanged = false;
         private int _totalCommits = 0;
         private List<Models.Commit> _selectedCommits = [];
     }
@@ -372,6 +394,9 @@ namespace SourceGit.Views
         public Histories()
         {
             InitializeComponent();
+
+            CommitListContainer.AddHandler(PointerPressedEvent, OnCommitListPointerPressed, RoutingStrategies.Tunnel);
+            CommitListContainer.PointerMoved += OnCommitListPointerMoved;
         }
 
         public async Task GotoParent()
@@ -431,9 +456,10 @@ namespace SourceGit.Views
             if (selected[0] is not Models.Commit { Parents.Count: > 0 } commit)
                 return;
 
+            // Look in all the loaded commits: NavigateTo expands a collapsed merge that hides a child.
             var children = new List<Models.Commit>();
             var sha = commit.SHA;
-            foreach (var c in vm.Commits)
+            foreach (var c in vm.AllCommits)
             {
                 foreach (var p in c.Parents)
                 {
@@ -585,6 +611,26 @@ namespace SourceGit.Views
                 ev.Handled = true;
             };
 
+            var collapseAllMerges = new MenuItem();
+            collapseAllMerges.Header = App.Text("Histories.CollapseAllMerges");
+            collapseAllMerges.Icon = this.CreateMenuIcon("Icons.Minus");
+            collapseAllMerges.IsEnabled = histories.IsMergeCollapseEnabled;
+            collapseAllMerges.Click += (_, ev) =>
+            {
+                histories.CollapseAllMerges();
+                ev.Handled = true;
+            };
+
+            var expandAllMerges = new MenuItem();
+            expandAllMerges.Header = App.Text("Histories.ExpandAllMerges");
+            expandAllMerges.Icon = this.CreateMenuIcon("Icons.Plus");
+            expandAllMerges.IsEnabled = histories.IsMergeCollapseEnabled;
+            expandAllMerges.Click += (_, ev) =>
+            {
+                histories.ExpandAllMerges();
+                ev.Handled = true;
+            };
+
             var simplifyByDecoration = new MenuItem();
             simplifyByDecoration.Header = App.Text("Repository.ShowDecoratedCommitsOnly");
             simplifyByDecoration.Tag = "--simplify-by-decoration";
@@ -731,6 +777,9 @@ namespace SourceGit.Views
             menu.Items.Add(firstParentOnly);
             menu.Items.Add(simplifyByDecoration);
             menu.Items.Add(new MenuItem() { Header = "-" });
+            menu.Items.Add(collapseAllMerges);
+            menu.Items.Add(expandAllMerges);
+            menu.Items.Add(new MenuItem() { Header = "-" });
             menu.Items.Add(order);
             menu.Items.Add(dateOrder);
             menu.Items.Add(topoOrder);
@@ -849,6 +898,60 @@ namespace SourceGit.Views
 
                 await histories.CheckoutBranchByCommitAsync(c);
             }
+        }
+
+        private Models.Commit HitTestMergeDot(PointerEventArgs e)
+        {
+            if (DataContext is not ViewModels.Histories { Graph: { } graph } histories)
+                return null;
+
+            var layout = CommitGraph.Layout;
+            if (layout == null || layout.RowHeight <= 0)
+                return null;
+
+            var p = e.GetPosition(CommitGraph);
+            if (p.Y < 0 || p.X < 0 || p.X > layout.ClipWidth)
+                return null;
+
+            var row = (int)((p.Y + layout.StartY) / layout.RowHeight);
+            var commits = histories.Commits;
+            if (row < 0 || row >= graph.Dots.Count || row >= commits.Count)
+                return null;
+
+            var dot = graph.Dots[row];
+            if (!dot.IsMerge)
+                return null;
+
+            var dx = p.X - dot.Center.X;
+            var dy = p.Y - (dot.Center.Y * layout.RowHeight - layout.StartY);
+            return dx * dx + dy * dy <= 64 ? commits[row] : null;
+        }
+
+        private void OnCommitListPointerPressed(object sender, PointerPressedEventArgs e)
+        {
+            if (e.KeyModifiers != KeyModifiers.None || !e.GetCurrentPoint(CommitListContainer).Properties.IsLeftButtonPressed)
+                return;
+
+            if (DataContext is not ViewModels.Histories { IsMergeCollapseEnabled: true } histories)
+                return;
+
+            var merge = HitTestMergeDot(e);
+            if (merge == null)
+                return;
+
+            // The second press of a double-click must not toggle the merge back.
+            if (e.ClickCount < 2)
+                histories.ToggleMergeCollapsed(merge);
+
+            e.Handled = true;
+        }
+
+        private void OnCommitListPointerMoved(object sender, PointerEventArgs e)
+        {
+            var overMerge = DataContext is ViewModels.Histories { IsMergeCollapseEnabled: true } && HitTestMergeDot(e) != null;
+            var cursor = overMerge ? s_handCursor : null;
+            if (CommitListContainer.Cursor != cursor)
+                CommitListContainer.Cursor = cursor;
         }
 
         private void OnCommitGraphLoaded(object sender, RoutedEventArgs e)
@@ -1061,6 +1164,22 @@ namespace SourceGit.Views
             var menu = new ContextMenu();
             var tags = new List<Models.Tag>();
             var isHead = commit.IsCurrentHead;
+
+            if (commit.Parents.Count > 1 && vm.IsMergeCollapseEnabled)
+            {
+                var collapsed = commit.IsMergeCollapsed;
+                var toggleMerge = new MenuItem();
+                toggleMerge.Header = App.Text(collapsed ? "CommitCM.ExpandMerge" : "CommitCM.CollapseMerge");
+                toggleMerge.Icon = this.CreateMenuIcon(collapsed ? "Icons.Plus" : "Icons.Minus");
+                toggleMerge.Click += (_, ev) =>
+                {
+                    vm.SetMergeCollapsed(commit, !collapsed);
+                    ev.Handled = true;
+                };
+
+                menu.Items.Add(toggleMerge);
+                menu.Items.Add(new MenuItem() { Header = "-" });
+            }
 
             if (commit.HasDecorators)
             {
@@ -1994,6 +2113,8 @@ namespace SourceGit.Views
         private AvaloniaList<Models.IssueTracker> _issueTrackers = null;
         private bool _isScrollToTopVisible = false;
         private bool _isDetailsPanelExpanded = true;
+
+        private static readonly Cursor s_handCursor = new(StandardCursorType.Hand);
         private bool _resizingAuthorColumn = false;
         private Cursor _resizingCursor = new(StandardCursorType.SizeWestEast);
     }
