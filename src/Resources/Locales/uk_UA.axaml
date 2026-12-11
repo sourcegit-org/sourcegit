@@ -15,6 +15,7 @@
   <x:String x:Key="Text.AIAssistant.Model" xml:space="preserve">Модель</x:String>
   <x:String x:Key="Text.AIAssistant.Regen" xml:space="preserve">ПЕРЕГЕНЕРУВАТИ</x:String>
   <x:String x:Key="Text.AIAssistant.Tip" xml:space="preserve">Використати AI для генерації повідомлення коміту</x:String>
+  <x:String x:Key="Text.App.ShowMainWindow" xml:space="preserve">Показати головне вікно</x:String>
   <x:String x:Key="Text.Apply.File.Placeholder" xml:space="preserve">Виберіть файл .patch для застосування</x:String>
   <x:String x:Key="Text.Apply.IgnoreWS" xml:space="preserve">Ігнорувати зміни пробілів</x:String>
   <x:String x:Key="Text.Apply.Title" xml:space="preserve">Застосувати Патч</x:String>
@@ -50,6 +51,30 @@
   <x:String x:Key="Text.BranchCM.Rebase" xml:space="preserve">Перебазувати ${0}$ на ${1}$...</x:String>
   <x:String x:Key="Text.BranchCM.Rename" xml:space="preserve">Перейменувати ${0}$...</x:String>
   <x:String x:Key="Text.BranchCM.Tracking" xml:space="preserve">Встановити відстежувану гілку...</x:String>
+  <x:String x:Key="Text.BranchPrune" xml:space="preserve">Обрізання гілок</x:String>
+  <x:String x:Key="Text.BranchPrune.All" xml:space="preserve">Отримати всі гілки</x:String>
+  <x:String x:Key="Text.BranchPrune.Cancel" xml:space="preserve">Зупинити</x:String>
+  <x:String x:Key="Text.BranchPrune.CheckAll" xml:space="preserve">Вибрати все</x:String>
+  <x:String x:Key="Text.BranchPrune.Filter" xml:space="preserve">Фільтр гілок</x:String>
+  <x:String x:Key="Text.BranchPrune.Hint.Busy" xml:space="preserve">Віддалене сховище ще читається; застосуйте знову після завершення</x:String>
+  <x:String x:Key="Text.BranchPrune.Hint.Empty" xml:space="preserve">Залиште хоча б одну гілку для віддаленого сховища {0}</x:String>
+  <x:String x:Key="Text.BranchPrune.Hint.NoChange" xml:space="preserve">Нічого не змінилося, обрізання гілок не застосовано</x:String>
+  <x:String x:Key="Text.BranchPrune.Hint.NoRemote" xml:space="preserve">Для цього сховища не налаштовано жодного віддаленого сховища</x:String>
+  <x:String x:Key="Text.BranchPrune.Hint.Skipped" xml:space="preserve">Не вдалося прочитати {0}, тому його refspec не змінено, щоб не зламати майбутні fetch. Повторіть за стабільної мережі</x:String>
+  <x:String x:Key="Text.BranchPrune.Invert" xml:space="preserve">Інвертувати вибір</x:String>
+  <x:String x:Key="Text.BranchPrune.Missing" xml:space="preserve">ВИДАЛЕНО</x:String>
+  <x:String x:Key="Text.BranchPrune.Progress.Fetch" xml:space="preserve">Отримання {0}...</x:String>
+  <x:String x:Key="Text.BranchPrune.Progress.Read" xml:space="preserve">Читання віддалених гілок {0}...</x:String>
+  <x:String x:Key="Text.BranchPrune.Reload" xml:space="preserve">Перезавантажити</x:String>
+  <x:String x:Key="Text.BranchPrune.ReloadAll" xml:space="preserve">Перезавантажити все</x:String>
+  <x:String x:Key="Text.BranchPrune.ReloadAll.Tip" xml:space="preserve">Прочитати список гілок з кожного віддаленого сховища</x:String>
+  <x:String x:Key="Text.BranchPrune.Status.Canceled" xml:space="preserve">Зупинено</x:String>
+  <x:String x:Key="Text.BranchPrune.Status.Loading" xml:space="preserve">Читання...</x:String>
+  <x:String x:Key="Text.BranchPrune.Status.Local" xml:space="preserve">Лише локальні посилання</x:String>
+  <x:String x:Key="Text.BranchPrune.Status.Synced" xml:space="preserve">Синхронізовано</x:String>
+  <x:String x:Key="Text.BranchPrune.Status.Timeout" xml:space="preserve">Тайм-аут</x:String>
+  <x:String x:Key="Text.BranchPrune.Status.Unreachable" xml:space="preserve">Недоступне</x:String>
+  <x:String x:Key="Text.BranchPrune.Tip" xml:space="preserve">Лише позначені гілки буде отримано у refs/remotes/&lt;remote&gt;/*, інші прибрано з цього сховища, але вони залишаються на сервері. Список будується за локальними посиланнями, тому натисніть Перезавантажити, щоб прочитати справжній список гілок віддаленого сховища.</x:String>
   <x:String x:Key="Text.Cancel" xml:space="preserve">СКАСУВАТИ</x:String>
   <x:String x:Key="Text.ChangeCM.CheckoutFirstParentRevision" xml:space="preserve">Скинути до батьківської ревізії</x:String>
   <x:String x:Key="Text.ChangeCM.CheckoutThisRevision" xml:space="preserve">Скинути до цієї ревізії</x:String>
@@ -443,6 +468,10 @@
   <x:String x:Key="Text.Preferences.Shell" xml:space="preserve">КОНСОЛЬ/ТЕРМІНАЛ</x:String>
   <x:String x:Key="Text.Preferences.Shell.Path" xml:space="preserve">Шлях</x:String>
   <x:String x:Key="Text.Preferences.Shell.Type" xml:space="preserve">Консоль/Термінал</x:String>
+  <x:String x:Key="Text.Preferences.Tray" xml:space="preserve">Трей</x:String>
+  <x:String x:Key="Text.Preferences.Tray.CloseToTray" xml:space="preserve">Залишатися в треї після закриття вікна замість виходу з програми</x:String>
+  <x:String x:Key="Text.Preferences.Tray.FetchWhileInTray" xml:space="preserve">Продовжувати автоотримання віддалених гілок, поки вікно сховане в треї</x:String>
+  <x:String x:Key="Text.Preferences.Tray.Tip" xml:space="preserve">Клік по значку в треї завжди повертає вікно. Вимкнення автоотримання економить трафік, поки вікно сховане; одразу після його показу виконується отримання.</x:String>
   <x:String x:Key="Text.PruneRemote" xml:space="preserve">Prune для віддаленого сховища</x:String>
   <x:String x:Key="Text.PruneRemote.Target" xml:space="preserve">Ціль:</x:String>
   <x:String x:Key="Text.PruneWorktrees" xml:space="preserve">Prune для робочих дерев</x:String>

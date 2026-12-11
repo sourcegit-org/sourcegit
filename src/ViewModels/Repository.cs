@@ -1600,6 +1600,14 @@ namespace SourceGit.ViewModels
                 ShowPopup(new DeleteMultipleBranches(this, branches, isLocal));
         }
 
+        // [wxd-gaming] 新增：打开本仓库的分支剪裁弹窗（工具栏分支区入口）。
+        // en: Opens the prune dialog for this repository, reached from the branch area of the toolbar.
+        public void PruneBranches()
+        {
+            if (CanCreatePopup())
+                ShowPopup(new BranchPrune(this));
+        }
+
         public void MergeMultipleBranches(List<Models.Branch> branches)
         {
             if (CanCreatePopup())
@@ -2045,6 +2053,14 @@ namespace SourceGit.ViewModels
                     _lastFetchTime = DateTime.Now;
                     return;
                 }
+
+                // [wxd-gaming] 新增：收进托盘且关掉「托盘内继续拉取」时只是暂缓，不刷新 _lastFetchTime，
+                // 这样窗口一恢复就能在下一个心跳立刻补拉，不会白等一个完整间隔。
+                // en: Hidden in the tray with the in-tray fetch turned off only defers this round. Leaving
+                // _lastFetchTime untouched lets the next 5s tick fetch at once after the window returns,
+                // instead of waiting out a full interval.
+                if (App.IsHiddenInTray && !Preferences.Instance.FetchWhileInTray)
+                    return;
 
                 var lockFile = Path.Combine(GitDir, "index.lock");
                 if (File.Exists(lockFile))

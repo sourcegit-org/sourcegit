@@ -22,6 +22,7 @@
   <x:String x:Key="Text.AIAssistant.Tip" xml:space="preserve">Usa AI per generare il messaggio di commit</x:String>
   <x:String x:Key="Text.App.Hide" xml:space="preserve">Nascondi SourceGit</x:String>
   <x:String x:Key="Text.App.ShowAll" xml:space="preserve">Mostra Tutto</x:String>
+  <x:String x:Key="Text.App.ShowMainWindow" xml:space="preserve">Mostra finestra principale</x:String>
   <x:String x:Key="Text.Apply.File.Placeholder" xml:space="preserve">Seleziona file patch da applicare</x:String>
   <x:String x:Key="Text.Apply.IgnoreWS" xml:space="preserve">Ignora modifiche agli spazi</x:String>
   <x:String x:Key="Text.Apply.Title" xml:space="preserve">Applica Patch</x:String>
@@ -77,6 +78,30 @@
   <x:String x:Key="Text.BranchCM.ResetToSelectedCommit" xml:space="preserve">Resetta ${0}$ a ${1}$...</x:String>
   <x:String x:Key="Text.BranchCM.SwitchToWorktree" xml:space="preserve">Passa a ${0}$ (worktree)</x:String>
   <x:String x:Key="Text.BranchCM.Tracking" xml:space="preserve">Imposta Branch di Tracciamento...</x:String>
+  <x:String x:Key="Text.BranchPrune" xml:space="preserve">Potatura dei branch</x:String>
+  <x:String x:Key="Text.BranchPrune.All" xml:space="preserve">Recupera tutti i branch</x:String>
+  <x:String x:Key="Text.BranchPrune.Cancel" xml:space="preserve">Ferma</x:String>
+  <x:String x:Key="Text.BranchPrune.CheckAll" xml:space="preserve">Seleziona tutto</x:String>
+  <x:String x:Key="Text.BranchPrune.Filter" xml:space="preserve">Filtra i branch</x:String>
+  <x:String x:Key="Text.BranchPrune.Hint.Busy" xml:space="preserve">Un remote è ancora in lettura; riprova ad applicare quando ha finito</x:String>
+  <x:String x:Key="Text.BranchPrune.Hint.Empty" xml:space="preserve">Mantieni almeno un branch per il remote {0}</x:String>
+  <x:String x:Key="Text.BranchPrune.Hint.NoChange" xml:space="preserve">Nessuna modifica, nessuna potatura dei branch è stata applicata</x:String>
+  <x:String x:Key="Text.BranchPrune.Hint.NoRemote" xml:space="preserve">Nessun remote configurato per questa repository</x:String>
+  <x:String x:Key="Text.BranchPrune.Hint.Skipped" xml:space="preserve">Impossibile leggere {0}; il refspec non è stato modificato per non rompere i fetch successivi. Riprova con una rete stabile</x:String>
+  <x:String x:Key="Text.BranchPrune.Invert" xml:space="preserve">Inverti selezione</x:String>
+  <x:String x:Key="Text.BranchPrune.Missing" xml:space="preserve">ELIMINATO</x:String>
+  <x:String x:Key="Text.BranchPrune.Progress.Fetch" xml:space="preserve">Recupero di {0}...</x:String>
+  <x:String x:Key="Text.BranchPrune.Progress.Read" xml:space="preserve">Lettura dei branch remoti di {0}...</x:String>
+  <x:String x:Key="Text.BranchPrune.Reload" xml:space="preserve">Ricarica</x:String>
+  <x:String x:Key="Text.BranchPrune.ReloadAll" xml:space="preserve">Ricarica tutto</x:String>
+  <x:String x:Key="Text.BranchPrune.ReloadAll.Tip" xml:space="preserve">Leggi l'elenco dei branch da ogni remote</x:String>
+  <x:String x:Key="Text.BranchPrune.Status.Canceled" xml:space="preserve">Interrotto</x:String>
+  <x:String x:Key="Text.BranchPrune.Status.Loading" xml:space="preserve">Lettura...</x:String>
+  <x:String x:Key="Text.BranchPrune.Status.Local" xml:space="preserve">Solo ref locali</x:String>
+  <x:String x:Key="Text.BranchPrune.Status.Synced" xml:space="preserve">Sincronizzato</x:String>
+  <x:String x:Key="Text.BranchPrune.Status.Timeout" xml:space="preserve">Timeout</x:String>
+  <x:String x:Key="Text.BranchPrune.Status.Unreachable" xml:space="preserve">Non raggiungibile</x:String>
+  <x:String x:Key="Text.BranchPrune.Tip" xml:space="preserve">Solo i branch selezionati verranno recuperati in refs/remotes/&lt;remote&gt;/*, gli altri vengono potati da questa repository ma restano sul server. L'elenco parte dai ref locali, quindi premi Ricarica per leggere l'elenco reale dei branch di un remote.</x:String>
   <x:String x:Key="Text.BranchTree.Ahead" xml:space="preserve">{0} commit avanti</x:String>
   <x:String x:Key="Text.BranchTree.AheadBehind" xml:space="preserve">{0} commit avanti, {1} commit indietro</x:String>
   <x:String x:Key="Text.BranchTree.Behind" xml:space="preserve">{0} commit indietro</x:String>
@@ -626,6 +651,10 @@ ${pure_files:N} Come ${files:N}, ma senza cartelle</x:String>
   <x:String x:Key="Text.Preferences.Shell.Args" xml:space="preserve">Argomenti</x:String>
   <x:String x:Key="Text.Preferences.Shell.Path" xml:space="preserve">Percorso</x:String>
   <x:String x:Key="Text.Preferences.Shell.Type" xml:space="preserve">Shell/Terminale</x:String>
+  <x:String x:Key="Text.Preferences.Tray" xml:space="preserve">Area di notifica</x:String>
+  <x:String x:Key="Text.Preferences.Tray.CloseToTray" xml:space="preserve">Resta nell'area di notifica quando chiudi la finestra invece di uscire</x:String>
+  <x:String x:Key="Text.Preferences.Tray.FetchWhileInTray" xml:space="preserve">Continua il recupero automatico dei branch remoti mentre la finestra è nascosta</x:String>
+  <x:String x:Key="Text.Preferences.Tray.Tip" xml:space="preserve">Un clic sull'icona dell'area di notifica riporta sempre la finestra. Disattivare il recupero automatico fa risparmiare rete quando la finestra è nascosta; un recupero viene eseguito subito dopo la sua ricomparsa.</x:String>
   <x:String x:Key="Text.PruneRemote" xml:space="preserve">Potatura Remota</x:String>
   <x:String x:Key="Text.PruneRemote.Target" xml:space="preserve">Destinazione:</x:String>
   <x:String x:Key="Text.PruneWorktrees" xml:space="preserve">Potatura Worktrees</x:String>

@@ -22,6 +22,7 @@
   <x:String x:Key="Text.AIAssistant.Tip" xml:space="preserve">Utilizar IA para gerar mensagem de commit</x:String>
   <x:String x:Key="Text.App.Hide" xml:space="preserve">Esconder SourceGit</x:String>
   <x:String x:Key="Text.App.ShowAll" xml:space="preserve">Mostrar Todos</x:String>
+  <x:String x:Key="Text.App.ShowMainWindow" xml:space="preserve">Mostrar janela principal</x:String>
   <x:String x:Key="Text.Apply.File.Placeholder" xml:space="preserve">Selecione o arquivo patch para aplicar</x:String>
   <x:String x:Key="Text.Apply.IgnoreWS" xml:space="preserve">Ignorar mudanças de espaço em branco</x:String>
   <x:String x:Key="Text.Apply.Title" xml:space="preserve">Aplicar Patch</x:String>
@@ -75,6 +76,30 @@
   <x:String x:Key="Text.BranchCM.ResetToSelectedCommit" xml:space="preserve">Restaurar ${0}$ para ${1}$...</x:String>
   <x:String x:Key="Text.BranchCM.SwitchToWorktree" xml:space="preserve">Mudar para ${0}$ (worktree)</x:String>
   <x:String x:Key="Text.BranchCM.Tracking" xml:space="preserve">Definir Branch de Rastreamento...</x:String>
+  <x:String x:Key="Text.BranchPrune" xml:space="preserve">Podar branches</x:String>
+  <x:String x:Key="Text.BranchPrune.All" xml:space="preserve">Buscar todos os branches</x:String>
+  <x:String x:Key="Text.BranchPrune.Cancel" xml:space="preserve">Parar</x:String>
+  <x:String x:Key="Text.BranchPrune.CheckAll" xml:space="preserve">Selecionar tudo</x:String>
+  <x:String x:Key="Text.BranchPrune.Filter" xml:space="preserve">Filtrar branches</x:String>
+  <x:String x:Key="Text.BranchPrune.Hint.Busy" xml:space="preserve">Um remote ainda está sendo lido; aplique novamente quando terminar</x:String>
+  <x:String x:Key="Text.BranchPrune.Hint.Empty" xml:space="preserve">Mantenha ao menos um branch para o remoto {0}</x:String>
+  <x:String x:Key="Text.BranchPrune.Hint.NoChange" xml:space="preserve">Nada mudou, nenhuma poda de branch foi aplicada</x:String>
+  <x:String x:Key="Text.BranchPrune.Hint.NoRemote" xml:space="preserve">Nenhum remoto foi configurado para este repositório</x:String>
+  <x:String x:Key="Text.BranchPrune.Hint.Skipped" xml:space="preserve">Não foi possível ler {0}, então o refspec não foi alterado para não quebrar os próximos fetches. Tente novamente com a rede estável</x:String>
+  <x:String x:Key="Text.BranchPrune.Invert" xml:space="preserve">Inverter seleção</x:String>
+  <x:String x:Key="Text.BranchPrune.Missing" xml:space="preserve">APAGADO</x:String>
+  <x:String x:Key="Text.BranchPrune.Progress.Fetch" xml:space="preserve">Buscando {0}...</x:String>
+  <x:String x:Key="Text.BranchPrune.Progress.Read" xml:space="preserve">Lendo os branches remotos de {0}...</x:String>
+  <x:String x:Key="Text.BranchPrune.Reload" xml:space="preserve">Recarregar</x:String>
+  <x:String x:Key="Text.BranchPrune.ReloadAll" xml:space="preserve">Recarregar tudo</x:String>
+  <x:String x:Key="Text.BranchPrune.ReloadAll.Tip" xml:space="preserve">Ler a lista de branches de todos os remotos</x:String>
+  <x:String x:Key="Text.BranchPrune.Status.Canceled" xml:space="preserve">Interrompido</x:String>
+  <x:String x:Key="Text.BranchPrune.Status.Loading" xml:space="preserve">Lendo...</x:String>
+  <x:String x:Key="Text.BranchPrune.Status.Local" xml:space="preserve">Somente referências locais</x:String>
+  <x:String x:Key="Text.BranchPrune.Status.Synced" xml:space="preserve">Sincronizado</x:String>
+  <x:String x:Key="Text.BranchPrune.Status.Timeout" xml:space="preserve">Tempo esgotado</x:String>
+  <x:String x:Key="Text.BranchPrune.Status.Unreachable" xml:space="preserve">Inacessível</x:String>
+  <x:String x:Key="Text.BranchPrune.Tip" xml:space="preserve">Somente os branches marcados serão buscados para refs/remotes/&lt;remote&gt;/*; os demais são podados deste repositório, mas continuam no servidor. A lista parte das referências locais, então clique em Recarregar para ler a lista real de branches de um remoto.</x:String>
   <x:String x:Key="Text.BranchTree.Ahead" xml:space="preserve">{0} commit(s) à frente</x:String>
   <x:String x:Key="Text.BranchTree.InvalidUpstream" xml:space="preserve">Inválido</x:String>
   <x:String x:Key="Text.BranchTree.Remote" xml:space="preserve">REMOTO</x:String>
@@ -440,6 +465,10 @@
   <x:String x:Key="Text.Preferences.Shell" xml:space="preserve">SHELL/TERMINAL</x:String>
   <x:String x:Key="Text.Preferences.Shell.Path" xml:space="preserve">Caminho</x:String>
   <x:String x:Key="Text.Preferences.Shell.Type" xml:space="preserve">Shell/Terminal</x:String>
+  <x:String x:Key="Text.Preferences.Tray" xml:space="preserve">Bandeja do sistema</x:String>
+  <x:String x:Key="Text.Preferences.Tray.CloseToTray" xml:space="preserve">Permanecer na bandeja do sistema ao fechar a janela, em vez de sair</x:String>
+  <x:String x:Key="Text.Preferences.Tray.FetchWhileInTray" xml:space="preserve">Continuar buscando branches automaticamente enquanto estiver oculto na bandeja</x:String>
+  <x:String x:Key="Text.Preferences.Tray.Tip" xml:space="preserve">Clicar no ícone da bandeja sempre traz a janela de volta. Desativar a busca automática economiza rede enquanto estiver oculto, e uma busca é executada logo após a janela ser exibida.</x:String>
   <x:String x:Key="Text.PruneRemote" xml:space="preserve">Prunar Remoto</x:String>
   <x:String x:Key="Text.PruneRemote.Target" xml:space="preserve">Alvo:</x:String>
   <x:String x:Key="Text.PruneWorktrees" xml:space="preserve">Podar Worktrees</x:String>

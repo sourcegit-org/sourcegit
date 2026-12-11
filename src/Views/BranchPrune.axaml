@@ -1,0 +1,144 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:SourceGit.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="500" d:DesignHeight="450"
+             x:Class="SourceGit.Views.BranchPrune"
+             x:DataType="vm:BranchPrune">
+  <!-- [wxd-gaming] 新增：分支剪裁弹窗内容，按远端分组，外壳（确定/取消/进度）由 LauncherPage 统一提供。
+       打开时只用本地数据渲染，读远端是每个分组自己的按钮，读取中该行提供「取消」，不影响弹窗本身。
+       en: Dialog body, grouped per remote. The shell (confirm, cancel, progress) comes from LauncherPage.
+       It renders from local data only when opened; reading a remote is a per group action with its own
+       Stop button, so a slow remote never blocks the dialog itself. -->
+  <StackPanel Orientation="Vertical" Margin="8,0">
+    <StackPanel Orientation="Horizontal">
+      <Path Width="16" Height="16"
+            Data="{StaticResource Icons.Filter}"/>
+
+      <TextBlock FontSize="18"
+                 Margin="8,0,0,0"
+                 Classes="bold"
+                 Text="{DynamicResource Text.BranchPrune}"/>
+    </StackPanel>
+
+    <TextBlock Margin="4,10,0,0"
+               Text="{DynamicResource Text.BranchPrune.Tip}"
+               TextWrapping="Wrap"
+               Foreground="{DynamicResource Brush.FG2}"
+               FontStyle="Italic"/>
+
+    <Grid Margin="4,10,0,0" ColumnDefinitions="*,Auto">
+      <TextBox Grid.Column="0" Height="26" Padding="8,0" VerticalContentAlignment="Center"
+               Watermark="{DynamicResource Text.BranchPrune.Filter}"
+               Text="{Binding Filter, Mode=TwoWay}"/>
+
+      <Button Grid.Column="1" Classes="flat" Height="26" Margin="8,0,0,0" Padding="10,0"
+              Click="OnReloadAll"
+              ToolTip.Tip="{DynamicResource Text.BranchPrune.ReloadAll.Tip}"
+              Content="{DynamicResource Text.BranchPrune.ReloadAll}"/>
+    </Grid>
+
+    <TextBlock Margin="4,8,0,0"
+               Text="{Binding Hint, Mode=OneWay}"
+               TextWrapping="Wrap"
+               IsVisible="{Binding Hint, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+               Foreground="{DynamicResource Brush.FG2}"
+               FontStyle="Italic"/>
+
+    <Border Margin="4,8,0,0"
+            Background="{DynamicResource Brush.Contents}"
+            BorderThickness="1"
+            BorderBrush="{DynamicResource Brush.Border1}"
+            CornerRadius="4"
+            Padding="2">
+      <ScrollViewer MaxHeight="280" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+        <ItemsControl ItemsSource="{Binding Groups, Mode=OneWay}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:BranchPruneRemote">
+              <StackPanel Orientation="Vertical">
+                <Rectangle Height="1" Fill="{DynamicResource Brush.Border1}"/>
+
+                <Grid Height="28" ColumnDefinitions="Auto,*,Auto,Auto,Auto,Auto">
+                  <TextBlock Grid.Column="0"
+                             Margin="6,0,0,0"
+                             VerticalAlignment="Center"
+                             Classes="bold"
+                             Text="{Binding Name}"/>
+
+                  <TextBlock Grid.Column="1"
+                             Margin="8,0,0,0"
+                             VerticalAlignment="Center"
+                             Classes="small italic"
+                             TextTrimming="CharacterEllipsis"
+                             Foreground="{DynamicResource Brush.FG2}"
+                             Text="{Binding Status, Mode=OneWay}"/>
+
+                  <CheckBox Grid.Column="2"
+                            VerticalAlignment="Center"
+                            Content="{DynamicResource Text.BranchPrune.All}"
+                            IsChecked="{Binding FetchAll, Mode=TwoWay}"
+                            ToolTip.Tip="refs/heads/*"/>
+
+                  <Button Grid.Column="3" Classes="flat" Height="24" Margin="8,0,0,0" Padding="6,0"
+                          Click="OnCheckAll"
+                          IsEnabled="{Binding IsLoading, Converter={x:Static BoolConverters.Not}}"
+                          Content="{DynamicResource Text.BranchPrune.CheckAll}"/>
+
+                  <Button Grid.Column="4" Classes="flat" Height="24" Margin="4,0,0,0" Padding="6,0"
+                          Click="OnInvert"
+                          IsEnabled="{Binding IsLoading, Converter={x:Static BoolConverters.Not}}"
+                          Content="{DynamicResource Text.BranchPrune.Invert}"/>
+
+                  <Button Grid.Column="5" Classes="flat" Height="24" Margin="4,0,6,0" Padding="6,0"
+                          Click="OnReload"
+                          IsVisible="{Binding !IsLoading}"
+                          Content="{DynamicResource Text.BranchPrune.Reload}"/>
+
+                  <Button Grid.Column="5" Classes="flat" Height="24" Margin="4,0,6,0" Padding="6,0"
+                          Click="OnCancelReload"
+                          IsVisible="{Binding IsLoading}"
+                          Content="{DynamicResource Text.BranchPrune.Cancel}"/>
+                </Grid>
+
+                <ItemsControl ItemsSource="{Binding Items, Mode=OneWay}"
+                              Margin="4,0,0,2"
+                              IsVisible="{Binding FetchAll, Converter={x:Static BoolConverters.Not}}"
+                              IsEnabled="{Binding IsLoading, Converter={x:Static BoolConverters.Not}}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:BranchPruneItem">
+                      <Grid Height="24" ColumnDefinitions="*,Auto">
+                        <CheckBox Grid.Column="0" Height="24" Padding="2,0"
+                                  HorizontalAlignment="Left" HorizontalContentAlignment="Left"
+                                  IsChecked="{Binding Kept, Mode=TwoWay}"
+                                  IsEnabled="{Binding Missing, Converter={x:Static BoolConverters.Not}}">
+                          <TextBlock Text="{Binding Name}"
+                                     FontFamily="{DynamicResource Fonts.Monospace}"
+                                     TextTrimming="CharacterEllipsis"/>
+                        </CheckBox>
+
+                        <Border Grid.Column="1"
+                                Height="16"
+                                Margin="8,0"
+                                Padding="6,0"
+                                VerticalAlignment="Center"
+                                CornerRadius="8"
+                                Background="{DynamicResource Brush.Badge}"
+                                IsVisible="{Binding Missing}">
+                          <TextBlock Foreground="{DynamicResource Brush.BadgeFG}"
+                                     FontFamily="{DynamicResource Fonts.Monospace}"
+                                     FontSize="10"
+                                     Text="{DynamicResource Text.BranchPrune.Missing}"/>
+                        </Border>
+                      </Grid>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+    </Border>
+  </StackPanel>
+</UserControl>

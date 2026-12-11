@@ -24,6 +24,7 @@
   <x:String x:Key="Text.App.Hide" xml:space="preserve">Απόκρυψη SourceGit</x:String>
   <x:String x:Key="Text.App.HideOthers" xml:space="preserve">Απόκρυψη άλλων</x:String>
   <x:String x:Key="Text.App.ShowAll" xml:space="preserve">Εμφάνιση όλων</x:String>
+  <x:String x:Key="Text.App.ShowMainWindow" xml:space="preserve">Εμφάνιση κύριου παραθύρου</x:String>
   <x:String x:Key="Text.Apply.3Way" xml:space="preserve">Τριμερής συγχώνευση (3-Way)</x:String>
   <x:String x:Key="Text.Apply.File.Placeholder" xml:space="preserve">Επιλέξτε αρχείο patch για εφαρμογή</x:String>
   <x:String x:Key="Text.Apply.IgnoreWS" xml:space="preserve">Αγνόηση αλλαγών κενών χαρακτήρων</x:String>
@@ -86,6 +87,30 @@
   <x:String x:Key="Text.BranchCM.ResetToSelectedCommit" xml:space="preserve">Επαναφορά ${0}$ στο ${1}$...</x:String>
   <x:String x:Key="Text.BranchCM.SwitchToWorktree" xml:space="preserve">Μετάβαση στο ${0}$ (worktree)</x:String>
   <x:String x:Key="Text.BranchCM.Tracking" xml:space="preserve">Ορισμός κλάδου παρακολούθησης...</x:String>
+  <x:String x:Key="Text.BranchPrune" xml:space="preserve">Εκκαθάριση κλάδων</x:String>
+  <x:String x:Key="Text.BranchPrune.All" xml:space="preserve">Λήψη όλων των κλάδων</x:String>
+  <x:String x:Key="Text.BranchPrune.Cancel" xml:space="preserve">Διακοπή</x:String>
+  <x:String x:Key="Text.BranchPrune.CheckAll" xml:space="preserve">Επιλογή όλων</x:String>
+  <x:String x:Key="Text.BranchPrune.Filter" xml:space="preserve">Φιλτράρισμα κλάδων</x:String>
+  <x:String x:Key="Text.BranchPrune.Hint.Busy" xml:space="preserve">Ένα απομακρυσμένο διαβάζεται ακόμα· εφαρμόστε ξανά όταν ολοκληρωθεί</x:String>
+  <x:String x:Key="Text.BranchPrune.Hint.Empty" xml:space="preserve">Κρατήστε τουλάχιστον έναν κλάδο για το απομακρυσμένο {0}</x:String>
+  <x:String x:Key="Text.BranchPrune.Hint.NoChange" xml:space="preserve">Δεν άλλαξε τίποτα, δεν εφαρμόστηκε εκκαθάριση κλάδων</x:String>
+  <x:String x:Key="Text.BranchPrune.Hint.NoRemote" xml:space="preserve">Δεν έχει ρυθμιστεί απομακρυσμένος γι' αυτό το αποθετήριο</x:String>
+  <x:String x:Key="Text.BranchPrune.Hint.Skipped" xml:space="preserve">Δεν ήταν δυνατή η ανάγνωση του {0}, γι' αυτό το refspec δεν άλλαξε ώστε να μην χαλάσουν τα επόμενα fetch· δοκιμάστε ξανά με σταθερό δίκτυο</x:String>
+  <x:String x:Key="Text.BranchPrune.Invert" xml:space="preserve">Αντιστροφή επιλογής</x:String>
+  <x:String x:Key="Text.BranchPrune.Missing" xml:space="preserve">ΔΕΝ ΥΠΑΡΧΕΙ</x:String>
+  <x:String x:Key="Text.BranchPrune.Progress.Fetch" xml:space="preserve">Λήψη {0}...</x:String>
+  <x:String x:Key="Text.BranchPrune.Progress.Read" xml:space="preserve">Ανάγνωση απομακρυσμένων κλάδων του {0}...</x:String>
+  <x:String x:Key="Text.BranchPrune.Reload" xml:space="preserve">Επαναφόρτωση</x:String>
+  <x:String x:Key="Text.BranchPrune.ReloadAll" xml:space="preserve">Επαναφόρτωση όλων</x:String>
+  <x:String x:Key="Text.BranchPrune.ReloadAll.Tip" xml:space="preserve">Ανάγνωση της λίστας κλάδων από κάθε απομακρυσμένο</x:String>
+  <x:String x:Key="Text.BranchPrune.Status.Canceled" xml:space="preserve">Σταμάτησε</x:String>
+  <x:String x:Key="Text.BranchPrune.Status.Loading" xml:space="preserve">Ανάγνωση...</x:String>
+  <x:String x:Key="Text.BranchPrune.Status.Local" xml:space="preserve">Μόνο τοπικές αναφορές</x:String>
+  <x:String x:Key="Text.BranchPrune.Status.Synced" xml:space="preserve">Συγχρονίστηκε</x:String>
+  <x:String x:Key="Text.BranchPrune.Status.Timeout" xml:space="preserve">Λήξη χρονικού ορίου</x:String>
+  <x:String x:Key="Text.BranchPrune.Status.Unreachable" xml:space="preserve">Μη προσβάσιμο</x:String>
+  <x:String x:Key="Text.BranchPrune.Tip" xml:space="preserve">Μόνο οι επιλεγμένοι κλάδοι θα ληφθούν στο refs/remotes/&lt;remote&gt;/*, οι υπόλοιποι αφαιρούνται από το τοπικό αποθετήριο αλλά παραμένουν στον διακομιστή. Η λίστα ξεκινά από τις τοπικές αναφορές, οπότε πατήστε Επαναφόρτωση για να διαβάσετε την πραγματική λίστα κλάδων ενός απομακρυσμένου.</x:String>
   <x:String x:Key="Text.BranchTree.Ahead" xml:space="preserve">{0} commit μπροστά</x:String>
   <x:String x:Key="Text.BranchTree.AheadBehind" xml:space="preserve">{0} commit μπροστά, {1} commit πίσω</x:String>
   <x:String x:Key="Text.BranchTree.Behind" xml:space="preserve">{0} commit πίσω</x:String>
@@ -711,6 +736,10 @@
   <x:String x:Key="Text.Preferences.Shell.Args" xml:space="preserve">Ορίσματα</x:String>
   <x:String x:Key="Text.Preferences.Shell.Path" xml:space="preserve">Διαδρομή</x:String>
   <x:String x:Key="Text.Preferences.Shell.Type" xml:space="preserve">Shell/Τερματικό</x:String>
+  <x:String x:Key="Text.Preferences.Tray" xml:space="preserve">Γραμμή εργασιών</x:String>
+  <x:String x:Key="Text.Preferences.Tray.CloseToTray" xml:space="preserve">Παραμονή στη γραμμή εργασιών κατά το κλείσιμο του παραθύρου, αντί για έξοδο</x:String>
+  <x:String x:Key="Text.Preferences.Tray.FetchWhileInTray" xml:space="preserve">Συνέχιση αυτόματης λήψης κλάδων όσο είναι κρυμμένο</x:String>
+  <x:String x:Key="Text.Preferences.Tray.Tip" xml:space="preserve">Το κλικ στο εικονίδιο της γραμμής εργασιών φέρνει πάντα το παράθυρο μπροστά. Η απενεργοποίηση της αυτόματης λήψης γλιτώνει δίκτυο όσο είναι κρυμμένο, και μια λήψη εκτελείται αμέσως μόλις εμφανιστεί το παράθυρο.</x:String>
   <x:String x:Key="Text.PruneRemote" xml:space="preserve">Εκκαθάριση απομακρυσμένου</x:String>
   <x:String x:Key="Text.PruneRemote.Target" xml:space="preserve">Στόχος:</x:String>
   <x:String x:Key="Text.PruneWorktrees" xml:space="preserve">Εκκαθάριση Worktrees</x:String>

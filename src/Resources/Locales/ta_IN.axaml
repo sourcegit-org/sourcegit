@@ -15,6 +15,7 @@
   <x:String x:Key="Text.AIAssistant.Model" xml:space="preserve">மாதிரி</x:String>
   <x:String x:Key="Text.AIAssistant.Regen" xml:space="preserve">மறு-உருவாக்கு</x:String>
   <x:String x:Key="Text.AIAssistant.Tip" xml:space="preserve">உறுதிமொழி செய்தியை உருவாக்க செநுவைப் பயன்படுத்து</x:String>
+  <x:String x:Key="Text.App.ShowMainWindow" xml:space="preserve">முதன்மை சாளரத்தைக் காட்டு</x:String>
   <x:String x:Key="Text.Apply.File.Placeholder" xml:space="preserve">.ஒட்டு இடுவதற்கு கோப்பைத் தேர்ந்தெடு</x:String>
   <x:String x:Key="Text.Apply.IgnoreWS" xml:space="preserve">வெள்ளைவெளி மாற்றங்களைப் புறக்கணி</x:String>
   <x:String x:Key="Text.Apply.Title" xml:space="preserve">ஒட்டு இடு</x:String>
@@ -50,6 +51,30 @@
   <x:String x:Key="Text.BranchCM.Rebase" xml:space="preserve">மறுதளம் ${0}$ இதன்மேல் ${1}$...</x:String>
   <x:String x:Key="Text.BranchCM.Rename" xml:space="preserve">மறுபெயரிடு ${0}$...</x:String>
   <x:String x:Key="Text.BranchCM.Tracking" xml:space="preserve">கண்காணிப்பு கிளையை அமை...</x:String>
+  <x:String x:Key="Text.BranchPrune" xml:space="preserve">கிளைகளைக் கத்தரி</x:String>
+  <x:String x:Key="Text.BranchPrune.All" xml:space="preserve">அனைத்து கிளைகளையும் பெறு</x:String>
+  <x:String x:Key="Text.BranchPrune.Cancel" xml:space="preserve">நிறுத்து</x:String>
+  <x:String x:Key="Text.BranchPrune.CheckAll" xml:space="preserve">அனைத்தையும் தேர்ந்தெடு</x:String>
+  <x:String x:Key="Text.BranchPrune.Filter" xml:space="preserve">கிளைகளை வடிகட்டு</x:String>
+  <x:String x:Key="Text.BranchPrune.Hint.Busy" xml:space="preserve">ஒரு தொலை இன்னும் படிக்கப்படுகிறது; அது முடிந்தபின் மீண்டும் பொருத்தவும்</x:String>
+  <x:String x:Key="Text.BranchPrune.Hint.Empty" xml:space="preserve">தொலை {0} -க்கு குறைந்தது ஒரு கிளையையாவது வைக்கவும்</x:String>
+  <x:String x:Key="Text.BranchPrune.Hint.NoChange" xml:space="preserve">எதுவும் மாறவில்லை, கிளை கத்தரி பொருத்தப்படவில்லை</x:String>
+  <x:String x:Key="Text.BranchPrune.Hint.NoRemote" xml:space="preserve">இந்த சேமிப்பகத்திற்கு தொலை ஒன்றுமே அமைக்கப்படவில்லை</x:String>
+  <x:String x:Key="Text.BranchPrune.Hint.Skipped" xml:space="preserve">{0} ஐப் படிக்க முடியவில்லை, எனவே அதன் refspec மாற்றப்படவில்லை; இணைப்பு நிலையானதும் மீண்டும் முயற்சிக்கவும்</x:String>
+  <x:String x:Key="Text.BranchPrune.Invert" xml:space="preserve">தேர்வை தலைகீழாக்கு</x:String>
+  <x:String x:Key="Text.BranchPrune.Missing" xml:space="preserve">நீக்கப்பட்டது</x:String>
+  <x:String x:Key="Text.BranchPrune.Progress.Fetch" xml:space="preserve">{0} பெறப்படுகிறது...</x:String>
+  <x:String x:Key="Text.BranchPrune.Progress.Read" xml:space="preserve">{0} -ன் தொலை கிளைகளைப் படிக்கிறது...</x:String>
+  <x:String x:Key="Text.BranchPrune.Reload" xml:space="preserve">மீண்டும் படி</x:String>
+  <x:String x:Key="Text.BranchPrune.ReloadAll" xml:space="preserve">அனைத்தையும் மீண்டும் படி</x:String>
+  <x:String x:Key="Text.BranchPrune.ReloadAll.Tip" xml:space="preserve">ஒவ்வொரு தொலைக்கும் கிளைப் பட்டியலைப் படி</x:String>
+  <x:String x:Key="Text.BranchPrune.Status.Canceled" xml:space="preserve">நிறுத்தப்பட்டது</x:String>
+  <x:String x:Key="Text.BranchPrune.Status.Loading" xml:space="preserve">படிக்கிறது...</x:String>
+  <x:String x:Key="Text.BranchPrune.Status.Local" xml:space="preserve">உள்ளக ரெஃப்கள் மட்டும்</x:String>
+  <x:String x:Key="Text.BranchPrune.Status.Synced" xml:space="preserve">ஒத்திசைந்தது</x:String>
+  <x:String x:Key="Text.BranchPrune.Status.Timeout" xml:space="preserve">நேரம் முடிந்தது</x:String>
+  <x:String x:Key="Text.BranchPrune.Status.Unreachable" xml:space="preserve">அணுக முடியவில்லை</x:String>
+  <x:String x:Key="Text.BranchPrune.Tip" xml:space="preserve">குறித்த கிளைகள் மட்டுமே refs/remotes/&lt;remote&gt;/* இல் பெறப்படும்; மற்றவை இந்த சேமிப்பகத்திலிருந்து கத்தரிக்கப்படும், ஆனால் சேவையகத்தில் இருக்கும். பட்டியல் உள்ளக ரெஃப்களில் இருந்து தொடங்குகிறது, எனவே மீண்டும் படியை அழுத்தி ஒரு தொலை இன் உண்மையான கிளைப் பட்டியலைப் படிக்கவும்.</x:String>
   <x:String x:Key="Text.Cancel" xml:space="preserve">விடு</x:String>
   <x:String x:Key="Text.ChangeCM.CheckoutFirstParentRevision" xml:space="preserve">பெற்றோர் திருத்தத்திற்கு மீட்டமை</x:String>
   <x:String x:Key="Text.ChangeCM.CheckoutThisRevision" xml:space="preserve">இந்த திருத்தத்திற்கு மீட்டமை</x:String>
@@ -439,6 +464,10 @@
   <x:String x:Key="Text.Preferences.Shell" xml:space="preserve">ஓடு/முனையம்</x:String>
   <x:String x:Key="Text.Preferences.Shell.Path" xml:space="preserve">பாதை</x:String>
   <x:String x:Key="Text.Preferences.Shell.Type" xml:space="preserve">ஓடு/முனையம்</x:String>
+  <x:String x:Key="Text.Preferences.Tray" xml:space="preserve">டிரே</x:String>
+  <x:String x:Key="Text.Preferences.Tray.CloseToTray" xml:space="preserve">சாளரத்தை மூடும்போது வெளியேறாமல் அமைப்பு டிரேயில் தங்க</x:String>
+  <x:String x:Key="Text.Preferences.Tray.FetchWhileInTray" xml:space="preserve">டிரேயில் மறைந்திருக்கும்போதும் தொலை கிளைகளின் தானான பெறுதலை தொடர</x:String>
+  <x:String x:Key="Text.Preferences.Tray.Tip" xml:space="preserve">டிரே ஐகானைக் கிளிக் செய்தால் சாளரம் எப்போதும் திரும்ப வரும். தானான பெறுதலை அணைத்தால் மறைந்திருக்கும்போது இணையச் செலவு சேமிக்கப்படும்; சாளரம் காட்டப்பட்ட உடனே ஒரு பெறுதல் இயங்கும்.</x:String>
   <x:String x:Key="Text.PruneRemote" xml:space="preserve">தொலை கத்தரி</x:String>
   <x:String x:Key="Text.PruneRemote.Target" xml:space="preserve">இலக்கு:</x:String>
   <x:String x:Key="Text.PruneWorktrees" xml:space="preserve">பணிமரங்கள் கத்தரி</x:String>

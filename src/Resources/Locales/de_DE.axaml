@@ -24,6 +24,7 @@
   <x:String x:Key="Text.App.Hide" xml:space="preserve">SourceGit minimieren</x:String>
   <x:String x:Key="Text.App.HideOthers" xml:space="preserve">Andere ausblenden</x:String>
   <x:String x:Key="Text.App.ShowAll" xml:space="preserve">Alles anzeigen</x:String>
+  <x:String x:Key="Text.App.ShowMainWindow" xml:space="preserve">Hauptfenster anzeigen</x:String>
   <x:String x:Key="Text.Apply.3Way" xml:space="preserve">3-Way Merge</x:String>
   <x:String x:Key="Text.Apply.File.Placeholder" xml:space="preserve">Wähle die anzuwendende patch-Datei</x:String>
   <x:String x:Key="Text.Apply.IgnoreWS" xml:space="preserve">Ignoriere Leerzeichen-Änderungen</x:String>
@@ -86,6 +87,30 @@
   <x:String x:Key="Text.BranchCM.ResetToSelectedCommit" xml:space="preserve">Setze ${0}$ zurück auf ${1}$…</x:String>
   <x:String x:Key="Text.BranchCM.SwitchToWorktree" xml:space="preserve">Zu ${0}$ wechseln (Worktree)</x:String>
   <x:String x:Key="Text.BranchCM.Tracking" xml:space="preserve">Setze verfolgten Branch…</x:String>
+  <x:String x:Key="Text.BranchPrune" xml:space="preserve">Branches beschneiden</x:String>
+  <x:String x:Key="Text.BranchPrune.All" xml:space="preserve">Alle Branches fetchen</x:String>
+  <x:String x:Key="Text.BranchPrune.Cancel" xml:space="preserve">Stopp</x:String>
+  <x:String x:Key="Text.BranchPrune.CheckAll" xml:space="preserve">Alle auswählen</x:String>
+  <x:String x:Key="Text.BranchPrune.Filter" xml:space="preserve">Branches filtern</x:String>
+  <x:String x:Key="Text.BranchPrune.Hint.Busy" xml:space="preserve">Es wird noch ein Remote gelesen - bitte erneut anwenden, wenn die Leseaktion fertig ist</x:String>
+  <x:String x:Key="Text.BranchPrune.Hint.Empty" xml:space="preserve">Bitte mindestens einen Branch für Remote {0} behalten</x:String>
+  <x:String x:Key="Text.BranchPrune.Hint.NoChange" xml:space="preserve">Nichts geändert, es wurde keine Branch-Beschneidung angewendet</x:String>
+  <x:String x:Key="Text.BranchPrune.Hint.NoRemote" xml:space="preserve">Für dieses Repository ist kein Remote konfiguriert</x:String>
+  <x:String x:Key="Text.BranchPrune.Hint.Skipped" xml:space="preserve">{0} konnte nicht gelesen werden; das Refspec wurde bewusst nicht geändert, damit spätere Fetches nicht fehlschlagen. Bitte bei stabiler Verbindung erneut versuchen</x:String>
+  <x:String x:Key="Text.BranchPrune.Invert" xml:space="preserve">Auswahl umkehren</x:String>
+  <x:String x:Key="Text.BranchPrune.Missing" xml:space="preserve">GELÖSCHT</x:String>
+  <x:String x:Key="Text.BranchPrune.Progress.Fetch" xml:space="preserve">{0} wird gefetcht...</x:String>
+  <x:String x:Key="Text.BranchPrune.Progress.Read" xml:space="preserve">Remote-Branches von {0} werden gelesen...</x:String>
+  <x:String x:Key="Text.BranchPrune.Reload" xml:space="preserve">Neu laden</x:String>
+  <x:String x:Key="Text.BranchPrune.ReloadAll" xml:space="preserve">Alle neu laden</x:String>
+  <x:String x:Key="Text.BranchPrune.ReloadAll.Tip" xml:space="preserve">Branch-Liste von allen Remotes lesen</x:String>
+  <x:String x:Key="Text.BranchPrune.Status.Canceled" xml:space="preserve">Angehalten</x:String>
+  <x:String x:Key="Text.BranchPrune.Status.Loading" xml:space="preserve">Lese...</x:String>
+  <x:String x:Key="Text.BranchPrune.Status.Local" xml:space="preserve">Nur lokale Refs</x:String>
+  <x:String x:Key="Text.BranchPrune.Status.Synced" xml:space="preserve">Synchronisiert</x:String>
+  <x:String x:Key="Text.BranchPrune.Status.Timeout" xml:space="preserve">Zeitüberschreitung</x:String>
+  <x:String x:Key="Text.BranchPrune.Status.Unreachable" xml:space="preserve">Nicht erreichbar</x:String>
+  <x:String x:Key="Text.BranchPrune.Tip" xml:space="preserve">Nur die ausgewählten Branches werden nach refs/remotes/&lt;remote&gt;/* gefetcht, die anderen werden aus diesem Repository entfernt, bleiben aber auf dem Server. Die Liste startet bei den lokalen Refs; nutze also Neu laden, um die tatsächliche Branch-Liste eines Remote zu lesen.</x:String>
   <x:String x:Key="Text.BranchTree.Ahead" xml:space="preserve">{0} Commit(s) voraus</x:String>
   <x:String x:Key="Text.BranchTree.AheadBehind" xml:space="preserve">{0} Commit(s) voraus, {1} Commit(s) zurück</x:String>
   <x:String x:Key="Text.BranchTree.Behind" xml:space="preserve">{0} Commit(s) zurück</x:String>
@@ -712,6 +737,10 @@ $1, $2, … Werte der Eingabe-Steuerelemente</x:String>
   <x:String x:Key="Text.Preferences.Shell.Args" xml:space="preserve">Argumente</x:String>
   <x:String x:Key="Text.Preferences.Shell.Path" xml:space="preserve">Pfad</x:String>
   <x:String x:Key="Text.Preferences.Shell.Type" xml:space="preserve">Shell / Terminal</x:String>
+  <x:String x:Key="Text.Preferences.Tray" xml:space="preserve">Infobereich</x:String>
+  <x:String x:Key="Text.Preferences.Tray.CloseToTray" xml:space="preserve">Beim Schließen des Fensters im Infobereich bleiben, statt das Programm zu beenden</x:String>
+  <x:String x:Key="Text.Preferences.Tray.FetchWhileInTray" xml:space="preserve">Automatisches Fetchen im Infobereich fortsetzen</x:String>
+  <x:String x:Key="Text.Preferences.Tray.Tip" xml:space="preserve">Ein Klick auf das Infobereich-Symbol holt das Fenster immer zurück. Ist das automatische Fetchen deaktiviert, wird im ausgeblendeten Zustand Netzwerk gespart; direkt nachdem das Fenster wieder angezeigt wird, läuft ein Fetch.</x:String>
   <x:String x:Key="Text.PruneRemote" xml:space="preserve">Remote bereinigen</x:String>
   <x:String x:Key="Text.PruneRemote.Target" xml:space="preserve">Ziel:</x:String>
   <x:String x:Key="Text.PruneWorktrees" xml:space="preserve">Worktrees bereinigen</x:String>

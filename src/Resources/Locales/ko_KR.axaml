@@ -24,6 +24,7 @@
   <x:String x:Key="Text.App.Hide" xml:space="preserve">SourceGit 숨기기</x:String>
   <x:String x:Key="Text.App.HideOthers" xml:space="preserve">다른 항목 숨기기</x:String>
   <x:String x:Key="Text.App.ShowAll" xml:space="preserve">모두 보기</x:String>
+  <x:String x:Key="Text.App.ShowMainWindow" xml:space="preserve">메인 창 보기</x:String>
   <x:String x:Key="Text.Apply.3Way" xml:space="preserve">3방향 병합</x:String>
   <x:String x:Key="Text.Apply.File.Placeholder" xml:space="preserve">적용할 패치 파일을 선택하세요</x:String>
   <x:String x:Key="Text.Apply.IgnoreWS" xml:space="preserve">공백 변경 사항 무시</x:String>
@@ -84,6 +85,30 @@
   <x:String x:Key="Text.BranchCM.ResetToSelectedCommit" xml:space="preserve">${0}$을(를) ${1}$(으)로 리셋...</x:String>
   <x:String x:Key="Text.BranchCM.SwitchToWorktree" xml:space="preserve">${0}$(워크트리)로 전환</x:String>
   <x:String x:Key="Text.BranchCM.Tracking" xml:space="preserve">추적 브랜치 설정...</x:String>
+  <x:String x:Key="Text.BranchPrune" xml:space="preserve">브랜치 정리</x:String>
+  <x:String x:Key="Text.BranchPrune.All" xml:space="preserve">모든 브랜치 Fetch</x:String>
+  <x:String x:Key="Text.BranchPrune.Cancel" xml:space="preserve">중지</x:String>
+  <x:String x:Key="Text.BranchPrune.CheckAll" xml:space="preserve">모두 선택</x:String>
+  <x:String x:Key="Text.BranchPrune.Filter" xml:space="preserve">브랜치 필터</x:String>
+  <x:String x:Key="Text.BranchPrune.Hint.Busy" xml:space="preserve">읽는 중인 원격이 있습니다. 읽기가 끝난 뒤 다시 적용하세요</x:String>
+  <x:String x:Key="Text.BranchPrune.Hint.Empty" xml:space="preserve">원격 {0}에 대해 최소 한 개의 브랜치를 유지하세요</x:String>
+  <x:String x:Key="Text.BranchPrune.Hint.NoChange" xml:space="preserve">변경 사항이 없어 브랜치 정리를 적용하지 않았습니다</x:String>
+  <x:String x:Key="Text.BranchPrune.Hint.NoRemote" xml:space="preserve">이 저장소에는 원격이 설정되지 않았습니다</x:String>
+  <x:String x:Key="Text.BranchPrune.Hint.Skipped" xml:space="preserve">{0}을(를) 읽지 못해 이후 fetch가 망가지지 않도록 refspec을 변경하지 않았습니다. 네트워크가 안정되면 다시 시도하세요</x:String>
+  <x:String x:Key="Text.BranchPrune.Invert" xml:space="preserve">선택 반전</x:String>
+  <x:String x:Key="Text.BranchPrune.Missing" xml:space="preserve">삭제됨</x:String>
+  <x:String x:Key="Text.BranchPrune.Progress.Fetch" xml:space="preserve">{0} Fetch 중...</x:String>
+  <x:String x:Key="Text.BranchPrune.Progress.Read" xml:space="preserve">{0}의 원격 브랜치를 읽는 중...</x:String>
+  <x:String x:Key="Text.BranchPrune.Reload" xml:space="preserve">다시 읽기</x:String>
+  <x:String x:Key="Text.BranchPrune.ReloadAll" xml:space="preserve">모두 다시 읽기</x:String>
+  <x:String x:Key="Text.BranchPrune.ReloadAll.Tip" xml:space="preserve">모든 원격에서 브랜치 목록 읽기</x:String>
+  <x:String x:Key="Text.BranchPrune.Status.Canceled" xml:space="preserve">중지됨</x:String>
+  <x:String x:Key="Text.BranchPrune.Status.Loading" xml:space="preserve">읽는 중...</x:String>
+  <x:String x:Key="Text.BranchPrune.Status.Local" xml:space="preserve">로컬 참조만</x:String>
+  <x:String x:Key="Text.BranchPrune.Status.Synced" xml:space="preserve">동기화됨</x:String>
+  <x:String x:Key="Text.BranchPrune.Status.Timeout" xml:space="preserve">시간 초과</x:String>
+  <x:String x:Key="Text.BranchPrune.Status.Unreachable" xml:space="preserve">접근할 수 없음</x:String>
+  <x:String x:Key="Text.BranchPrune.Tip" xml:space="preserve">선택한 브랜치만 refs/remotes/&lt;remote&gt;/*로 Fetch되고, 나머지는 이 저장소에서 제거되지만 서버에는 그대로 남아 있습니다. 목록은 로컬 참조에서 시작하므로 원격의 실제 브랜치 목록을 읽으려면 다시 읽기를 누르세요.</x:String>
   <x:String x:Key="Text.BranchTree.Ahead" xml:space="preserve">{0}개 커밋 앞섬</x:String>
   <x:String x:Key="Text.BranchTree.AheadBehind" xml:space="preserve">{0}개 커밋 앞섬, {1}개 커밋 뒤처짐</x:String>
   <x:String x:Key="Text.BranchTree.Behind" xml:space="preserve">{0}개 커밋 뒤처짐</x:String>
@@ -683,6 +708,10 @@
   <x:String x:Key="Text.Preferences.Shell.Args" xml:space="preserve">인수</x:String>
   <x:String x:Key="Text.Preferences.Shell.Path" xml:space="preserve">경로</x:String>
   <x:String x:Key="Text.Preferences.Shell.Type" xml:space="preserve">셸/터미널</x:String>
+  <x:String x:Key="Text.Preferences.Tray" xml:space="preserve">트레이</x:String>
+  <x:String x:Key="Text.Preferences.Tray.CloseToTray" xml:space="preserve">창을 닫을 때 종료하지 않고 시스템 트레이에 남기기</x:String>
+  <x:String x:Key="Text.Preferences.Tray.FetchWhileInTray" xml:space="preserve">트레이에 숨겨져 있는 동안에도 원격 브랜치 자동 Fetch 계속하기</x:String>
+  <x:String x:Key="Text.Preferences.Tray.Tip" xml:space="preserve">트레이 아이콘을 클릭하면 창이 항상 다시 나타납니다. 자동 Fetch를 끄면 숨겨져 있는 동안 네트워크를 절약할 수 있고, 창을 표시한 직후에 Fetch가 다시 실행됩니다.</x:String>
   <x:String x:Key="Text.PruneRemote" xml:space="preserve">원격 정리</x:String>
   <x:String x:Key="Text.PruneRemote.Target" xml:space="preserve">대상:</x:String>
   <x:String x:Key="Text.PruneWorktrees" xml:space="preserve">워크트리 정리</x:String>

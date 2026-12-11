@@ -77,6 +77,20 @@ namespace SourceGit.Views
                 Activate();
         }
 
+        // [wxd-gaming] 新增：BringToTop 只能唤醒已可见的窗口，从托盘恢复时需要先 Show。
+        // 恢复时清掉隐藏标记，被暂缓的自动拉取会在下一个 5s 心跳立刻补一次。
+        // en: BringToTop only activates an already visible window, so restoring from the tray has to Show
+        // it first. Clearing the hidden flag makes the deferred auto-fetch run on the next 5s tick.
+        public void ShowFromTray()
+        {
+            App.IsHiddenInTray = false;
+
+            if (!IsVisible)
+                Show();
+
+            BringToTop();
+        }
+
         protected override void OnOpened(EventArgs e)
         {
             base.OnOpened(e);
@@ -335,7 +349,24 @@ namespace SourceGit.Views
         {
             base.OnClosing(e);
 
-            if (!Design.IsDesignMode && DataContext is ViewModels.Launcher launcher)
+            if (Design.IsDesignMode)
+                return;
+
+            // [wxd-gaming] 修改：开启常驻托盘时，关闭只隐藏窗口，进程留给托盘菜单的「退出」结束；
+            // 因此 OnClosed 里的偏好保存不会跑到，改由 App.Quit 兜底。退出流程本身要跳过这个拦截，
+            // 否则窗口拒绝关闭会把 Shutdown 一起卡住。
+            // en: With the tray option on, closing only hides the window and the process lives until the
+            // tray menu's Quit. OnClosed never runs, so App.Quit takes over persisting the preferences.
+            // The shutdown itself must skip this interception, otherwise the refused close blocks it too.
+            if (ViewModels.Preferences.Instance.CloseToTray && !App.IsQuitting)
+            {
+                e.Cancel = true;
+                App.IsHiddenInTray = true;
+                Hide();
+                return;
+            }
+
+            if (DataContext is ViewModels.Launcher launcher)
                 launcher.CloseAll();
         }
 

@@ -24,6 +24,7 @@
   <x:String x:Key="Text.App.Hide" xml:space="preserve">Sembunyikan SourceGit</x:String>
   <x:String x:Key="Text.App.HideOthers" xml:space="preserve">Sembunyikan Lainnya</x:String>
   <x:String x:Key="Text.App.ShowAll" xml:space="preserve">Tampilkan Semua</x:String>
+  <x:String x:Key="Text.App.ShowMainWindow" xml:space="preserve">Tampilkan Jendela Utama</x:String>
   <x:String x:Key="Text.Apply.3Way" xml:space="preserve">Merge 3 Arah</x:String>
   <x:String x:Key="Text.Apply.File.Placeholder" xml:space="preserve">Pilih berkas patch untuk diterapkan</x:String>
   <x:String x:Key="Text.Apply.IgnoreWS" xml:space="preserve">Abaikan perubahan whitespace</x:String>
@@ -86,6 +87,30 @@
   <x:String x:Key="Text.BranchCM.ResetToSelectedCommit" xml:space="preserve">Reset ${0}$ ke ${1}$...</x:String>
   <x:String x:Key="Text.BranchCM.SwitchToWorktree" xml:space="preserve">Pindah ke ${0}$ (worktree)</x:String>
   <x:String x:Key="Text.BranchCM.Tracking" xml:space="preserve">Atur Tracking Branch...</x:String>
+  <x:String x:Key="Text.BranchPrune" xml:space="preserve">Prune Branch</x:String>
+  <x:String x:Key="Text.BranchPrune.All" xml:space="preserve">Fetch semua branch</x:String>
+  <x:String x:Key="Text.BranchPrune.Cancel" xml:space="preserve">Hentikan</x:String>
+  <x:String x:Key="Text.BranchPrune.CheckAll" xml:space="preserve">Pilih Semua</x:String>
+  <x:String x:Key="Text.BranchPrune.Filter" xml:space="preserve">Saring branch</x:String>
+  <x:String x:Key="Text.BranchPrune.Hint.Busy" xml:space="preserve">Masih ada remote yang sedang dibaca; coba terapkan lagi setelah selesai</x:String>
+  <x:String x:Key="Text.BranchPrune.Hint.Empty" xml:space="preserve">Simpan setidaknya satu branch untuk remote {0}</x:String>
+  <x:String x:Key="Text.BranchPrune.Hint.NoChange" xml:space="preserve">Tidak ada perubahan, tidak ada pemangkasan branch yang diterapkan</x:String>
+  <x:String x:Key="Text.BranchPrune.Hint.NoRemote" xml:space="preserve">Belum ada remote yang dikonfigurasi untuk repositori ini</x:String>
+  <x:String x:Key="Text.BranchPrune.Hint.Skipped" xml:space="preserve">Tidak dapat membaca {0}, sehingga refspec-nya tidak diubah agar fetch berikutnya tetap berjalan. Coba lagi saat jaringan stabil</x:String>
+  <x:String x:Key="Text.BranchPrune.Invert" xml:space="preserve">Balik Pilihan</x:String>
+  <x:String x:Key="Text.BranchPrune.Missing" xml:space="preserve">HILANG</x:String>
+  <x:String x:Key="Text.BranchPrune.Progress.Fetch" xml:space="preserve">Mengambil {0}...</x:String>
+  <x:String x:Key="Text.BranchPrune.Progress.Read" xml:space="preserve">Membaca branch remote dari {0}...</x:String>
+  <x:String x:Key="Text.BranchPrune.Reload" xml:space="preserve">Muat Ulang</x:String>
+  <x:String x:Key="Text.BranchPrune.ReloadAll" xml:space="preserve">Muat Ulang Semua</x:String>
+  <x:String x:Key="Text.BranchPrune.ReloadAll.Tip" xml:space="preserve">Baca daftar branch dari semua remote</x:String>
+  <x:String x:Key="Text.BranchPrune.Status.Canceled" xml:space="preserve">Dihentikan</x:String>
+  <x:String x:Key="Text.BranchPrune.Status.Loading" xml:space="preserve">Membaca...</x:String>
+  <x:String x:Key="Text.BranchPrune.Status.Local" xml:space="preserve">Hanya ref lokal</x:String>
+  <x:String x:Key="Text.BranchPrune.Status.Synced" xml:space="preserve">Tersinkron</x:String>
+  <x:String x:Key="Text.BranchPrune.Status.Timeout" xml:space="preserve">Waktu habis</x:String>
+  <x:String x:Key="Text.BranchPrune.Status.Unreachable" xml:space="preserve">Tidak terjangkau</x:String>
+  <x:String x:Key="Text.BranchPrune.Tip" xml:space="preserve">Hanya branch yang dicentang yang akan di-fetch ke refs/remotes/&lt;remote&gt;/*, sisanya dipangkas dari repositori ini tetapi tetap ada di server. Daftar dimulai dari ref lokal, jadi klik Muat Ulang untuk membaca daftar branch sebenarnya dari suatu remote.</x:String>
   <x:String x:Key="Text.BranchTree.Ahead" xml:space="preserve">{0} commit di depan</x:String>
   <x:String x:Key="Text.BranchTree.AheadBehind" xml:space="preserve">{0} commit di depan, {1} commit di belakang</x:String>
   <x:String x:Key="Text.BranchTree.Behind" xml:space="preserve">{0} commit di belakang</x:String>
@@ -713,6 +738,10 @@
   <x:String x:Key="Text.Preferences.Shell.Args" xml:space="preserve">Argumen</x:String>
   <x:String x:Key="Text.Preferences.Shell.Path" xml:space="preserve">Jalur</x:String>
   <x:String x:Key="Text.Preferences.Shell.Type" xml:space="preserve">Shell/Terminal</x:String>
+  <x:String x:Key="Text.Preferences.Tray" xml:space="preserve">Baki Sistem</x:String>
+  <x:String x:Key="Text.Preferences.Tray.CloseToTray" xml:space="preserve">Tetap di baki sistem saat jendela ditutup, alih-alih keluar</x:String>
+  <x:String x:Key="Text.Preferences.Tray.FetchWhileInTray" xml:space="preserve">Lanjutkan fetch otomatis branch remote saat tersembunyi di baki</x:String>
+  <x:String x:Key="Text.Preferences.Tray.Tip" xml:space="preserve">Mengklik ikon baki selalu memunculkan kembali jendela. Menonaktifkan fetch otomatis menghemat jaringan saat tersembunyi, dan fetch berjalan lagi tepat setelah jendela ditampilkan.</x:String>
   <x:String x:Key="Text.PruneRemote" xml:space="preserve">Prune Remote</x:String>
   <x:String x:Key="Text.PruneRemote.Target" xml:space="preserve">Target:</x:String>
   <x:String x:Key="Text.PruneWorktrees" xml:space="preserve">Prune Worktree</x:String>

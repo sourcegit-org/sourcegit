@@ -84,6 +84,14 @@ namespace SourceGit
             Quit(0);
         });
 
+        // [wxd-gaming] 新增：托盘图标/菜单共用的「显示主窗口」命令。
+        // en: The command shared by the tray icon's single click and its menu item.
+        public static readonly Command ShowMainWindowCommand = new Command(_ =>
+        {
+            if (Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime { MainWindow: Views.Launcher launcher })
+                launcher.ShowFromTray();
+        });
+
         public static readonly Command HideAppCommand = new Command(_ =>
         {
             if (OperatingSystem.IsMacOS())
