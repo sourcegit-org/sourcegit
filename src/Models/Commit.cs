@@ -34,6 +34,24 @@ namespace SourceGit.Models
             set => SetProperty(ref _isHighlightedInGraph, value);
         }
 
+        public bool IsMergeCollapsed
+        {
+            get => _isMergeCollapsed;
+            set => SetProperty(ref _isMergeCollapsed, value);
+        }
+
+        public int CollapsedCount
+        {
+            get => _collapsedCount;
+            set
+            {
+                if (SetProperty(ref _collapsedCount, value))
+                    OnPropertyChanged(nameof(HasCollapsedCommits));
+            }
+        }
+
+        public bool HasCollapsedCommits => _collapsedCount > 0;
+
         public bool IsCommitterVisible => !Author.Equals(Committer) || AuthorTime != CommitterTime;
         public bool IsCurrentHead => Decorators.Find(x => x.Type is DecoratorType.CurrentBranchHead or DecoratorType.CurrentCommitHead) != null;
         public bool HasDecorators => Decorators.Count > 0;
@@ -126,6 +144,8 @@ namespace SourceGit.Models
         }
 
         private bool _isHighlightedInGraph = false;
+        private bool _isMergeCollapsed = false;
+        private int _collapsedCount = 0;
     }
 
     public class CommitFullMessage
