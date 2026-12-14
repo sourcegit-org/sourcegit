@@ -114,12 +114,7 @@
             Fill="{DynamicResource Brush.FG2}"
             IsVisible="{Binding Logs.Count, Converter={x:Static c:IntConverters.IsZero}}"/>
 
-      <GridSplitter Grid.Column="1"
-                    MinWidth="1"
-                    HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
-                    Background="Transparent"
-                    BorderThickness="0"
-                    Focusable="False"/>
+      <GridSplitter Grid.Column="1"/>
 
       <Border Grid.Column="2"
               BorderBrush="{DynamicResource Brush.Border2}"

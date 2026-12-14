@@ -215,12 +215,8 @@
           <v:LoadingIcon Grid.Row="0" Width="48" Height="48" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding IsLoading}"/>
 
           <GridSplitter Grid.Row="1"
-                        MinHeight="1"
-                        HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
-                        Background="Transparent"
                         BorderThickness="0,1,0,0"
-                        BorderBrush="{DynamicResource Brush.Border2}"
-                        Focusable="False"/>
+                        BorderBrush="{DynamicResource Brush.Border2}"/>
 
           <ContentControl Grid.Row="2">
             <ContentControl.Content>

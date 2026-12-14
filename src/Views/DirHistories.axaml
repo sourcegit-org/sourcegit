@@ -119,12 +119,8 @@
                      IsVisible="{Binding IsLoading}"/>
 
       <GridSplitter Grid.Column="1"
-                    MinWidth="1"
-                    HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
-                    Background="Transparent"
                     BorderThickness="1,0,0,0"
-                    BorderBrush="{DynamicResource Brush.Border0}"
-                    Focusable="False"/>
+                    BorderBrush="{DynamicResource Brush.Border0}"/>
 
       <!-- Commit Detail -->
       <Border Grid.Column="2" Padding="0,4" IsVisible="{Binding !IsLoading}">
