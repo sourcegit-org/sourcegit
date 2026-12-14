@@ -7,6 +7,9 @@ jobs:
   build:
     name: Build
     uses: ./.github/workflows/build.yml
+  tests:
+    name: Tests
+    uses: ./.github/workflows/test.yml
   version:
     name: Prepare version string
     runs-on: ubuntu-latest
@@ -19,7 +22,7 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
   package:
-    needs: [build, version]
+    needs: [build, tests, version]
     name: Package
     uses: ./.github/workflows/package.yml
     with:
