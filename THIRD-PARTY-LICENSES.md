@@ -67,6 +67,14 @@ The project uses the following third-party libraries or assets
 - **Version**: 2.30.15
 - **License**: Public Domain
 
+## Icons
+
+### Kate
+
+- **Author**: Tyson Tan for the Kate project
+- **Source**: [Kate's 32×32 application icon](https://github.com/KDE/kate/blob/master/apps/kate/icons/unix/32-apps-kate.png), included unchanged
+- **License**: [Creative Commons Attribution-ShareAlike 4.0 International](https://creativecommons.org/licenses/by-sa/4.0/), as offered by the [Kate project](https://kate-editor.org/post/2020/2020-01-25-new-kate-icon/)
+
 ## Fonts
 
 ### JetBrainsMono

@@ -28,6 +28,7 @@ namespace SourceGit.Models
         public string ExecFile { get; }
         public Bitmap IconImage { get; }
         public bool SupportOpenFolder { get; }
+        public bool SupportOpenUnrealProject { get; init; }
 
         public ExternalTool(string name, string icon, string execFile, Func<string, List<LaunchOption>> optionsGenerator, bool supportOpenFolder)
         {
@@ -52,6 +53,22 @@ namespace SourceGit.Models
         public List<LaunchOption> MakeLaunchOptions(string repo)
         {
             return _optionsGenerator?.Invoke(repo);
+        }
+
+        public List<LaunchOption> MakeUnrealProjectLaunchOptions(string repo)
+        {
+            if (!SupportOpenUnrealProject)
+                return null;
+
+            var root = new DirectoryInfo(repo);
+            var options = new List<LaunchOption>();
+            root.WalkFiles(file =>
+            {
+                if (file.EndsWith(".uproject", StringComparison.OrdinalIgnoreCase))
+                    options.Add(new(Path.GetRelativePath(root.FullName, file), file.Quoted()));
+            }, maxDepth: 1);
+            options.Sort((left, right) => StringComparer.Ordinal.Compare(left.Title, right.Title));
+            return options;
         }
 
         public void Launch(string args)
@@ -175,6 +192,11 @@ namespace SourceGit.Models
             TryAdd("Sublime Text", "sublime_text", platformFinder);
         }
 
+        public void Kate(Func<string> platformFinder)
+        {
+            TryAdd("Kate", "kate", platformFinder);
+        }
+
         public void Zed(Func<string> platformFinder)
         {
             TryAdd("Zed", "zed", platformFinder);
@@ -205,7 +227,10 @@ namespace SourceGit.Models
                             $"JetBrains/{tool.ProductCode}",
                             Path.Combine(tool.InstallLocation, tool.LaunchCommand),
                             null,
-                            true));
+                            true)
+                        {
+                            SupportOpenUnrealProject = tool.ProductCode == "RD",
+                        });
                     }
                 }
                 catch
