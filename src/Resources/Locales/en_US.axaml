@@ -12,6 +12,54 @@
   <x:String x:Key="Text.AddWorktree.Location.Placeholder" xml:space="preserve">Path for this worktree. Relative path is supported.</x:String>
   <x:String x:Key="Text.AddWorktree.Name" xml:space="preserve">Branch Name:</x:String>
   <x:String x:Key="Text.AddWorktree.Name.Placeholder" xml:space="preserve">Optional. Default is the destination folder name.</x:String>
+  <x:String x:Key="Text.AGit" xml:space="preserve">AGit-Flow</x:String>
+  <x:String x:Key="Text.AGit.CheckoutPullRequest" xml:space="preserve">Checkout Pull Request...</x:String>
+  <x:String x:Key="Text.AGit.CheckoutPullRequest.Checkout" xml:space="preserve">Switch to the new branch</x:String>
+  <x:String x:Key="Text.AGit.CheckoutPullRequest.LocalBranch" xml:space="preserve">Local Branch:</x:String>
+  <x:String x:Key="Text.AGit.CheckoutPullRequest.PullRequest" xml:space="preserve">Pull Request:</x:String>
+  <x:String x:Key="Text.AGit.CheckoutPullRequest.PullRequest.Placeholder" xml:space="preserve">Number of the pull request, like 3</x:String>
+  <x:String x:Key="Text.AGit.CheckoutPullRequest.Remote" xml:space="preserve">Remote:</x:String>
+  <x:String x:Key="Text.AGit.CheckoutPullRequest.Title" xml:space="preserve">Checkout Pull Request</x:String>
+  <x:String x:Key="Text.AGit.CheckoutPullRequest.Track" xml:space="preserve">Track the pull request (pull and push to update it)</x:String>
+  <x:String x:Key="Text.AGit.CreatePullRequest" xml:space="preserve">Create Pull Request...</x:String>
+  <x:String x:Key="Text.AGit.CreatePullRequest.Description" xml:space="preserve">Description:</x:String>
+  <x:String x:Key="Text.AGit.CreatePullRequest.Description.Placeholder" xml:space="preserve">Optional. Multiple lines are supported.</x:String>
+  <x:String x:Key="Text.AGit.CreatePullRequest.ForcePush" xml:space="preserve">Force push (-o force-push=true)</x:String>
+  <x:String x:Key="Text.AGit.CreatePullRequest.Local" xml:space="preserve">Local Branch:</x:String>
+  <x:String x:Key="Text.AGit.CreatePullRequest.PRTitle" xml:space="preserve">Title:</x:String>
+  <x:String x:Key="Text.AGit.CreatePullRequest.PRTitle.Placeholder" xml:space="preserve">Optional. Defaults to the subject of the head commit.</x:String>
+  <x:String x:Key="Text.AGit.CreatePullRequest.RefType" xml:space="preserve">Ref Type:</x:String>
+  <x:String x:Key="Text.AGit.CreatePullRequest.RefType.Draft" xml:space="preserve">refs/draft/ - Draft</x:String>
+  <x:String x:Key="Text.AGit.CreatePullRequest.RefType.For" xml:space="preserve">refs/for/ - Create or update a pull request</x:String>
+  <x:String x:Key="Text.AGit.CreatePullRequest.RefType.ForReview" xml:space="preserve">refs/for-review/ - For review</x:String>
+  <x:String x:Key="Text.AGit.CreatePullRequest.RefTypeIgnored" xml:space="preserve">Forgejo accepts this ref type but ignores it for now: no pull request will be created or updated.</x:String>
+  <x:String x:Key="Text.AGit.CreatePullRequest.Remote" xml:space="preserve">Remote:</x:String>
+  <x:String x:Key="Text.AGit.CreatePullRequest.Target" xml:space="preserve">Target Branch:</x:String>
+  <x:String x:Key="Text.AGit.CreatePullRequest.Title" xml:space="preserve">Create Pull Request (AGit-Flow)</x:String>
+  <x:String x:Key="Text.AGit.CreatePullRequest.Topic" xml:space="preserve">Topic:</x:String>
+  <x:String x:Key="Text.AGit.CreatePullRequest.Topic.Placeholder" xml:space="preserve">Name of the pull request's head branch</x:String>
+  <x:String x:Key="Text.AGit.CreatePullRequest.Topic.Tip" xml:space="preserve">The head branch of the pull request on the server is &lt;user&gt;/&lt;topic&gt;. Pushing again with the same topic and target branch updates the pull request.</x:String>
+  <x:String x:Key="Text.AGit.CreatePullRequest.TopicAsPushOption" xml:space="preserve">Send topic as push option (-o topic=...)</x:String>
+  <x:String x:Key="Text.AGit.CreatePullRequest.Track" xml:space="preserve">Track the pull request (pull and push to update it)</x:String>
+  <x:String x:Key="Text.AGit.Documentation" xml:space="preserve">AGit-Flow Documentation</x:String>
+  <x:String x:Key="Text.AGit.Init" xml:space="preserve">Initialize AGit-Flow</x:String>
+  <x:String x:Key="Text.AGit.OpenPullRequest" xml:space="preserve">Open Pull Request $#{0}$ in Browser</x:String>
+  <x:String x:Key="Text.AGit.PullFromPullRequest" xml:space="preserve">Pull from Pull Request $#{0}$...</x:String>
+  <x:String x:Key="Text.AGit.PullFromPullRequest.From" xml:space="preserve">Pull Request:</x:String>
+  <x:String x:Key="Text.AGit.PullFromPullRequest.Title" xml:space="preserve">Pull from Pull Request</x:String>
+  <x:String x:Key="Text.AGit.PushDefaultUpstream" xml:space="preserve">Set push.default to upstream</x:String>
+  <x:String x:Key="Text.AGit.PushDefaultUpstream.Disabled" xml:space="preserve">push.default has been unset ({0})</x:String>
+  <x:String x:Key="Text.AGit.PushDefaultUpstream.Enabled" xml:space="preserve">push.default is now 'upstream' ({0})</x:String>
+  <x:String x:Key="Text.AGit.PushDefaultUpstream.Global" xml:space="preserve">All Repositories (--global)</x:String>
+  <x:String x:Key="Text.AGit.PushDefaultUpstream.Local" xml:space="preserve">This Repository (--local)</x:String>
+  <x:String x:Key="Text.AGit.PushedToPullRequest" xml:space="preserve">Pull request #{0} has been created or updated on '{1}'</x:String>
+  <x:String x:Key="Text.AGit.PushToPullRequest" xml:space="preserve">Push to Pull Request $#{0}$...</x:String>
+  <x:String x:Key="Text.AGit.PushToPullRequest.Force" xml:space="preserve">Force push</x:String>
+  <x:String x:Key="Text.AGit.PushToPullRequest.Local" xml:space="preserve">Local Branch:</x:String>
+  <x:String x:Key="Text.AGit.PushToPullRequest.Tip" xml:space="preserve">Updates the head of the pull request directly. Force push is needed after a rebase or an amend (--force-with-lease can not be used here).</x:String>
+  <x:String x:Key="Text.AGit.PushToPullRequest.Title" xml:space="preserve">Push to Pull Request</x:String>
+  <x:String x:Key="Text.AGit.PushToPullRequest.To" xml:space="preserve">Pull Request:</x:String>
+  <x:String x:Key="Text.AGit.StopTracking" xml:space="preserve">Stop Tracking Pull Request $#{0}$</x:String>
   <x:String x:Key="Text.AIAssistant" xml:space="preserve">AI Assistant</x:String>
   <x:String x:Key="Text.AIAssistant.Model" xml:space="preserve">MODEL</x:String>
   <x:String x:Key="Text.AIAssistant.Regen" xml:space="preserve">RE-GENERATE</x:String>
