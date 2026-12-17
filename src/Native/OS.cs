@@ -66,6 +66,15 @@ namespace SourceGit.Native
             }
         }
 
+        public static void SetGitExecutableDeferred(string value)
+        {
+            if (_gitExecutable != value)
+            {
+                _gitExecutable = value;
+                Task.Run(UpdateGitVersion);
+            }
+        }
+
         public static string GitVersionString
         {
             get;
@@ -181,6 +190,11 @@ namespace SourceGit.Native
         public static void SetupExternalTools()
         {
             ExternalTools = _backend.FindExternalTools();
+        }
+
+        public static List<Models.ExternalTool> FindExternalTools()
+        {
+            return _backend.FindExternalTools();
         }
 
         public static void SetupForWindow(Window window)
@@ -355,7 +369,8 @@ namespace SourceGit.Native
 
         private static void UpdateGitVersion()
         {
-            if (string.IsNullOrEmpty(_gitExecutable) || !File.Exists(_gitExecutable))
+            var exec = _gitExecutable;
+            if (string.IsNullOrEmpty(exec) || !File.Exists(exec))
             {
                 GitVersionString = string.Empty;
                 GitVersion = new Version(0, 0, 0);
@@ -364,7 +379,7 @@ namespace SourceGit.Native
             }
 
             var start = new ProcessStartInfo();
-            start.FileName = _gitExecutable;
+            start.FileName = exec;
             start.Arguments = "--version";
             start.UseShellExecute = false;
             start.CreateNoWindow = true;
