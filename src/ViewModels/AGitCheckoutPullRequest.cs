@@ -18,15 +18,39 @@ namespace SourceGit.ViewModels
             {
                 if (SetProperty(ref _provider, (Models.AGitProvider)value))
                 {
+                    OnPropertyChanged(nameof(IsForgejoGitea));
+                    OnPropertyChanged(nameof(IsGitLab));
+                    OnPropertyChanged(nameof(NumberPlaceholder));
+                    OnPropertyChanged(nameof(TrackLabel));
                     OnPropertyChanged(nameof(TrackToolTip));
                     UpdateLocalBranchName();
                 }
             }
         }
 
+        public bool IsForgejoGitea
+        {
+            get => _provider == Models.AGitProvider.ForgejoGitea;
+        }
+
+        public bool IsGitLab
+        {
+            get => _provider == Models.AGitProvider.GitLab;
+        }
+
+        public string NumberPlaceholder
+        {
+            get => App.Text(IsGitLab ? "AGit.GitLab.CheckoutMergeRequest.Placeholder" : "AGit.CheckoutPullRequest.PullRequest.Placeholder");
+        }
+
+        public string TrackLabel
+        {
+            get => App.Text(IsGitLab ? "AGit.GitLab.CheckoutMergeRequest.Track" : "AGit.CheckoutPullRequest.Track");
+        }
+
         public string TrackToolTip
         {
-            get => _provider == Models.AGitProvider.GitLab
+            get => IsGitLab
                 ? "branch.<name>.merge = refs/merge-requests/<N>/head"
                 : "branch.<name>.merge = refs/pull/<N>/head";
         }
@@ -44,10 +68,7 @@ namespace SourceGit.ViewModels
             {
                 if (SetProperty(ref _selectedRemote, value, true))
                 {
-                    _provider = Models.AGit.DetectProvider(_selectedRemote);
-                    OnPropertyChanged(nameof(Provider));
-                    OnPropertyChanged(nameof(TrackToolTip));
-                    UpdateLocalBranchName();
+                    Provider = (int)Models.AGit.DetectProvider(_selectedRemote);
                 }
             }
         }

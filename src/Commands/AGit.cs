@@ -133,7 +133,7 @@ namespace SourceGit.Commands
             if (removeSourceBranch)
                 builder.Append(" -o merge_request.remove_source_branch");
 
-            if (autoMerge)
+            if (autoMerge && !draft)
                 builder.Append(" -o merge_request.auto_merge");
 
             builder

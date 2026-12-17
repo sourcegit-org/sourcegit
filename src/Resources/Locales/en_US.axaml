@@ -43,17 +43,23 @@
   <x:String x:Key="Text.AGit.CreatePullRequest.Track" xml:space="preserve">Track the pull request (pull and push to update it)</x:String>
   <x:String x:Key="Text.AGit.Documentation" xml:space="preserve">AGit-Flow Documentation</x:String>
   <x:String x:Key="Text.AGit.GitLab.AutoMerge" xml:space="preserve">Set auto-merge (-o merge_request.auto_merge)</x:String>
+  <x:String x:Key="Text.AGit.GitLab.CheckoutMergeRequest.Placeholder" xml:space="preserve">Number of the merge request, like 3 or !3</x:String>
+  <x:String x:Key="Text.AGit.GitLab.CheckoutMergeRequest.Title" xml:space="preserve">Checkout Merge Request</x:String>
+  <x:String x:Key="Text.AGit.GitLab.CheckoutMergeRequest.Track" xml:space="preserve">Track the merge request (pull only; refs/merge-requests is read-only)</x:String>
   <x:String x:Key="Text.AGit.GitLab.CreatedMergeRequest" xml:space="preserve">Merge request !{0} has been created on '{1}'</x:String>
   <x:String x:Key="Text.AGit.GitLab.CreateMergeRequest" xml:space="preserve">Create Merge Request (GitLab)...</x:String>
+  <x:String x:Key="Text.AGit.GitLab.CreateMergeRequest.Title" xml:space="preserve">Create Merge Request (GitLab)</x:String>
   <x:String x:Key="Text.AGit.GitLab.Documentation" xml:space="preserve">GitLab Push Options Documentation</x:String>
   <x:String x:Key="Text.AGit.GitLab.Draft" xml:space="preserve">Mark as draft (-o merge_request.draft)</x:String>
   <x:String x:Key="Text.AGit.GitLab.ForceWithLease" xml:space="preserve">Force push with lease (--force-with-lease)</x:String>
-  <x:String x:Key="Text.AGit.GitLab.OpenMergeRequest" xml:space="preserve">Open Merge Request !{0} in Browser</x:String>
-  <x:String x:Key="Text.AGit.GitLab.PullFromMergeRequest" xml:space="preserve">Pull from Merge Request !{0}...</x:String>
+  <x:String x:Key="Text.AGit.GitLab.OpenMergeRequest" xml:space="preserve">Open Merge Request $!{0}$ in Browser</x:String>
+  <x:String x:Key="Text.AGit.GitLab.PullFromMergeRequest" xml:space="preserve">Pull from Merge Request $!{0}$...</x:String>
   <x:String x:Key="Text.AGit.GitLab.PushedMergeRequest" xml:space="preserve">Merge request has been pushed to '{0}'</x:String>
   <x:String x:Key="Text.AGit.GitLab.RemoteBranch" xml:space="preserve">Remote Branch:</x:String>
+  <x:String x:Key="Text.AGit.GitLab.RemoteBranch.Placeholder" xml:space="preserve">Name of the remote branch on GitLab</x:String>
+  <x:String x:Key="Text.AGit.GitLab.RemoteBranch.Tip" xml:space="preserve">The source branch pushed to GitLab. Must differ from the target branch to create a merge request.</x:String>
   <x:String x:Key="Text.AGit.GitLab.RemoveSourceBranch" xml:space="preserve">Delete source branch on merge (-o merge_request.remove_source_branch)</x:String>
-  <x:String x:Key="Text.AGit.GitLab.StopTracking" xml:space="preserve">Stop Tracking Merge Request !{0}</x:String>
+  <x:String x:Key="Text.AGit.GitLab.StopTracking" xml:space="preserve">Stop Tracking Merge Request $!{0}$</x:String>
   <x:String x:Key="Text.AGit.GitLab.TrackUpstream" xml:space="preserve">Set upstream tracking (-u)</x:String>
   <x:String x:Key="Text.AGit.Init" xml:space="preserve">Initialize AGit-Flow</x:String>
   <x:String x:Key="Text.AGit.OpenPullRequest" xml:space="preserve">Open Pull Request $#{0}$ in Browser</x:String>

@@ -16,7 +16,13 @@
       <TextBlock FontSize="18"
                  Margin="8,0,0,0"
                  Classes="bold"
+                 IsVisible="{Binding IsForgejoGitea}"
                  Text="{DynamicResource Text.AGit.CreatePullRequest.Title}"/>
+      <TextBlock FontSize="18"
+                 Margin="8,0,0,0"
+                 Classes="bold"
+                 IsVisible="{Binding IsGitLab}"
+                 Text="{DynamicResource Text.AGit.GitLab.CreateMergeRequest.Title}"/>
     </StackPanel>
 
     <Grid Margin="0,16,0,0" RowDefinitions="32,32,32,32,Auto,Auto,32,32,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto">
@@ -125,8 +131,8 @@
                                 VerticalAlignment="Center"
                                 CornerRadius="3"
                                 Text="{Binding Topic, Mode=TwoWay}"
-                                Watermark="{DynamicResource Text.AGit.CreatePullRequest.Topic.Placeholder}"
-                                ToolTip.Tip="{DynamicResource Text.AGit.CreatePullRequest.Topic.Tip}"/>
+                                Watermark="{Binding TopicPlaceholder}"
+                                ToolTip.Tip="{Binding TopicTip}"/>
 
       <TextBlock Grid.Row="7" Grid.Column="0"
                  HorizontalAlignment="Right" VerticalAlignment="Center"
@@ -193,6 +199,7 @@
                 Height="32"
                 Content="{DynamicResource Text.AGit.GitLab.AutoMerge}"
                 IsChecked="{Binding AutoMerge, Mode=TwoWay}"
+                IsEnabled="{Binding !Draft}"
                 IsVisible="{Binding IsGitLab}"
                 ToolTip.Tip="-o merge_request.auto_merge"/>
 

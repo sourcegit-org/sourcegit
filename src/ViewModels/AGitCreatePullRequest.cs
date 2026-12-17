@@ -45,7 +45,11 @@ namespace SourceGit.ViewModels
             set
             {
                 if (SetProperty(ref _selectedRemote, value, true))
+                {
+                    if (!_isInitializing)
+                        _providerManuallySelected = false;
                     PostRemoteChanged();
+                }
             }
         }
 
@@ -59,23 +63,17 @@ namespace SourceGit.ViewModels
         public Models.Branch SelectedTargetBranch
         {
             get => _selectedTargetBranch;
-            set => SetProperty(ref _selectedTargetBranch, value, true);
+            set
+            {
+                if (SetProperty(ref _selectedTargetBranch, value, true) && !string.IsNullOrEmpty(_topic))
+                    ValidateProperty(_topic, nameof(Topic));
+            }
         }
 
         public int Provider
         {
             get => (int)_provider;
-            set
-            {
-                if (SetProperty(ref _provider, (Models.AGitProvider)value))
-                {
-                    OnPropertyChanged(nameof(IsForgejoGitea));
-                    OnPropertyChanged(nameof(IsGitLab));
-                    OnPropertyChanged(nameof(IsRefTypeIgnored));
-                    OnPropertyChanged(nameof(IsTrackVisible));
-                    OnPropertyChanged(nameof(IsTrackUpstreamVisible));
-                }
-            }
+            set => SetProvider((Models.AGitProvider)value, !_isInitializing);
         }
 
         public bool IsForgejoGitea
@@ -86,6 +84,16 @@ namespace SourceGit.ViewModels
         public bool IsGitLab
         {
             get => _provider == Models.AGitProvider.GitLab;
+        }
+
+        public string TopicPlaceholder
+        {
+            get => App.Text(IsGitLab ? "AGit.GitLab.RemoteBranch.Placeholder" : "AGit.CreatePullRequest.Topic.Placeholder");
+        }
+
+        public string TopicTip
+        {
+            get => App.Text(IsGitLab ? "AGit.GitLab.RemoteBranch.Tip" : "AGit.CreatePullRequest.Topic.Tip");
         }
 
         public int RefType
@@ -140,8 +148,12 @@ namespace SourceGit.ViewModels
 
         public bool Draft
         {
-            get;
-            set;
+            get => _draft;
+            set
+            {
+                if (SetProperty(ref _draft, value) && value)
+                    AutoMerge = false;
+            }
         }
 
         public bool RemoveSourceBranch
@@ -152,8 +164,8 @@ namespace SourceGit.ViewModels
 
         public bool AutoMerge
         {
-            get;
-            set;
+            get => _autoMerge;
+            set => SetProperty(ref _autoMerge, value);
         }
 
         public bool IsTrackUpstreamVisible
@@ -208,6 +220,8 @@ namespace SourceGit.ViewModels
                 HasSpecifiedLocalBranch = false;
                 SelectedLocalBranch = current;
             }
+
+            _isInitializing = false;
         }
 
         public static ValidationResult ValidateTopic(string topic, ValidationContext ctx)
@@ -215,6 +229,14 @@ namespace SourceGit.ViewModels
             // The topic becomes the head branch of the pull request on the server: `<user>/<topic>`.
             if (!Models.RefName.IsValidBranchName(topic))
                 return new ValidationResult("Bad topic format! It must be a valid branch name.");
+
+            if (ctx.ObjectInstance is AGitCreatePullRequest vm &&
+                vm.IsGitLab &&
+                vm.SelectedTargetBranch != null &&
+                vm.SelectedTargetBranch.Name.Equals(topic, StringComparison.Ordinal))
+            {
+                return new ValidationResult("Remote branch must differ from target branch to create a merge request!");
+            }
 
             return ValidationResult.Success;
         }
@@ -383,13 +405,36 @@ namespace SourceGit.ViewModels
 
             TargetBranches = branches;
             SelectedTargetBranch = selected;
-            Provider = (int)(_initialProvider ?? Models.AGit.DetectProvider(_selectedRemote));
+            if (!_providerManuallySelected)
+                SetProvider(_initialProvider ?? Models.AGit.DetectProvider(_selectedRemote), false);
             _initialProvider = null;
+        }
+
+        private void SetProvider(Models.AGitProvider provider, bool manual)
+        {
+            if (manual)
+                _providerManuallySelected = true;
+
+            if (SetProperty(ref _provider, provider, false, nameof(Provider)))
+            {
+                OnPropertyChanged(nameof(IsForgejoGitea));
+                OnPropertyChanged(nameof(IsGitLab));
+                OnPropertyChanged(nameof(IsRefTypeIgnored));
+                OnPropertyChanged(nameof(IsTrackVisible));
+                OnPropertyChanged(nameof(IsTrackUpstreamVisible));
+                OnPropertyChanged(nameof(TopicPlaceholder));
+                OnPropertyChanged(nameof(TopicTip));
+
+                if (!string.IsNullOrEmpty(_topic))
+                    ValidateProperty(_topic, nameof(Topic));
+            }
         }
 
         private static readonly string[] DEFAULT_TARGETS = ["main", "master", "develop", "dev"];
 
         private readonly Repository _repo = null;
+        private bool _isInitializing = true;
+        private bool _providerManuallySelected = false;
         private Models.AGitProvider? _initialProvider = null;
         private Models.Branch _selectedLocalBranch = null;
         private Models.Remote _selectedRemote = null;
@@ -398,6 +443,8 @@ namespace SourceGit.ViewModels
         private Models.AGitProvider _provider = Models.AGitProvider.ForgejoGitea;
         private Models.AGitRefType _refType = Models.AGitRefType.For;
         private string _topic = null;
+        private bool _draft = false;
+        private bool _autoMerge = false;
         private bool _track = false;
         private bool _trackUpstream = false;
     }

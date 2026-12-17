@@ -464,6 +464,15 @@ namespace SourceGit.Views
             var menu = new ContextMenu();
             menu.Placement = PlacementMode.BottomEdgeAlignedLeft;
 
+            var gitlabDocs = new MenuItem();
+            gitlabDocs.Header = App.Text("AGit.GitLab.Documentation");
+            gitlabDocs.Icon = this.CreateMenuIcon("Icons.Info");
+            gitlabDocs.Click += (_, e) =>
+            {
+                Native.OS.OpenBrowser("https://docs.gitlab.com/topics/git/commit/#push-options-for-merge-requests");
+                e.Handled = true;
+            };
+
             // Like Git-Flow, AGit-flow is opted in per repository: set `push.default=upstream` (--local),
             // then ask for a pull request that the current branch will track.
             // GitLab Push Options MR flow does not require `push.default=upstream`, so expose it directly as well.
@@ -517,6 +526,8 @@ namespace SourceGit.Views
                         menu.Items.Add(item);
                 }
 
+                menu.Items.Add(new MenuItem() { Header = "-" });
+                menu.Items.Add(gitlabDocs);
                 menu.Open(control);
                 return;
             }
@@ -588,15 +599,6 @@ namespace SourceGit.Views
             docs.Click += (_, e) =>
             {
                 Native.OS.OpenBrowser("https://forgejo.org/docs/latest/user/git-cli/agit-support/");
-                e.Handled = true;
-            };
-
-            var gitlabDocs = new MenuItem();
-            gitlabDocs.Header = App.Text("AGit.GitLab.Documentation");
-            gitlabDocs.Icon = this.CreateMenuIcon("Icons.Info");
-            gitlabDocs.Click += (_, e) =>
-            {
-                Native.OS.OpenBrowser("https://docs.gitlab.com/user/project/push_options/");
                 e.Handled = true;
             };
 

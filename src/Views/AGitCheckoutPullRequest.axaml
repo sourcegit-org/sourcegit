@@ -16,7 +16,13 @@
       <TextBlock FontSize="18"
                  Margin="8,0,0,0"
                  Classes="bold"
+                 IsVisible="{Binding IsForgejoGitea}"
                  Text="{DynamicResource Text.AGit.CheckoutPullRequest.Title}"/>
+      <TextBlock FontSize="18"
+                 Margin="8,0,0,0"
+                 Classes="bold"
+                 IsVisible="{Binding IsGitLab}"
+                 Text="{DynamicResource Text.AGit.GitLab.CheckoutMergeRequest.Title}"/>
     </StackPanel>
 
     <Grid Margin="0,16,0,0" RowDefinitions="32,32,32,32,Auto,32,32">
@@ -65,7 +71,7 @@
                VerticalAlignment="Center"
                CornerRadius="3"
                Text="{Binding Number, Mode=TwoWay}"
-               Watermark="{DynamicResource Text.AGit.CheckoutPullRequest.PullRequest.Placeholder}"/>
+               Watermark="{Binding NumberPlaceholder}"/>
 
       <TextBlock Grid.Row="3" Grid.Column="0"
                  HorizontalAlignment="Right" VerticalAlignment="Center"
@@ -102,7 +108,7 @@
       </v:DealWithLocalChangesMethod>
 
       <CheckBox Grid.Row="5" Grid.Column="1"
-                Content="{DynamicResource Text.AGit.CheckoutPullRequest.Track}"
+                Content="{Binding TrackLabel}"
                 IsChecked="{Binding Track, Mode=TwoWay}"
                 ToolTip.Tip="{Binding TrackToolTip}"/>
 
