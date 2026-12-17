@@ -1076,6 +1076,11 @@ namespace SourceGit.Views
                     menu.Items.Add(createPR);
                 }
             }
+
+            // AGit-flow (Forgejo, Gitea) or GitLab Push Options MR flow: create PR/MR by pushing, and work with the one this branch tracks.
+            if ((repo.IsAGitFlowEnabled() || repo.HasGitLabRemote() || branch.AGitLink != null) && (repo.Remotes.Count > 0 || branch.AGitLink != null))
+                menu.Items.Add(AGitMenu.CreateSubmenuForLocalBranch(this, repo, branch));
+
             menu.Items.Add(new MenuItem() { Header = "-" });
             TryToAddCustomActionsToBranchContextMenu(repo, menu, branch);
 
