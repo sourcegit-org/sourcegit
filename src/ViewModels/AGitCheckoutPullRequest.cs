@@ -11,6 +11,26 @@ namespace SourceGit.ViewModels
     /// </summary>
     public class AGitCheckoutPullRequest : Popup
     {
+        public int Provider
+        {
+            get => (int)_provider;
+            set
+            {
+                if (SetProperty(ref _provider, (Models.AGitProvider)value))
+                {
+                    OnPropertyChanged(nameof(TrackToolTip));
+                    UpdateLocalBranchName();
+                }
+            }
+        }
+
+        public string TrackToolTip
+        {
+            get => _provider == Models.AGitProvider.GitLab
+                ? "branch.<name>.merge = refs/merge-requests/<N>/head"
+                : "branch.<name>.merge = refs/pull/<N>/head";
+        }
+
         public List<Models.Remote> Remotes
         {
             get => _repo.Remotes;
@@ -23,7 +43,12 @@ namespace SourceGit.ViewModels
             set
             {
                 if (SetProperty(ref _selectedRemote, value, true))
+                {
+                    _provider = Models.AGit.DetectProvider(_selectedRemote);
+                    OnPropertyChanged(nameof(Provider));
+                    OnPropertyChanged(nameof(TrackToolTip));
                     UpdateLocalBranchName();
+                }
             }
         }
 
@@ -70,7 +95,7 @@ namespace SourceGit.ViewModels
             set;
         } = true;
 
-        public AGitCheckoutPullRequest(Repository repo)
+        public AGitCheckoutPullRequest(Repository repo, Models.AGitProvider? initialProvider = null)
         {
             _repo = repo;
 
@@ -81,6 +106,8 @@ namespace SourceGit.ViewModels
             _selectedRemote = _repo.Remotes.Find(x => x.Name.Equals(_repo.Settings.DefaultRemote, StringComparison.Ordinal));
             if (_selectedRemote == null && _repo.Remotes.Count > 0)
                 _selectedRemote = _repo.Remotes[0];
+
+            _provider = initialProvider ?? Models.AGit.DetectProvider(_selectedRemote);
         }
 
         public static ValidationResult ValidateNumber(string number, ValidationContext ctx)
@@ -134,8 +161,8 @@ namespace SourceGit.ViewModels
                 }
             }
 
-            // Fails with "couldn't find remote ref" when the remote has no such pull request.
-            var succ = await new Commands.AGit(_repo.FullPath, _selectedRemote).Use(log).FetchPullRequestAsync(number, name);
+            // Fails with "couldn't find remote ref" when the remote has no such pull/merge request.
+            var succ = await new Commands.AGit(_repo.FullPath, _selectedRemote).Use(log).FetchPullRequestAsync(number, name, _provider);
             if (!succ)
             {
                 log.Complete();
@@ -143,7 +170,7 @@ namespace SourceGit.ViewModels
             }
 
             if (Track)
-                await new Commands.AGit(_repo.FullPath, _selectedRemote).Use(log).LinkAsync(name, number);
+                await new Commands.AGit(_repo.FullPath, _selectedRemote).Use(log).LinkAsync(name, number, _provider);
 
             if (_checkoutAfterFetch)
             {
@@ -191,11 +218,11 @@ namespace SourceGit.ViewModels
             return succ;
         }
 
-        // Pull requests are often written `#3`.
+        // Pull/merge requests are often written `#3` or `!3`.
         private static bool TryParseNumber(string text, out int number)
         {
             number = 0;
-            return !string.IsNullOrWhiteSpace(text) && int.TryParse(text.Trim().TrimStart('#'), out number) && number > 0;
+            return !string.IsNullOrWhiteSpace(text) && int.TryParse(text.Trim().TrimStart('#', '!'), out number) && number > 0;
         }
 
         // shortcut: the name follows the number and remote, so a name typed before them is replaced; keep typed names if users ask.
@@ -204,14 +231,16 @@ namespace SourceGit.ViewModels
             if (_selectedRemote == null || !TryParseNumber(_number, out var number))
                 return;
 
-            var name = $"pr/{number}";
+            var prefix = _provider == Models.AGitProvider.GitLab ? "mr" : "pr";
+            var name = $"{prefix}/{number}";
             if (_repo.Branches.Find(x => x.IsLocal && x.Name.Equals(name, StringComparison.Ordinal)) != null)
-                name = $"pr/{_selectedRemote.Name}/{number}";
+                name = $"{prefix}/{_selectedRemote.Name}/{number}";
 
             LocalBranchName = name;
         }
 
         private readonly Repository _repo = null;
+        private Models.AGitProvider _provider = Models.AGitProvider.ForgejoGitea;
         private Models.Remote _selectedRemote = null;
         private string _number = string.Empty;
         private string _localBranchName = string.Empty;

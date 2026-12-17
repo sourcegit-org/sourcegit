@@ -141,7 +141,9 @@ namespace SourceGit.Models
                 return true;
             }
 
-            if (host.Equals("gitea.org", StringComparison.Ordinal))
+            if (host.Contains("gitea", StringComparison.OrdinalIgnoreCase) ||
+                host.Contains("forgejo", StringComparison.OrdinalIgnoreCase) ||
+                host.Equals("codeberg.org", StringComparison.OrdinalIgnoreCase))
             {
                 url = $"{baseURL}/compare/{encodedBranch}";
                 return true;

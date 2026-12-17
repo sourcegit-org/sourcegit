@@ -15,7 +15,7 @@ namespace SourceGit.Views
         public static MenuItem CreateSubmenuForLocalBranch(Control host, ViewModels.Repository repo, Models.Branch branch)
         {
             var create = new MenuItem();
-            create.Header = App.Text("AGit.CreatePullRequest");
+            create.Header = App.Text(repo.HasGitLabRemote() && !repo.IsAGitFlowEnabled() ? "AGit.GitLab.CreateMergeRequest" : "AGit.CreatePullRequest");
             create.Icon = host.CreateMenuIcon("Icons.CreatePR");
             create.IsEnabled = repo.Remotes.Count > 0;
             create.Click += (_, e) =>
@@ -46,26 +46,31 @@ namespace SourceGit.Views
         /// </summary>
         public static List<MenuItem> CreateItemsForTrackedPullRequest(Control host, ViewModels.Repository repo, Models.Branch branch, Models.Remote remote)
         {
-            var number = branch.AGitLink.Number;
+            var link = branch.AGitLink;
+            var number = link.Number;
+            var isGitLab = link.Provider == Models.AGitProvider.GitLab;
             var items = new List<MenuItem>();
 
             if (remote != null)
             {
-                var push = new MenuItem();
-                push.Header = App.Text("AGit.PushToPullRequest", number);
-                push.Icon = host.CreateMenuIcon("Icons.Push");
-                push.Click += (_, e) =>
+                if (link.CanPushDirectly)
                 {
-                    if (repo.CanCreatePopup())
-                        repo.ShowPopup(new ViewModels.AGitPushToPullRequest(repo, branch, remote));
-                    e.Handled = true;
-                };
-                items.Add(push);
+                    var push = new MenuItem();
+                    push.Header = App.Text("AGit.PushToPullRequest", number);
+                    push.Icon = host.CreateMenuIcon("Icons.Push");
+                    push.Click += (_, e) =>
+                    {
+                        if (repo.CanCreatePopup())
+                            repo.ShowPopup(new ViewModels.AGitPushToPullRequest(repo, branch, remote));
+                        e.Handled = true;
+                    };
+                    items.Add(push);
+                }
 
                 if (branch.IsCurrent && !repo.IsBare)
                 {
                     var pull = new MenuItem();
-                    pull.Header = App.Text("AGit.PullFromPullRequest", number);
+                    pull.Header = App.Text(isGitLab ? "AGit.GitLab.PullFromMergeRequest" : "AGit.PullFromPullRequest", number);
                     pull.Icon = host.CreateMenuIcon("Icons.Pull");
                     pull.Click += (_, e) =>
                     {
@@ -79,12 +84,11 @@ namespace SourceGit.Views
                 if (remote.TryGetVisitURL(out var visitURL))
                 {
                     var open = new MenuItem();
-                    open.Header = App.Text("AGit.OpenPullRequest", number);
+                    open.Header = App.Text(isGitLab ? "AGit.GitLab.OpenMergeRequest" : "AGit.OpenPullRequest", number);
                     open.Icon = host.CreateMenuIcon("Icons.OpenWith");
                     open.Click += (_, e) =>
                     {
-                        // Forgejo and Gitea serve pull requests at `<repo>/pulls/<N>`.
-                        Native.OS.OpenBrowser($"{visitURL}/pulls/{number}");
+                        Native.OS.OpenBrowser(Models.AGit.GetPullRequestWebURL(visitURL, number, link.Provider));
                         e.Handled = true;
                     };
                     items.Add(open);
@@ -92,7 +96,7 @@ namespace SourceGit.Views
             }
 
             var stopTracking = new MenuItem();
-            stopTracking.Header = App.Text("AGit.StopTracking", number);
+            stopTracking.Header = App.Text(isGitLab ? "AGit.GitLab.StopTracking" : "AGit.StopTracking", number);
             stopTracking.Icon = host.CreateMenuIcon("Icons.Unlock");
             stopTracking.Click += async (_, e) =>
             {

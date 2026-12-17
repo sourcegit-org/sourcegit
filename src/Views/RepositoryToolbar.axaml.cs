@@ -466,6 +466,7 @@ namespace SourceGit.Views
 
             // Like Git-Flow, AGit-flow is opted in per repository: set `push.default=upstream` (--local),
             // then ask for a pull request that the current branch will track.
+            // GitLab Push Options MR flow does not require `push.default=upstream`, so expose it directly as well.
             if (!repo.IsAGitFlowEnabled())
             {
                 var init = new MenuItem();
@@ -478,10 +479,44 @@ namespace SourceGit.Views
 
                     // Skip the pull request when the current branch can't track one, or already does.
                     if (repo.IsAGitFlowEnabled() && hasRemotes && repo.CurrentBranch is { IsDetachedHead: false, AGitLink: null } && repo.CanCreatePopup())
-                        repo.ShowPopup(new ViewModels.AGitCreatePullRequest(repo, null) { Track = true });
+                        repo.ShowPopup(new ViewModels.AGitCreatePullRequest(repo, null, Models.AGitProvider.ForgejoGitea) { Track = true });
+                };
+
+                var createGitLabMR = new MenuItem();
+                createGitLabMR.Header = App.Text("AGit.GitLab.CreateMergeRequest");
+                createGitLabMR.Icon = this.CreateMenuIcon("Icons.CreatePR");
+                createGitLabMR.IsEnabled = hasRemotes && repo.CurrentBranch != null;
+                createGitLabMR.Click += (_, e) =>
+                {
+                    if (repo.CanCreatePopup())
+                        repo.ShowPopup(new ViewModels.AGitCreatePullRequest(repo, null, Models.AGitProvider.GitLab));
+                    e.Handled = true;
+                };
+
+                var checkoutPR = new MenuItem();
+                checkoutPR.Header = App.Text("AGit.CheckoutPullRequest");
+                checkoutPR.Icon = this.CreateMenuIcon("Icons.Check");
+                checkoutPR.IsEnabled = hasRemotes;
+                checkoutPR.Click += (_, e) =>
+                {
+                    if (repo.CanCreatePopup())
+                        repo.ShowPopup(new ViewModels.AGitCheckoutPullRequest(repo));
+                    e.Handled = true;
                 };
 
                 menu.Items.Add(init);
+                menu.Items.Add(new MenuItem() { Header = "-" });
+                menu.Items.Add(createGitLabMR);
+                menu.Items.Add(checkoutPR);
+
+                var cur = repo.CurrentBranch;
+                if (cur?.AGitLink != null)
+                {
+                    menu.Items.Add(new MenuItem() { Header = "-" });
+                    foreach (var item in AGitMenu.CreateItemsForTrackedPullRequest(this, repo, cur, repo.FindAGitRemote(cur)))
+                        menu.Items.Add(item);
+                }
+
                 menu.Open(control);
                 return;
             }
@@ -556,9 +591,19 @@ namespace SourceGit.Views
                 e.Handled = true;
             };
 
+            var gitlabDocs = new MenuItem();
+            gitlabDocs.Header = App.Text("AGit.GitLab.Documentation");
+            gitlabDocs.Icon = this.CreateMenuIcon("Icons.Info");
+            gitlabDocs.Click += (_, e) =>
+            {
+                Native.OS.OpenBrowser("https://docs.gitlab.com/user/project/push_options/");
+                e.Handled = true;
+            };
+
             menu.Items.Add(new MenuItem() { Header = "-" });
             menu.Items.Add(pushDefault);
             menu.Items.Add(docs);
+            menu.Items.Add(gitlabDocs);
             menu.Open(control);
         }
 

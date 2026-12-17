@@ -19,7 +19,7 @@
                  Text="{DynamicResource Text.AGit.CheckoutPullRequest.Title}"/>
     </StackPanel>
 
-    <Grid Margin="0,16,0,0" RowDefinitions="32,32,32,Auto,32,32">
+    <Grid Margin="0,16,0,0" RowDefinitions="32,32,32,32,Auto,32,32">
       <Grid.ColumnDefinitions>
         <ColumnDefinition Width="Auto" MinWidth="140"/>
         <ColumnDefinition Width="*"/>
@@ -28,8 +28,20 @@
       <TextBlock Grid.Row="0" Grid.Column="0"
                  HorizontalAlignment="Right" VerticalAlignment="Center"
                  Margin="0,0,8,0"
-                 Text="{DynamicResource Text.AGit.CheckoutPullRequest.Remote}"/>
+                 Text="{DynamicResource Text.AGit.Provider}"/>
       <ComboBox Grid.Row="0" Grid.Column="1"
+                Height="28" Padding="8,0"
+                VerticalAlignment="Center" HorizontalAlignment="Stretch"
+                SelectedIndex="{Binding Provider, Mode=TwoWay}">
+        <ComboBoxItem Content="{DynamicResource Text.AGit.Provider.ForgejoGitea}"/>
+        <ComboBoxItem Content="{DynamicResource Text.AGit.Provider.GitLab}"/>
+      </ComboBox>
+
+      <TextBlock Grid.Row="1" Grid.Column="0"
+                 HorizontalAlignment="Right" VerticalAlignment="Center"
+                 Margin="0,0,8,0"
+                 Text="{DynamicResource Text.AGit.CheckoutPullRequest.Remote}"/>
+      <ComboBox Grid.Row="1" Grid.Column="1"
                 Height="28" Padding="8,0"
                 VerticalAlignment="Center" HorizontalAlignment="Stretch"
                 ItemsSource="{Binding Remotes}"
@@ -44,29 +56,29 @@
         </ComboBox.ItemTemplate>
       </ComboBox>
 
-      <TextBlock Grid.Row="1" Grid.Column="0"
+      <TextBlock Grid.Row="2" Grid.Column="0"
                  HorizontalAlignment="Right" VerticalAlignment="Center"
                  Margin="0,0,8,0"
                  Text="{DynamicResource Text.AGit.CheckoutPullRequest.PullRequest}"/>
-      <TextBox Grid.Row="1" Grid.Column="1"
+      <TextBox Grid.Row="2" Grid.Column="1"
                Height="26"
                VerticalAlignment="Center"
                CornerRadius="3"
                Text="{Binding Number, Mode=TwoWay}"
                Watermark="{DynamicResource Text.AGit.CheckoutPullRequest.PullRequest.Placeholder}"/>
 
-      <TextBlock Grid.Row="2" Grid.Column="0"
+      <TextBlock Grid.Row="3" Grid.Column="0"
                  HorizontalAlignment="Right" VerticalAlignment="Center"
                  Margin="0,0,8,0"
                  Text="{DynamicResource Text.AGit.CheckoutPullRequest.LocalBranch}"/>
-      <v:BranchOrTagNameTextBox Grid.Row="2" Grid.Column="1"
+      <v:BranchOrTagNameTextBox Grid.Row="3" Grid.Column="1"
                                 Height="26"
                                 VerticalAlignment="Center"
                                 CornerRadius="3"
                                 Text="{Binding LocalBranchName, Mode=TwoWay}"
                                 Watermark="{DynamicResource Text.CreateBranch.Name.Placeholder}"/>
 
-      <Border Grid.Row="3" Grid.Column="0"
+      <Border Grid.Row="4" Grid.Column="0"
               Height="32"
               VerticalAlignment="Top">
         <Border.IsVisible>
@@ -79,7 +91,7 @@
                    Margin="0,0,8,0"
                    Text="{DynamicResource Text.Checkout.LocalChanges}"/>
       </Border>
-      <v:DealWithLocalChangesMethod Grid.Row="3" Grid.Column="1"
+      <v:DealWithLocalChangesMethod Grid.Row="4" Grid.Column="1"
                                     Method="{Binding DealWithLocalChanges, Mode=TwoWay}">
         <v:DealWithLocalChangesMethod.IsVisible>
           <MultiBinding Converter="{x:Static BoolConverters.And}">
@@ -89,12 +101,12 @@
         </v:DealWithLocalChangesMethod.IsVisible>
       </v:DealWithLocalChangesMethod>
 
-      <CheckBox Grid.Row="4" Grid.Column="1"
+      <CheckBox Grid.Row="5" Grid.Column="1"
                 Content="{DynamicResource Text.AGit.CheckoutPullRequest.Track}"
                 IsChecked="{Binding Track, Mode=TwoWay}"
-                ToolTip.Tip="branch.&lt;name&gt;.merge = refs/pull/&lt;N&gt;/head"/>
+                ToolTip.Tip="{Binding TrackToolTip}"/>
 
-      <CheckBox Grid.Row="5" Grid.Column="1"
+      <CheckBox Grid.Row="6" Grid.Column="1"
                 Content="{DynamicResource Text.AGit.CheckoutPullRequest.Checkout}"
                 IsChecked="{Binding CheckoutAfterFetch, Mode=TwoWay}"/>
     </Grid>

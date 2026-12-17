@@ -62,6 +62,32 @@ namespace SourceGit.ViewModels
             set => SetProperty(ref _selectedTargetBranch, value, true);
         }
 
+        public int Provider
+        {
+            get => (int)_provider;
+            set
+            {
+                if (SetProperty(ref _provider, (Models.AGitProvider)value))
+                {
+                    OnPropertyChanged(nameof(IsForgejoGitea));
+                    OnPropertyChanged(nameof(IsGitLab));
+                    OnPropertyChanged(nameof(IsRefTypeIgnored));
+                    OnPropertyChanged(nameof(IsTrackVisible));
+                    OnPropertyChanged(nameof(IsTrackUpstreamVisible));
+                }
+            }
+        }
+
+        public bool IsForgejoGitea
+        {
+            get => _provider == Models.AGitProvider.ForgejoGitea;
+        }
+
+        public bool IsGitLab
+        {
+            get => _provider == Models.AGitProvider.GitLab;
+        }
+
         public int RefType
         {
             get => (int)_refType;
@@ -77,7 +103,7 @@ namespace SourceGit.ViewModels
 
         public bool IsRefTypeIgnored
         {
-            get => _refType != Models.AGitRefType.For;
+            get => IsForgejoGitea && _refType != Models.AGitRefType.For;
         }
 
         [Required(ErrorMessage = "Topic is required!!!")]
@@ -112,9 +138,38 @@ namespace SourceGit.ViewModels
             set;
         }
 
+        public bool Draft
+        {
+            get;
+            set;
+        }
+
+        public bool RemoveSourceBranch
+        {
+            get;
+            set;
+        }
+
+        public bool AutoMerge
+        {
+            get;
+            set;
+        }
+
+        public bool IsTrackUpstreamVisible
+        {
+            get => _selectedLocalBranch is { IsDetachedHead: false } && IsGitLab;
+        }
+
+        public bool TrackUpstream
+        {
+            get => _trackUpstream;
+            set => SetProperty(ref _trackUpstream, value);
+        }
+
         public bool IsTrackVisible
         {
-            get => _selectedLocalBranch is { IsDetachedHead: false } && _refType == Models.AGitRefType.For;
+            get => _selectedLocalBranch is { IsDetachedHead: false } && IsForgejoGitea && _refType == Models.AGitRefType.For;
         }
 
         public bool Track
@@ -123,9 +178,10 @@ namespace SourceGit.ViewModels
             set => SetProperty(ref _track, value);
         }
 
-        public AGitCreatePullRequest(Repository repo, Models.Branch localBranch)
+        public AGitCreatePullRequest(Repository repo, Models.Branch localBranch, Models.AGitProvider? initialProvider = null)
         {
             _repo = repo;
+            _initialProvider = initialProvider;
 
             LocalBranches = new List<Models.Branch>();
             Models.Branch current = null;
@@ -175,6 +231,41 @@ namespace SourceGit.ViewModels
 
             var local = _selectedLocalBranch;
             var localRef = local.IsDetachedHead ? "HEAD" : $"refs/heads/{local.Name}";
+
+            if (IsGitLab)
+            {
+                ProgressDescription = $"Push {(local.IsDetachedHead ? "HEAD" : local.Name)} -> {_selectedRemote.Name}/{_topic} (MR -> {_selectedTargetBranch.Name}) ...";
+
+                var glLog = _repo.CreateLog("GitLab: Create Merge Request");
+                Use(glLog);
+
+                var mrNumber = await new Commands.AGit(_repo.FullPath, _selectedRemote)
+                    .Use(glLog)
+                    .PushGitLabMergeRequestAsync(
+                        localRef,
+                        _topic,
+                        _selectedTargetBranch.Name,
+                        Title,
+                        Description,
+                        Draft,
+                        RemoveSourceBranch,
+                        AutoMerge,
+                        ForcePush,
+                        IsTrackUpstreamVisible && _trackUpstream);
+
+                glLog.Complete();
+                if (mrNumber < 0)
+                    return false;
+
+                _repo.MarkBranchesDirtyManually();
+                if (mrNumber > 0)
+                    _repo.SendNotification(App.Text("AGit.GitLab.CreatedMergeRequest", mrNumber, _selectedRemote.Name));
+                else
+                    _repo.SendNotification(App.Text("AGit.GitLab.PushedMergeRequest", _selectedRemote.Name));
+
+                return true;
+            }
+
             var target = $"{Models.AGit.GetRefPrefix(_refType)}{_selectedTargetBranch.Name}";
             ProgressDescription = $"Push {(local.IsDetachedHead ? "HEAD" : local.Name)} -> {target} ({_topic}) ...";
 
@@ -228,9 +319,11 @@ namespace SourceGit.ViewModels
                 return;
 
             OnPropertyChanged(nameof(IsTrackVisible));
+            OnPropertyChanged(nameof(IsTrackUpstreamVisible));
 
             // Track the pull request by default, except when this would replace an existing upstream.
             Track = _selectedLocalBranch.AGitLink == null && string.IsNullOrEmpty(_selectedLocalBranch.Upstream);
+            TrackUpstream = string.IsNullOrEmpty(_selectedLocalBranch.Upstream);
 
             // There's no good default topic for a detached HEAD. Keep what was typed before.
             if (!_selectedLocalBranch.IsDetachedHead)
@@ -290,17 +383,22 @@ namespace SourceGit.ViewModels
 
             TargetBranches = branches;
             SelectedTargetBranch = selected;
+            Provider = (int)(_initialProvider ?? Models.AGit.DetectProvider(_selectedRemote));
+            _initialProvider = null;
         }
 
         private static readonly string[] DEFAULT_TARGETS = ["main", "master", "develop", "dev"];
 
         private readonly Repository _repo = null;
+        private Models.AGitProvider? _initialProvider = null;
         private Models.Branch _selectedLocalBranch = null;
         private Models.Remote _selectedRemote = null;
         private List<Models.Branch> _targetBranches = [];
         private Models.Branch _selectedTargetBranch = null;
+        private Models.AGitProvider _provider = Models.AGitProvider.ForgejoGitea;
         private Models.AGitRefType _refType = Models.AGitRefType.For;
         private string _topic = null;
         private bool _track = false;
+        private bool _trackUpstream = false;
     }
 }

@@ -15,6 +15,9 @@ namespace SourceGit.Commands
         [GeneratedRegex(@"refs/pull/(\d+)/head")]
         private static partial Regex REG_PULL_REQUEST_REF();
 
+        [GeneratedRegex(@"/-/merge_requests/(\d+)")]
+        private static partial Regex REG_GITLAB_MERGE_REQUEST_URL();
+
         public AGit(string repo, Models.Remote remote)
         {
             WorkingDirectory = repo;
@@ -87,22 +90,86 @@ namespace SourceGit.Commands
         }
 
         /// <summary>
-        ///     Fetches the head of a pull request into a new local branch: `git fetch remote refs/pull/N/head:refs/heads/local`.
+        ///     Creates a merge request on GitLab using Git push options:
+        ///     `git push [-u] [--force-with-lease] -o merge_request.create -o merge_request.target=... ... remote local:refs/heads/remoteBranch`
         /// </summary>
-        public async Task<bool> FetchPullRequestAsync(int number, string localBranch)
+        /// <returns>IID of the merge request reported by the server, `-1` if the push failed, `0` if the IID is unknown.</returns>
+        public async Task<int> PushGitLabMergeRequestAsync(
+            string localRef,
+            string remoteBranch,
+            string target,
+            string title,
+            string description,
+            bool draft,
+            bool removeSourceBranch,
+            bool autoMerge,
+            bool forcePush,
+            bool trackUpstream)
         {
-            Args = $"fetch --progress --verbose {_remote} {Models.AGit.GetPullRequestRef(number)}:refs/heads/{localBranch}";
+            var builder = new StringBuilder(1024);
+            builder.Append("push --progress --verbose");
+
+            if (trackUpstream && localRef.StartsWith("refs/heads/", StringComparison.Ordinal))
+                builder.Append(" -u");
+
+            if (forcePush)
+                builder.Append(" --force-with-lease");
+
+            builder.Append(" -o merge_request.create");
+            builder.Append(" -o ").Append(QuoteArgument($"merge_request.target={target}"));
+
+            if (!string.IsNullOrWhiteSpace(title))
+                builder.Append(" -o ").Append(QuoteArgument($"merge_request.title={title.ReplaceLineEndings(" ").Trim()}"));
+
+            if (!string.IsNullOrWhiteSpace(description))
+            {
+                var encodedDescription = description.ReplaceLineEndings("\n").Trim().Replace("\n", "\\n");
+                builder.Append(" -o ").Append(QuoteArgument($"merge_request.description={encodedDescription}"));
+            }
+
+            if (draft)
+                builder.Append(" -o merge_request.draft");
+
+            if (removeSourceBranch)
+                builder.Append(" -o merge_request.remove_source_branch");
+
+            if (autoMerge)
+                builder.Append(" -o merge_request.auto_merge");
+
+            builder
+                .Append(' ').Append(_remote)
+                .Append(' ').Append(localRef).Append(":refs/heads/").Append(remoteBranch);
+
+            Args = builder.ToString();
+
+            var capture = new PullRequestRefCapture(Log, REG_GITLAB_MERGE_REQUEST_URL());
+            Log = capture;
+
+            var succ = await ExecAsync().ConfigureAwait(false);
+            Log = capture.Inner;
+            if (!succ)
+                return -1;
+
+            return capture.Number;
+        }
+
+        /// <summary>
+        ///     Fetches the head of a pull/merge request into a new local branch: `git fetch remote <ref>:refs/heads/local`.
+        /// </summary>
+        public async Task<bool> FetchPullRequestAsync(int number, string localBranch, Models.AGitProvider provider = Models.AGitProvider.ForgejoGitea)
+        {
+            Args = $"fetch --progress --verbose {_remote} {Models.AGit.GetPullRequestRef(number, provider)}:refs/heads/{localBranch}";
             return await ExecAsync().ConfigureAwait(false);
         }
 
         /// <summary>
-        ///     Makes a local branch track a pull request, so that `git pull` and `git push` (with `push.default=upstream`) use it:
-        ///     `git config branch.local.merge refs/pull/N/head` and `git config branch.local.remote remote`.
+        ///     Makes a local branch track a pull/merge request, so that `git pull` (and `git push` on Forgejo/Gitea) use it:
+        ///     `git config branch.local.merge <ref>` and `git config branch.local.remote remote`.
         /// </summary>
-        public async Task<bool> LinkAsync(string localBranch, int number)
+        public async Task<bool> LinkAsync(string localBranch, int number, Models.AGitProvider provider = Models.AGitProvider.ForgejoGitea)
         {
             var config = new Config(WorkingDirectory).Use(Log);
-            var succ = await config.SetAsync($"branch.{localBranch}.merge", Models.AGit.GetPullRequestRef(number)).ConfigureAwait(false);
+            var succ = await config.SetAsync($"branch.{localBranch}.merge", Models.AGit.GetPullRequestRef(number, provider)).ConfigureAwait(false);
             if (succ)
                 succ = await config.SetAsync($"branch.{localBranch}.remote", _remote).ConfigureAwait(false);
 
@@ -144,11 +211,12 @@ namespace SourceGit.Commands
         }
 
         /// <summary>
-        ///     Lists the pull requests of the remote: `git ls-remote remote "refs/pull/*/head"`. The newest comes first.
+        ///     Lists the pull/merge requests of the remote: `git ls-remote remote "refs/.../*/head"`. The newest comes first.
         /// </summary>
-        public async Task<(List<Models.AGitPullRequest> PullRequests, string Error)> QueryPullRequestsAsync()
+        public async Task<(List<Models.AGitPullRequest> PullRequests, string Error)> QueryPullRequestsAsync(Models.AGitProvider provider = Models.AGitProvider.ForgejoGitea)
         {
-            Args = $"ls-remote {_remote} \"refs/pull/*/head\"";
+            var pattern = provider == Models.AGitProvider.GitLab ? "refs/merge-requests/*/head" : "refs/pull/*/head";
+            Args = $"ls-remote {_remote} \"{pattern}\"";
 
             var pullRequests = new List<Models.AGitPullRequest>();
             var rs = await ReadToEndAsync().ConfigureAwait(false);
@@ -159,7 +227,7 @@ namespace SourceGit.Commands
             foreach (var line in lines)
             {
                 var parts = line.Split('\t', 2);
-                if (parts.Length != 2 || !Models.AGit.TryParsePullRequestRef(parts[1], out var number))
+                if (parts.Length != 2 || !Models.AGit.TryParsePullRequestRef(parts[1], out var number, out _))
                     continue;
 
                 pullRequests.Add(new Models.AGitPullRequest() { Number = number, Head = parts[0].Trim() });
@@ -218,9 +286,10 @@ namespace SourceGit.Commands
             public Models.ICommandLog Inner { get; }
             public int Number { get; private set; } = 0;
 
-            public PullRequestRefCapture(Models.ICommandLog inner)
+            public PullRequestRefCapture(Models.ICommandLog inner, Regex pattern = null)
             {
                 Inner = inner;
+                _pattern = pattern ?? REG_PULL_REQUEST_REF();
             }
 
             public void AppendLine(string line)
@@ -230,10 +299,12 @@ namespace SourceGit.Commands
                 if (string.IsNullOrEmpty(line) || line.StartsWith("$ git ", StringComparison.Ordinal))
                     return;
 
-                var match = REG_PULL_REQUEST_REF().Match(line);
+                var match = _pattern.Match(line);
                 if (match.Success && int.TryParse(match.Groups[1].Value, out var number))
                     Number = number;
             }
+
+            private readonly Regex _pattern;
         }
 
         private readonly string _remote;

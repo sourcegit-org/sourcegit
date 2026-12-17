@@ -635,6 +635,11 @@ namespace SourceGit.ViewModels
             return _isAGitFlowEnabled;
         }
 
+        public bool HasGitLabRemote()
+        {
+            return _remotes.Exists(x => Models.AGit.DetectProvider(x) == Models.AGitProvider.GitLab);
+        }
+
         public Models.GitFlowBranchType GetGitFlowType(Models.Branch b)
         {
             if (!IsGitFlowEnabled())
@@ -840,8 +845,9 @@ namespace SourceGit.ViewModels
             }
 
             // Like `git push` with `push.default=upstream`: a branch that tracks a pull request (AGit-flow) updates it.
+            // GitLab `refs/merge-requests/<N>/head` is read-only, so only Forgejo/Gitea links push directly.
             var agitRemote = FindAGitRemote(_currentBranch);
-            if (agitRemote != null)
+            if (agitRemote != null && _currentBranch.AGitLink.CanPushDirectly)
             {
                 var agitPush = new AGitPushToPullRequest(this, _currentBranch, agitRemote);
                 if (autoStart)

@@ -18,14 +18,24 @@ namespace SourceGit.ViewModels
             get;
         }
 
+        public Models.AGitProvider Provider
+        {
+            get;
+        }
+
         public int Number
         {
             get;
         }
 
+        public string DisplayNumber
+        {
+            get => Provider == Models.AGitProvider.GitLab ? $"!{Number}" : $"#{Number}";
+        }
+
         public string Source
         {
-            get => $"{Remote.Name} : {Models.AGit.GetPullRequestRef(Number)}";
+            get => $"{Remote.Name} : {Models.AGit.GetPullRequestRef(Number, Provider)}";
         }
 
         public bool HasLocalChanges
@@ -51,6 +61,7 @@ namespace SourceGit.ViewModels
             Current = current;
             Remote = remote;
             Number = current.AGitLink.Number;
+            Provider = current.AGitLink.Provider;
             CanTerminate = true;
 
             DealWithLocalChanges = Preferences.Instance.UseStashAndReapplyByDefault ?
@@ -61,9 +72,10 @@ namespace SourceGit.ViewModels
         public override async Task<bool> Sure()
         {
             using var lockWatcher = _repo.LockWatcher();
-            ProgressDescription = $"Pull {Remote.Name}/{Models.AGit.GetPullRequestRef(Number)} ...";
+            var prRef = Models.AGit.GetPullRequestRef(Number, Provider);
+            ProgressDescription = $"Pull {Remote.Name}/{prRef} ...";
 
-            var log = _repo.CreateLog($"AGit: Pull from Pull Request #{Number}");
+            var log = _repo.CreateLog($"AGit: Pull from {(Provider == Models.AGitProvider.GitLab ? "Merge" : "Pull")} Request {DisplayNumber}");
             Use(log);
 
             _cancellation = new CancellationTokenSource();
@@ -96,7 +108,7 @@ namespace SourceGit.ViewModels
             if (!token.IsCancellationRequested)
             {
                 // `git pull` fetches the given ref and merges (or rebases onto) it, the same as with an upstream branch.
-                var pullRequestHead = new Models.Branch() { Name = Models.AGit.GetPullRequestRef(Number) };
+                var pullRequestHead = new Models.Branch() { Name = Models.AGit.GetPullRequestRef(Number, Provider) };
                 rs = await new Commands.Pull(_repo.FullPath, Remote, pullRequestHead, UseRebase)
                     .WithCancellation(token)
                     .Use(log)
