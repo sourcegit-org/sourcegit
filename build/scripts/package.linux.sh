@@ -9,21 +9,25 @@ ICU_VERSIONS=( 78 77 76 74 72 71 70 69 68 67 66 65 63 )
 arch=
 appimage_arch=
 target=
+xbps_arch=
 case "$RUNTIME" in
     linux-x64)
         arch=amd64
         appimage_arch=x86_64
-        target=x86_64;;
+        target=x86_64
+        xbps_arch=x86_64;;
     linux-arm64)
         arch=arm64
         appimage_arch=arm_aarch64
-        target=aarch64;;
+        target=aarch64
+        xbps_arch=aarch64;;
     *)
         echo "Unknown runtime $RUNTIME"
         exit 1;;
 esac
 
 APPIMAGETOOL_URL=https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
+XBPS_STATIC_URL=https://repo-default.voidlinux.org/static/xbps-static-latest.x86_64-musl.tar.xz
 
 cd build
 
@@ -78,3 +82,44 @@ dpkg-deb -Zgzip --root-owner-group --build resources/deb "sourcegit_$VERSION-1_$
 
 rpmbuild -bb --target="$target" resources/rpm/SPECS/build.spec --define "_topdir $(pwd)/resources/rpm" --define "_version $VERSION"
 mv "resources/rpm/RPMS/$target/sourcegit-$VERSION-1.$target.rpm" ./
+
+# Build Void Linux (.xbps) package
+if command -v xbps-create >/dev/null 2>&1; then
+    xbps_create=xbps-create
+else
+    if [[ ! -x "xbps-static/usr/bin/xbps-create.static" ]]; then
+        mkdir -p xbps-static
+        curl --fail -L "$XBPS_STATIC_URL" | tar -xJf - -C xbps-static ./usr/bin/xbps-create.static
+        chmod +x xbps-static/usr/bin/xbps-create.static
+    fi
+    xbps_create="$(pwd)/xbps-static/usr/bin/xbps-create.static"
+fi
+
+rm -rf xbps_stage
+mkdir -p xbps_stage/opt/sourcegit xbps_stage/usr/bin xbps_stage/usr/share/{applications,icons,licenses/sourcegit}
+cp -f SourceGit/* xbps_stage/opt/sourcegit/
+ln -rsf xbps_stage/opt/sourcegit/sourcegit xbps_stage/usr/bin/sourcegit
+cp -r resources/_common/applications xbps_stage/usr/share/
+cp -r resources/_common/icons xbps_stage/usr/share/
+cp -f ../LICENSE xbps_stage/usr/share/licenses/sourcegit/LICENSE
+cp -f resources/xbps/INSTALL resources/xbps/REMOVE xbps_stage/
+chmod 755 xbps_stage/INSTALL xbps_stage/REMOVE xbps_stage/usr/share/applications/sourcegit.desktop
+
+xbps_version="${VERSION//-/.}"
+xbps_cmd=("$xbps_create")
+if [[ $EUID -ne 0 ]] && command -v fakeroot >/dev/null 2>&1; then
+    xbps_cmd=(fakeroot "$xbps_create")
+fi
+
+"${xbps_cmd[@]}" \
+    -A "$xbps_arch" \
+    -n "sourcegit-${xbps_version}_1" \
+    -s "Open-source & Free Git GUI Client" \
+    -l "MIT" \
+    -H "https://sourcegit-scm.github.io/" \
+    -m "longshuang@msn.cn" \
+    -D "git>=2.25.1_1 glibc>=2.31_1 fontconfig>=0 libX11>=0 libICE>=0 libSM>=0 icu>=0 xdg-utils>=0" \
+    --compression zstd \
+    "$(pwd)/xbps_stage"
+
+rm -rf xbps_stage
