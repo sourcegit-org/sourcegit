@@ -429,7 +429,7 @@ namespace SourceGit.Models
                 HistoryFilters.Remove(filter);
         }
 
-        public string BuildHistoryParams_NormalMode(string gitDir)
+        public string BuildHistoryParams_NormalMode(string gitDir, HashSet<HistoryFilter> retainedDecorations)
         {
             var builder = new StringBuilder();
 
@@ -453,7 +453,7 @@ namespace SourceGit.Models
             else if (mode == FilterMode.Included)
                 BuildHistoryParamsForIncluded(builder);
             else
-                BuildHistoryParamsForExcluded(builder, gitDir);
+                BuildHistoryParamsForExcluded(builder, gitDir, retainedDecorations);
 
             return builder.ToString();
         }
@@ -498,23 +498,27 @@ namespace SourceGit.Models
             }
         }
 
-        private void BuildHistoryParamsForExcluded(StringBuilder builder, string gitDir)
+        private void BuildHistoryParamsForExcluded(StringBuilder builder, string gitDir, HashSet<HistoryFilter> retainedDecorations)
         {
             var excludedBranches = new List<string>();
             var excludedRemotes = new List<string>();
             var excludedTags = new List<string>();
             foreach (var filter in HistoryFilters)
             {
-                if (filter.Type == FilterType.LocalBranch)
-                    excludedBranches.Add($"--exclude=\"{filter.Pattern.AsSpan(11)}\" --decorate-refs-exclude=\"{filter.Pattern}\" ");
-                else if (filter.Type == FilterType.LocalBranchFolder)
-                    excludedBranches.Add($"--exclude=\"{filter.Pattern.AsSpan(11)}/*\" --decorate-refs-exclude=\"{filter.Pattern}/*\" ");
-                else if (filter.Type == FilterType.RemoteBranch)
-                    excludedRemotes.Add($"--exclude=\"{filter.Pattern.AsSpan(13)}\" --decorate-refs-exclude=\"{filter.Pattern}\" ");
-                else if (filter.Type == FilterType.RemoteBranchFolder)
-                    excludedRemotes.Add($"--exclude=\"{filter.Pattern.AsSpan(13)}/*\" --decorate-refs-exclude=\"{filter.Pattern}/*\" ");
+                var pattern = filter.Pattern;
+                if (filter.Type is FilterType.LocalBranchFolder or FilterType.RemoteBranchFolder)
+                    pattern += "/*";
+
+                // Git cannot exempt one ref from a decoration exclusion, so filter these decorations after reading the graph.
+                var decoration = retainedDecorations?.Contains(filter) == true
+                    ? string.Empty
+                    : $"--decorate-refs-exclude=\"{pattern}\" ";
+                if (filter.Type is FilterType.LocalBranch or FilterType.LocalBranchFolder)
+                    excludedBranches.Add($"--exclude=\"{pattern.AsSpan(11)}\" {decoration}");
+                else if (filter.Type is FilterType.RemoteBranch or FilterType.RemoteBranchFolder)
+                    excludedRemotes.Add($"--exclude=\"{pattern.AsSpan(13)}\" {decoration}");
                 else if (filter.Type == FilterType.Tag)
-                    excludedTags.Add($"--exclude=\"{filter.Pattern}\" --decorate-refs-exclude=\"refs/tags/{filter.Pattern}\" ");
+                    excludedTags.Add($"--exclude=\"{pattern}\" --decorate-refs-exclude=\"refs/tags/{pattern}\" ");
             }
 
             foreach (var b in excludedBranches)
