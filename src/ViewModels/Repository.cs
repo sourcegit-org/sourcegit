@@ -541,7 +541,7 @@ namespace SourceGit.ViewModels
             _uiStates = Models.RepositoryUIStates.Load(GitDir);
         }
 
-        public void Open()
+        public void Open(bool deferRefresh = false)
         {
             try
             {
@@ -559,11 +559,23 @@ namespace SourceGit.ViewModels
             _selectedViewIndex = Preferences.Instance.ShowLocalChangesByDefault ? 1 : 0;
             _lastFetchTime = DateTime.Now;
             _autoFetchTimer = new Timer(AutoFetchByTimer, null, 5000, 5000);
+            _initialRefreshPending = deferRefresh;
+            if (!deferRefresh)
+                RefreshAll();
+        }
+
+        public void RefreshInitial()
+        {
+            if (!_initialRefreshPending)
+                return;
+
+            _initialRefreshPending = false;
             RefreshAll();
         }
 
         public void Close()
         {
+            _initialRefreshPending = false;
             var commitMessage = _workingCopy.CommitMessage;
             if (!string.IsNullOrEmpty(commitMessage) && _workingCopy.InProgressContext != null)
             {
@@ -731,6 +743,7 @@ namespace SourceGit.ViewModels
 
         public void RefreshAll()
         {
+            _initialRefreshPending = false;
             RefreshCommits();
             RefreshBranches();
             RefreshTags();
@@ -2106,6 +2119,7 @@ namespace SourceGit.ViewModels
             log?.Complete();
         }
 
+        private bool _initialRefreshPending;
         private readonly string _gitCommonDir = null;
         private Models.RepositorySettings _settings = null;
         private Models.RepositoryUIStates _uiStates = null;

@@ -81,6 +81,12 @@ namespace SourceGit.Views
         {
             base.OnOpened(e);
 
+            Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+            {
+                if (DataContext is ViewModels.Launcher launcher)
+                    _ = launcher.StartInitialRefreshes();
+            }, Avalonia.Threading.DispatcherPriority.Background);
+
             var preferences = ViewModels.Preferences.Instance;
             WindowState = preferences.Layout.LauncherWindowState;
         }
