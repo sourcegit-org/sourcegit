@@ -5,6 +5,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
+using Avalonia.VisualTree;
 
 namespace SourceGit.Views
 {
@@ -298,6 +299,21 @@ namespace SourceGit.Views
                 vm.ActivePage.Notifications.Clear();
                 e.Handled = true;
                 return;
+            }
+            else if (e.Key == Key.F6 && (e.KeyModifiers & ~KeyModifiers.Shift) == KeyModifiers.None)
+            {
+                if (vm.ActivePage.Data is ViewModels.Repository)
+                {
+                    foreach (var view in this.GetVisualDescendants())
+                    {
+                        if (view is Repository { IsEffectivelyVisible: true } repoView)
+                        {
+                            repoView.FocusNextPane(e.KeyModifiers.HasFlag(KeyModifiers.Shift));
+                            e.Handled = true;
+                            return;
+                        }
+                    }
+                }
             }
             else if (e.Key == Key.F5)
             {
