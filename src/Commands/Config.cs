@@ -80,7 +80,7 @@ namespace SourceGit.Commands
 
         public async Task<bool> SetAsync(string key, string value, bool allowEmpty = false)
         {
-            var scope = _isLocal ? "--local" : "--global";
+            var scope = _scope;
 
             if (!allowEmpty && string.IsNullOrWhiteSpace(value))
                 Args = $"config {scope} --unset {key}";
@@ -89,6 +89,51 @@ namespace SourceGit.Commands
 
             return await ExecAsync().ConfigureAwait(false);
         }
+
+        public async Task<List<string>> GetAllAsync(string key)
+        {
+            Args = $"config {_scope} --get-all {key}";
+
+            var values = new List<string>();
+            var output = await ReadToEndAsync().ConfigureAwait(false);
+            if (output.IsSuccess)
+            {
+                foreach (var line in output.StdOut.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries))
+                    values.Add(line.Trim());
+            }
+
+            return values;
+        }
+
+        public async Task<bool> ReplaceAllAsync(string key, List<string> values)
+        {
+            if (values.Count == 0)
+            {
+                // `--unset-all` exits with a non-zero code when the key is absent, which is not a failure.
+                RaiseError = false;
+                Args = $"config {_scope} --unset-all {key}";
+                await ExecAsync().ConfigureAwait(false);
+                RaiseError = true;
+                return true;
+            }
+
+            // Clearing the key first would leave a window with no refspec at all, and a crash inside it
+            // turns every later fetch of the remote into a silent no-op.
+            Args = $"config {_scope} --replace-all {key} {values[0].Quoted()}";
+            if (!await ExecAsync().ConfigureAwait(false))
+                return false;
+
+            for (int i = 1; i < values.Count; i++)
+            {
+                Args = $"config {_scope} --add {key} {values[i].Quoted()}";
+                if (!await ExecAsync().ConfigureAwait(false))
+                    return false;
+            }
+
+            return true;
+        }
+
+        private string _scope => _isLocal ? "--local" : "--global";
 
         private bool _isLocal = false;
     }
