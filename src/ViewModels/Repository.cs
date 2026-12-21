@@ -1621,6 +1621,12 @@ namespace SourceGit.ViewModels
                 ShowPopup(new DeleteMultipleBranches(this, branches, isLocal));
         }
 
+        public void PruneBranches()
+        {
+            if (CanCreatePopup())
+                ShowPopup(new BranchPrune(this));
+        }
+
         public void MergeMultipleBranches(List<Models.Branch> branches)
         {
             if (CanCreatePopup())
