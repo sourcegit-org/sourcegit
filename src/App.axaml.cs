@@ -229,11 +229,46 @@ namespace SourceGit
 
         public static void Quit(int exitCode)
         {
+            // Closing the main window during Shutdown reaches this again.
+            if (IsQuitting)
+                return;
+
+            IsQuitting = true;
+
+            // The main window is only hidden in tray mode, so its OnClosed never saves the preferences.
+            // The askpass and commit message helpers hold a startup snapshot and must not write it back.
+            if (GetLauncher() != null)
+                ViewModels.Preferences.Instance.Save();
+
             if (Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
                 desktop.Shutdown(exitCode);
             else
                 Environment.Exit(exitCode);
         }
+
+        public static bool IsHiddenInTray
+        {
+            get;
+            set;
+        } = false;
+
+        // Tray mode turns a close into a hide, which would otherwise cancel the Shutdown it belongs to.
+        public static bool IsQuitting
+        {
+            get;
+            set;
+        } = false;
+
+        public static void ApplyTrayIcon()
+        {
+            if (Current is not App app)
+                return;
+
+            var icons = TrayIcon.GetIcons(app);
+            if (icons is { Count: > 0 })
+                icons[0].IsVisible = ViewModels.Preferences.Instance.CloseToTray;
+        }
+
         #endregion
 
         #region Overrides
@@ -495,6 +530,7 @@ namespace SourceGit
 
             var pref = ViewModels.Preferences.Instance;
             pref.SetCanModify();
+            ApplyTrayIcon();
 
             _launcher = new ViewModels.Launcher(startupRepo);
             desktop.MainWindow = new Views.Launcher() { DataContext = _launcher };
@@ -522,7 +558,7 @@ namespace SourceGit
                 {
                     _launcher.TryOpenRepositoryFromPath(repo);
                     if (desktop.MainWindow is Views.Launcher main)
-                        main.BringToTop();
+                        main.ShowFromTray();
                 });
             };
 

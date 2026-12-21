@@ -77,6 +77,17 @@ namespace SourceGit.Views
                 Activate();
         }
 
+        // BringToTop only wakes an already visible window, so restoring from the tray has to Show it first.
+        public void ShowFromTray()
+        {
+            App.IsHiddenInTray = false;
+
+            if (!IsVisible)
+                Show();
+
+            BringToTop();
+        }
+
         protected override void OnOpened(EventArgs e)
         {
             base.OnOpened(e);
@@ -335,7 +346,20 @@ namespace SourceGit.Views
         {
             base.OnClosing(e);
 
-            if (!Design.IsDesignMode && DataContext is ViewModels.Launcher launcher)
+            if (Design.IsDesignMode)
+                return;
+
+            // The process lives until the tray menu's Quit, so App.Quit takes over persisting the
+            // preferences. App.IsQuitting keeps this interception from vetoing that shutdown.
+            if (ViewModels.Preferences.Instance.CloseToTray && !App.IsQuitting)
+            {
+                e.Cancel = true;
+                App.IsHiddenInTray = true;
+                Hide();
+                return;
+            }
+
+            if (DataContext is ViewModels.Launcher launcher)
                 launcher.CloseAll();
         }
 
