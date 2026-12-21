@@ -1,0 +1,64 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:SourceGit.ViewModels"
+             xmlns:v="using:SourceGit.Views"
+             mc:Ignorable="d" d:DesignWidth="500" d:DesignHeight="450"
+             x:Class="SourceGit.Views.AGitPullFromPullRequest"
+             x:DataType="vm:AGitPullFromPullRequest">
+  <StackPanel Orientation="Vertical" Margin="8,0">
+    <StackPanel Orientation="Horizontal">
+      <Path Width="16" Height="16"
+            Data="{StaticResource Icons.Pull}"/>
+
+      <TextBlock FontSize="18"
+                 Margin="8,0,0,0"
+                 Classes="bold"
+                 Text="{DynamicResource Text.AGit.PullFromPullRequest.Title}"/>
+    </StackPanel>
+
+    <Grid Margin="0,16,0,0" RowDefinitions="32,32,Auto,32">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="Auto" MinWidth="140"/>
+        <ColumnDefinition Width="*"/>
+      </Grid.ColumnDefinitions>
+
+      <TextBlock Grid.Row="0" Grid.Column="0"
+                 HorizontalAlignment="Right" VerticalAlignment="Center"
+                 Margin="0,0,8,0"
+                 Text="{DynamicResource Text.AGit.PullFromPullRequest.From}"/>
+      <StackPanel Grid.Row="0" Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+        <Path Width="14" Height="14" Data="{StaticResource Icons.PullRequest}"/>
+        <TextBlock Margin="8,0,0,0" Classes="bold" Text="{Binding Number, StringFormat='#{0}'}"/>
+        <TextBlock Margin="8,0,0,0" Foreground="{DynamicResource Brush.FG2}" Text="{Binding Source}"/>
+      </StackPanel>
+
+      <TextBlock Grid.Row="1" Grid.Column="0"
+                 HorizontalAlignment="Right" VerticalAlignment="Center"
+                 Margin="0,0,8,0"
+                 Text="{DynamicResource Text.Pull.Into}"/>
+      <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+        <Path Width="14" Height="14" Data="{StaticResource Icons.Branch}"/>
+        <TextBlock Margin="8,0,0,0" Text="{Binding Current.Name}"/>
+      </StackPanel>
+
+      <Border Grid.Row="2" Grid.Column="0"
+              Height="32"
+              VerticalAlignment="Top"
+              IsVisible="{Binding HasLocalChanges, Mode=OneWay}">
+        <TextBlock HorizontalAlignment="Right" VerticalAlignment="Center"
+                   Margin="0,0,8,0"
+                   Text="{DynamicResource Text.Pull.LocalChanges}"/>
+      </Border>
+      <v:DealWithLocalChangesMethod Grid.Row="2" Grid.Column="1"
+                                    Method="{Binding DealWithLocalChanges, Mode=TwoWay}"
+                                    IsVisible="{Binding HasLocalChanges, Mode=OneWay}"/>
+
+      <CheckBox Grid.Row="3" Grid.Column="1"
+                Content="{DynamicResource Text.Pull.UseRebase}"
+                IsChecked="{Binding UseRebase, Mode=TwoWay}"
+                ToolTip.Tip="--rebase"/>
+    </Grid>
+  </StackPanel>
+</UserControl>

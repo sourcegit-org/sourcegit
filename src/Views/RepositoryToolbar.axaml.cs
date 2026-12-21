@@ -452,6 +452,116 @@ namespace SourceGit.Views
             ev.Handled = true;
         }
 
+        private async void OpenAGitMenu(object sender, RoutedEventArgs ev)
+        {
+            ev.Handled = true;
+
+            if (DataContext is not ViewModels.Repository repo || sender is not Control control)
+                return;
+
+            var hasRemotes = repo.Remotes.Count > 0;
+
+            var menu = new ContextMenu();
+            menu.Placement = PlacementMode.BottomEdgeAlignedLeft;
+
+            // Like Git-Flow, AGit-flow is opted in per repository: set `push.default=upstream` (--local),
+            // then ask for a pull request that the current branch will track.
+            if (!repo.IsAGitFlowEnabled())
+            {
+                var init = new MenuItem();
+                init.Header = App.Text("AGit.Init");
+                init.Icon = this.CreateMenuIcon("Icons.Init");
+                init.Click += async (_, e) =>
+                {
+                    e.Handled = true;
+                    await repo.SetAGitPushDefaultUpstreamAsync(false, true);
+
+                    // Skip the pull request when the current branch can't track one, or already does.
+                    if (repo.IsAGitFlowEnabled() && hasRemotes && repo.CurrentBranch is { IsDetachedHead: false, AGitLink: null } && repo.CanCreatePopup())
+                        repo.ShowPopup(new ViewModels.AGitCreatePullRequest(repo, null) { Track = true });
+                };
+
+                menu.Items.Add(init);
+                menu.Open(control);
+                return;
+            }
+
+            var createPullRequest = new MenuItem();
+            createPullRequest.Header = App.Text("AGit.CreatePullRequest");
+            createPullRequest.Icon = this.CreateMenuIcon("Icons.CreatePR");
+            createPullRequest.IsEnabled = hasRemotes && repo.CurrentBranch != null;
+            createPullRequest.Click += (_, e) =>
+            {
+                if (repo.CanCreatePopup())
+                    repo.ShowPopup(new ViewModels.AGitCreatePullRequest(repo, null));
+                e.Handled = true;
+            };
+
+            menu.Items.Add(createPullRequest);
+
+            var checkoutPullRequest = new MenuItem();
+            checkoutPullRequest.Header = App.Text("AGit.CheckoutPullRequest");
+            checkoutPullRequest.Icon = this.CreateMenuIcon("Icons.Check");
+            checkoutPullRequest.IsEnabled = hasRemotes;
+            checkoutPullRequest.Click += (_, e) =>
+            {
+                if (repo.CanCreatePopup())
+                    repo.ShowPopup(new ViewModels.AGitCheckoutPullRequest(repo));
+                e.Handled = true;
+            };
+
+            menu.Items.Add(checkoutPullRequest);
+
+            var current = repo.CurrentBranch;
+            if (current?.AGitLink != null)
+            {
+                menu.Items.Add(new MenuItem() { Header = "-" });
+                foreach (var item in AGitMenu.CreateItemsForTrackedPullRequest(this, repo, current, repo.FindAGitRemote(current)))
+                    menu.Items.Add(item);
+            }
+
+            var pushDefaultLocal = await repo.IsAGitPushDefaultUpstreamAsync(false);
+            var pushDefaultGlobal = await repo.IsAGitPushDefaultUpstreamAsync(true);
+
+            var setPushDefaultLocal = new MenuItem();
+            setPushDefaultLocal.Header = App.Text("AGit.PushDefaultUpstream.Local");
+            setPushDefaultLocal.Icon = pushDefaultLocal ? this.CreateMenuIcon("Icons.Check") : null;
+            setPushDefaultLocal.Click += async (_, e) =>
+            {
+                await repo.SetAGitPushDefaultUpstreamAsync(false, !pushDefaultLocal);
+                e.Handled = true;
+            };
+
+            var setPushDefaultGlobal = new MenuItem();
+            setPushDefaultGlobal.Header = App.Text("AGit.PushDefaultUpstream.Global");
+            setPushDefaultGlobal.Icon = pushDefaultGlobal ? this.CreateMenuIcon("Icons.Check") : null;
+            setPushDefaultGlobal.Click += async (_, e) =>
+            {
+                await repo.SetAGitPushDefaultUpstreamAsync(true, !pushDefaultGlobal);
+                e.Handled = true;
+            };
+
+            var pushDefault = new MenuItem();
+            pushDefault.Header = App.Text("AGit.PushDefaultUpstream");
+            pushDefault.Icon = this.CreateMenuIcon("Icons.Settings");
+            pushDefault.Items.Add(setPushDefaultLocal);
+            pushDefault.Items.Add(setPushDefaultGlobal);
+
+            var docs = new MenuItem();
+            docs.Header = App.Text("AGit.Documentation");
+            docs.Icon = this.CreateMenuIcon("Icons.Info");
+            docs.Click += (_, e) =>
+            {
+                Native.OS.OpenBrowser("https://forgejo.org/docs/latest/user/git-cli/agit-support/");
+                e.Handled = true;
+            };
+
+            menu.Items.Add(new MenuItem() { Header = "-" });
+            menu.Items.Add(pushDefault);
+            menu.Items.Add(docs);
+            menu.Open(control);
+        }
+
         private async void StartBisect(object sender, RoutedEventArgs e)
         {
             if (DataContext is ViewModels.Repository { IsBisectCommandRunning: false, InProgressContext: null } repo &&

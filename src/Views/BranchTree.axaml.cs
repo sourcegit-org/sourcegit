@@ -1076,6 +1076,11 @@ namespace SourceGit.Views
                     menu.Items.Add(createPR);
                 }
             }
+
+            // AGit-flow (Forgejo, Gitea), once opted in: create pull requests by pushing, and work with the one this branch tracks.
+            if (repo.IsAGitFlowEnabled() && (repo.Remotes.Count > 0 || branch.AGitLink != null))
+                menu.Items.Add(AGitMenu.CreateSubmenuForLocalBranch(this, repo, branch));
+
             menu.Items.Add(new MenuItem() { Header = "-" });
             TryToAddCustomActionsToBranchContextMenu(repo, menu, branch);
 
