@@ -84,6 +84,12 @@ namespace SourceGit
             Quit(0);
         });
 
+        public static readonly Command ShowMainWindowCommand = new Command(_ =>
+        {
+            if (Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime { MainWindow: Views.Launcher launcher })
+                launcher.ShowFromTray();
+        });
+
         public static readonly Command HideAppCommand = new Command(_ =>
         {
             if (OperatingSystem.IsMacOS())

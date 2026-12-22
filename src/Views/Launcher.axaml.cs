@@ -1,7 +1,9 @@
 using System;
+using System.Collections.Generic;
 
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
@@ -75,6 +77,18 @@ namespace SourceGit.Views
                 WindowState = _lastWindowState;
             else
                 Activate();
+        }
+
+        // BringToTop only wakes an already visible window, so restoring from the tray has to Show it first.
+        public void ShowFromTray()
+        {
+            App.IsHiddenInTray = false;
+
+            if (!IsVisible)
+                Show();
+
+            ShowStandaloneWindows();
+            BringToTop();
         }
 
         protected override void OnOpened(EventArgs e)
@@ -335,7 +349,23 @@ namespace SourceGit.Views
         {
             base.OnClosing(e);
 
-            if (!Design.IsDesignMode && DataContext is ViewModels.Launcher launcher)
+            if (Design.IsDesignMode)
+                return;
+
+            // Only a user initiated close may be vetoed: App.IsQuitting covers App.Quit, and cancelling
+            // the ApplicationShutdown of an OS sign-out would keep Windows from ending the session.
+            // Hiding skips OnClosed, so App.Quit is the one persisting the preferences.
+            if (ViewModels.Preferences.Instance.CloseToTray && !App.IsQuitting &&
+                e.CloseReason == WindowCloseReason.WindowClosing)
+            {
+                e.Cancel = true;
+                App.IsHiddenInTray = true;
+                HideStandaloneWindows();
+                Hide();
+                return;
+            }
+
+            if (DataContext is ViewModels.Launcher launcher)
                 launcher.CloseAll();
         }
 
@@ -347,6 +377,45 @@ namespace SourceGit.Views
                 ViewModels.Preferences.Instance.Save();
 
             App.Quit(0);
+        }
+
+        // Window.Hide cascades to owned windows only, and the helper windows are shown without an owner.
+        private void HideStandaloneWindows()
+        {
+            if (App.Current?.ApplicationLifetime is not IClassicDesktopStyleApplicationLifetime desktop)
+                return;
+
+            foreach (var window in desktop.Windows)
+            {
+                if (window == this || window.Owner != null || !window.IsVisible)
+                    continue;
+
+                window.Closed += OnStandaloneWindowClosed;
+                _standaloneWindows.Add(window);
+                window.Hide();
+            }
+        }
+
+        private void ShowStandaloneWindows()
+        {
+            foreach (var window in _standaloneWindows)
+            {
+                window.Closed -= OnStandaloneWindowClosed;
+                if (!window.IsVisible)
+                    window.Show();
+            }
+
+            _standaloneWindows.Clear();
+        }
+
+        // A window closed while hidden is gone, and showing it again would throw.
+        private void OnStandaloneWindowClosed(object sender, EventArgs e)
+        {
+            if (sender is Window window)
+            {
+                window.Closed -= OnStandaloneWindowClosed;
+                _standaloneWindows.Remove(window);
+            }
         }
 
         private void OnPositionChanged(object sender, PixelPointEventArgs e)
@@ -480,6 +549,7 @@ namespace SourceGit.Views
             e.Handled = true;
         }
 
+        private readonly List<Window> _standaloneWindows = [];
         private GridLength _captionHeight = new(32);
         private WindowState _lastWindowState = WindowState.Normal;
     }

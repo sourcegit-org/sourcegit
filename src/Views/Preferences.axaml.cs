@@ -223,6 +223,7 @@ namespace SourceGit.Views
 
             var preferences = ViewModels.Preferences.Instance;
             preferences.Save();
+            App.ApplyTrayIcon();
         }
 
         private async void SelectThemeOverrideFile(object _, RoutedEventArgs e)

@@ -2070,6 +2070,11 @@ namespace SourceGit.ViewModels
                     return;
                 }
 
+                // Deferred rather than skipped: leaving _lastFetchTime untouched lets the next tick
+                // fetch at once as soon as the window comes back from the tray.
+                if (App.IsHiddenInTray && !Preferences.Instance.FetchWhileInTray)
+                    return;
+
                 var lockFile = Path.Combine(GitDir, "index.lock");
                 if (File.Exists(lockFile))
                     return;

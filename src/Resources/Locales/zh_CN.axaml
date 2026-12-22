@@ -24,6 +24,7 @@
   <x:String x:Key="Text.App.Hide" xml:space="preserve">隐藏 SourceGit</x:String>
   <x:String x:Key="Text.App.HideOthers" xml:space="preserve">隐藏其他</x:String>
   <x:String x:Key="Text.App.ShowAll" xml:space="preserve">显示全部</x:String>
+  <x:String x:Key="Text.App.ShowMainWindow" xml:space="preserve">显示主窗口</x:String>
   <x:String x:Key="Text.Apply.3Way" xml:space="preserve">尝试三路合并</x:String>
   <x:String x:Key="Text.Apply.CommitChanges" xml:space="preserve">应用并提交修改</x:String>
   <x:String x:Key="Text.Apply.CommitChanges.Tip" xml:space="preserve">执行 `git am` 命令而非 `git apply` 命令</x:String>
@@ -755,6 +756,10 @@
   <x:String x:Key="Text.Preferences.Shell.Args.ToolTip" xml:space="preserve">您可使用 '.' 来指代工作目录，及使用 '$FOLDER_NAME' 指代其目录文件夹名</x:String>
   <x:String x:Key="Text.Preferences.Shell.Path" xml:space="preserve">安装路径</x:String>
   <x:String x:Key="Text.Preferences.Shell.Type" xml:space="preserve">终端/SHELL</x:String>
+  <x:String x:Key="Text.Preferences.Tray" xml:space="preserve">托盘</x:String>
+  <x:String x:Key="Text.Preferences.Tray.CloseToTray" xml:space="preserve">关闭窗口时常驻系统托盘而不退出程序</x:String>
+  <x:String x:Key="Text.Preferences.Tray.FetchWhileInTray" xml:space="preserve">收进托盘后仍按原节奏自动拉取远端</x:String>
+  <x:String x:Key="Text.Preferences.Tray.Tip" xml:space="preserve">点托盘图标可随时唤回窗口。关掉自动拉取可在收起时省流量，恢复窗口后会自动补一次拉取。</x:String>
   <x:String x:Key="Text.PruneRemote" xml:space="preserve">清理远程已删除分支</x:String>
   <x:String x:Key="Text.PruneRemote.Target" xml:space="preserve">目标 ：</x:String>
   <x:String x:Key="Text.PruneWorktrees" xml:space="preserve">清理工作树</x:String>

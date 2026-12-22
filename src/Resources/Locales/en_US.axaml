@@ -20,6 +20,7 @@
   <x:String x:Key="Text.App.Hide" xml:space="preserve">Hide SourceGit</x:String>
   <x:String x:Key="Text.App.HideOthers" xml:space="preserve">Hide Others</x:String>
   <x:String x:Key="Text.App.ShowAll" xml:space="preserve">Show All</x:String>
+  <x:String x:Key="Text.App.ShowMainWindow" xml:space="preserve">Show Main Window</x:String>
   <x:String x:Key="Text.Apply.3Way" xml:space="preserve">3-Way merge</x:String>
   <x:String x:Key="Text.Apply.CommitChanges" xml:space="preserve">Commit changes</x:String>
   <x:String x:Key="Text.Apply.CommitChanges.Tip" xml:space="preserve">Use `git am` instead of `git apply`</x:String>
@@ -751,6 +752,10 @@
   <x:String x:Key="Text.Preferences.Shell.Args.ToolTip" xml:space="preserve">You can use '.' to indicate working directory and '$FOLDER_NAME' for the pure folder name of it.</x:String>
   <x:String x:Key="Text.Preferences.Shell.Path" xml:space="preserve">Path</x:String>
   <x:String x:Key="Text.Preferences.Shell.Type" xml:space="preserve">Shell/Terminal</x:String>
+  <x:String x:Key="Text.Preferences.Tray" xml:space="preserve">Tray</x:String>
+  <x:String x:Key="Text.Preferences.Tray.CloseToTray" xml:space="preserve">Stay in the system tray when closing the window, instead of quitting</x:String>
+  <x:String x:Key="Text.Preferences.Tray.FetchWhileInTray" xml:space="preserve">Keep auto-fetching remote branches while hidden in the tray</x:String>
+  <x:String x:Key="Text.Preferences.Tray.Tip" xml:space="preserve">Clicking the tray icon always brings the window back. Turning auto-fetch off saves network while hidden, and a fetch runs again right after the window is shown.</x:String>
   <x:String x:Key="Text.PruneRemote" xml:space="preserve">Prune Remote</x:String>
   <x:String x:Key="Text.PruneRemote.Target" xml:space="preserve">Target:</x:String>
   <x:String x:Key="Text.PruneWorktrees" xml:space="preserve">Prune Worktrees</x:String>
