@@ -349,9 +349,11 @@ namespace SourceGit.Views
             if (Design.IsDesignMode)
                 return;
 
-            // The process lives until the tray menu's Quit, so App.Quit takes over persisting the
-            // preferences. App.IsQuitting keeps this interception from vetoing that shutdown.
-            if (ViewModels.Preferences.Instance.CloseToTray && !App.IsQuitting)
+            // Only a user initiated close may be vetoed: App.IsQuitting covers App.Quit, and cancelling
+            // the ApplicationShutdown of an OS sign-out would keep Windows from ending the session.
+            // Hiding skips OnClosed, so App.Quit is the one persisting the preferences.
+            if (ViewModels.Preferences.Instance.CloseToTray && !App.IsQuitting &&
+                e.CloseReason == WindowCloseReason.WindowClosing)
             {
                 e.Cancel = true;
                 App.IsHiddenInTray = true;
