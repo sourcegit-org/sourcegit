@@ -136,8 +136,8 @@
       <Border Grid.Column="1"
               Margin="6,0"
               Background="Transparent"
-              ToolTip.Tip="{Binding CurrentBranch?.Name, TargetNullValue='--', Mode=OneWay}">
-        <TextBlock Text="{Binding CurrentBranch?.Name, TargetNullValue='--', Mode=OneWay}"
+              ToolTip.Tip="{Binding CurrentBranchName, TargetNullValue='--', Mode=OneWay}">
+        <TextBlock Text="{Binding CurrentBranchName, TargetNullValue='--', Mode=OneWay}"
                    TextTrimming="CharacterEllipsis"/>
       </Border>
 
