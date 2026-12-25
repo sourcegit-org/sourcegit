@@ -186,6 +186,8 @@ namespace SourceGit.ViewModels
                 var oldHead = _currentBranch?.Head;
                 if (SetProperty(ref _currentBranch, value))
                 {
+                    CurrentBranchName = value?.Name;
+
                     if (_histories != null)
                         _histories.CurrentBranch = value;
 
@@ -193,6 +195,12 @@ namespace SourceGit.ViewModels
                         _workingCopy.UseAmend = false;
                 }
             }
+        }
+
+        public string CurrentBranchName
+        {
+            get => _currentBranchName;
+            private set => SetProperty(ref _currentBranchName, value);
         }
 
         public List<BranchTreeNode> LocalBranchTrees
@@ -1300,6 +1308,12 @@ namespace SourceGit.ViewModels
                 var branches = await new Commands.QueryBranches(FullPath).GetResultAsync().ConfigureAwait(false);
                 var remotes = await new Commands.QueryRemotes(FullPath).GetResultAsync().ConfigureAwait(false);
                 var builder = BuildBranchTree(branches, remotes);
+                var currentBranch = branches.Find(x => x.IsCurrent);
+
+                // `git branch -l` does not list a branch without commits.
+                var unbornBranchName = currentBranch == null
+                    ? await new Commands.QueryCurrentBranch(FullPath).GetResultAsync().ConfigureAwait(false)
+                    : null;
 
                 Dispatcher.UIThread.Post(() =>
                 {
@@ -1308,7 +1322,9 @@ namespace SourceGit.ViewModels
 
                     Remotes = remotes;
                     Branches = branches;
-                    CurrentBranch = branches.Find(x => x.IsCurrent);
+                    CurrentBranch = currentBranch;
+                    if (!string.IsNullOrEmpty(unbornBranchName))
+                        CurrentBranchName = unbornBranchName;
                     LocalBranchTrees = builder.Locals;
                     RemoteBranchTrees = builder.Remotes;
 
@@ -2155,6 +2171,7 @@ namespace SourceGit.ViewModels
         private List<Models.Remote> _remotes = [];
         private List<Models.Branch> _branches = [];
         private Models.Branch _currentBranch = null;
+        private string _currentBranchName = null;
         private List<BranchTreeNode> _localBranchTrees = [];
         private List<BranchTreeNode> _pinnedBranchTrees = [];
         private bool _hasPinnedBranches = false;
