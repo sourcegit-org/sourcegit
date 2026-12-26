@@ -13,7 +13,7 @@
   <v:HistoriesLayout UseHorizontal="{Binding Source={x:Static vm:Preferences.Instance}, Path=UseTwoColumnsLayoutInHistories}">
     <v:HistoriesLayout.RowDefinitions>
       <RowDefinition Height="{Binding TopArea, Mode=TwoWay}" MinHeight="100"/>
-      <RowDefinition Height="3"/>
+      <RowDefinition Height="Auto"/>
       <RowDefinition Height="{Binding BottomArea, Mode=TwoWay}" MinHeight="28"/>
     </v:HistoriesLayout.RowDefinitions>
 
@@ -302,11 +302,7 @@
     </Grid>
 
     <GridSplitter Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="3"
-                  MinWidth="1" MinHeight="1"
-                  HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
-                  Background="Transparent"
                   BorderBrush="{DynamicResource Brush.Border0}"
-                  Focusable="False"
                   IsEnabled="{Binding #ThisControl.IsDetailsPanelExpanded, Mode=OneWay}"/>
 
     <Grid Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="3" >
