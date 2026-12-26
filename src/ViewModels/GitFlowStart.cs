@@ -45,6 +45,7 @@ namespace SourceGit.ViewModels
 
             Type = type;
             Prefix = _repo.GitFlow.GetPrefix(type);
+            _name = _repo.GitFlow.SuggestNextVersion(type, _repo.Tags);
             LocalBranches = new List<Models.Branch>();
 
             foreach (var b in _repo.Branches)
