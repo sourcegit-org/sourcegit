@@ -8,6 +8,7 @@ namespace SourceGit.Models
     {
         public bool IsLocalChange => _revisions.Count == 0;
         public bool IsUnstaged => _isUnstaged;
+        public bool IsNoIndex => _extra == "--no-index";
         public List<string> Revisions => _revisions;
         public string Path => _path;
         public string OrgPath => _orgPath;

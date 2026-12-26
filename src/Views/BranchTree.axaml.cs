@@ -10,6 +10,7 @@ using Avalonia.Controls.Shapes;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
+using Avalonia.LogicalTree;
 using Avalonia.Media;
 using Avalonia.VisualTree;
 
@@ -249,10 +250,8 @@ namespace SourceGit.Views
                 if (DataContext is not Models.Branch branch)
                     break;
 
-                if (e.Root is not PopupRoot { Parent: Popup { Parent: Border owner } })
-                    break;
-
-                var tree = owner.FindAncestorOfType<BranchTree>();
+                var popup = this.FindLogicalAncestorOfType<Popup>();
+                var tree = popup?.PlacementTarget?.FindAncestorOfType<BranchTree>();
                 if (tree is not { DataContext: ViewModels.Repository repo })
                     break;
 

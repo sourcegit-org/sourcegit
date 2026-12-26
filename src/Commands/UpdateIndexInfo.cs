@@ -18,7 +18,7 @@ namespace SourceGit.Commands
                 {
                     _patchBuilder.Append("0 0000000000000000000000000000000000000000\t");
                     _patchBuilder.Append(c.Path);
-                    _patchBuilder.Append("\n100644 ");
+                    _patchBuilder.Append('\n').Append(c.DataForAmend.FileMode).Append(' ');
                     _patchBuilder.Append(c.DataForAmend.ObjectHash);
                     _patchBuilder.Append("\t");
                     _patchBuilder.Append(c.OriginalPath);
@@ -30,7 +30,7 @@ namespace SourceGit.Commands
                 }
                 else if (c.Index == Models.ChangeState.Deleted)
                 {
-                    _patchBuilder.Append("100644 ");
+                    _patchBuilder.Append(c.DataForAmend.FileMode).Append(' ');
                     _patchBuilder.Append(c.DataForAmend.ObjectHash);
                     _patchBuilder.Append("\t");
                     _patchBuilder.Append(c.Path);

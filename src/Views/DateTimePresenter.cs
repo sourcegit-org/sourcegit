@@ -60,19 +60,15 @@ namespace SourceGit.Views
 
         public DateTimePresenter()
         {
-            Bind(Use24HoursProperty, new Binding()
-            {
-                Mode = BindingMode.OneWay,
-                Source = ViewModels.Preferences.Instance,
-                Path = "Use24Hours"
-            });
+            Bind(Use24HoursProperty, CompiledBinding.Create(
+                (ViewModels.Preferences preferences) => preferences.Use24Hours,
+                source: ViewModels.Preferences.Instance,
+                mode: BindingMode.OneWay));
 
-            Bind(DateTimeFormatProperty, new Binding()
-            {
-                Mode = BindingMode.OneWay,
-                Source = ViewModels.Preferences.Instance,
-                Path = "DateTimeFormat"
-            });
+            Bind(DateTimeFormatProperty, CompiledBinding.Create(
+                (ViewModels.Preferences preferences) => preferences.DateTimeFormat,
+                source: ViewModels.Preferences.Instance,
+                mode: BindingMode.OneWay));
         }
 
         protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)

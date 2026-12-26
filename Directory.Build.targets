@@ -1,0 +1,12 @@
+<Project>
+  <PropertyGroup>
+    <SourceGitAvaloniaVersion>12.2.0</SourceGitAvaloniaVersion>
+  </PropertyGroup>
+
+  <!-- Keep the app and the unmodified AvaloniaEdit submodule on the same runtime. -->
+  <ItemGroup>
+    <PackageVersion Update="Avalonia;Avalonia.Desktop;Avalonia.Themes.Fluent;Avalonia.Themes.Simple;Avalonia.Headless.NUnit"
+                    Version="$(SourceGitAvaloniaVersion)" />
+    <PackageVersion Update="Microsoft.SourceLink.GitHub" Version="10.0.404" />
+  </ItemGroup>
+</Project>
