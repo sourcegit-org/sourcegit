@@ -4,12 +4,13 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="using:SourceGit.ViewModels"
              xmlns:v="using:SourceGit.Views"
+             xmlns:c="using:SourceGit.Converters"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
              x:Class="SourceGit.Views.TextDiffView"
              x:DataType="vm:TextDiffContext"
              Background="{DynamicResource Brush.Contents}">
-  <Grid>
-    <ContentControl Content="{Binding}">
+  <Grid RowDefinitions="*,Auto">
+    <ContentControl Grid.Row="0" Content="{Binding}">
       <ContentControl.DataTemplates>
         <DataTemplate DataType="vm:CombinedTextDiff">
           <Grid ColumnDefinitions="*,1,12">
@@ -114,7 +115,7 @@
       </ContentControl.DataTemplates>
     </ContentControl>
 
-    <StackPanel x:Name="Popup" IsVisible="False" Orientation="Horizontal" VerticalAlignment="Top" HorizontalAlignment="Right" Effect="drop-shadow(0 0 8 #80000000)">
+    <StackPanel Grid.Row="0" x:Name="Popup" IsVisible="False" Orientation="Horizontal" VerticalAlignment="Top" HorizontalAlignment="Right" Effect="drop-shadow(0 0 8 #80000000)">
       <Button Classes="flat" x:Name="BtnStageChunk" BorderBrush="{DynamicResource Brush.FlatButton.FloatingBorder}" Click="OnStageChunk" IsVisible="{Binding Option.IsUnstaged}">
         <TextBlock>
           <Run Text="{DynamicResource Text.Hunk.Stage}"/>
@@ -148,7 +149,60 @@
         </TextBlock>
       </Button>
     </StackPanel>
-    <v:GotoLineBar x:Name="GotoLineBar"
+    <Border Grid.Row="1"
+            x:Name="CheckedLinesBar"
+            IsVisible="{Binding CheckedLineCount, Converter={x:Static c:IntConverters.IsGreaterThanZero}}"
+            Padding="8,4"
+            Background="{DynamicResource Brush.ToolBar}"
+            BorderBrush="{DynamicResource Brush.Border2}"
+            BorderThickness="0,1,0,0">
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="4">
+        <TextBlock VerticalAlignment="Center" Margin="0,0,8,0"
+                   Text="{Binding CheckedLineCount, Converter={x:Static c:StringConverters.FormatByResourceKey}, ConverterParameter='Diff.CheckedLines'}"/>
+
+        <Button Classes="flat" x:Name="BtnStageCheckedLines" Click="OnStageCheckedLines" IsVisible="{Binding Option.IsUnstaged}">
+          <TextBlock>
+            <Run Text="{DynamicResource Text.Hunk.Stage}"/>
+            <Run Text=" "/>
+            <Run Foreground="{DynamicResource MenuFlyoutItemKeyboardAcceleratorTextForeground}"
+                 FontWeight="Normal"
+                 FontSize="11"
+                 Text="{OnPlatform Ctrl+S, macOS=⌘+S}"/>
+          </TextBlock>
+        </Button>
+
+        <Button Classes="flat" x:Name="BtnUnstageCheckedLines" Click="OnUnstageCheckedLines" IsVisible="{Binding Option.IsUnstaged, Converter={x:Static BoolConverters.Not}}">
+          <TextBlock>
+            <Run Text="{DynamicResource Text.Hunk.Unstage}"/>
+            <Run Text=" "/>
+            <Run Foreground="{DynamicResource MenuFlyoutItemKeyboardAcceleratorTextForeground}"
+                 FontWeight="Normal"
+                 FontSize="11"
+                 Text="{OnPlatform Ctrl+U, macOS=⌘+U}"/>
+          </TextBlock>
+        </Button>
+
+        <Button Classes="flat" x:Name="BtnDiscardCheckedLines" Click="OnDiscardCheckedLines" IsVisible="{Binding Option.IsUnstaged}">
+          <TextBlock>
+            <Run Text="{DynamicResource Text.Hunk.Discard}"/>
+            <Run Text=" "/>
+            <Run Foreground="{DynamicResource MenuFlyoutItemKeyboardAcceleratorTextForeground}"
+                 FontWeight="Normal"
+                 FontSize="11"
+                 Text="{OnPlatform Ctrl+D, macOS=⌘+D}"/>
+          </TextBlock>
+        </Button>
+
+        <Button Classes="icon_button" Width="24" Height="24" Margin="4,0,0,0"
+                Click="OnClearCheckedLines"
+                ToolTip.Tip="{DynamicResource Text.Diff.CheckedLines.Clear}">
+          <Path Width="10" Height="10" Data="{StaticResource Icons.Close}"/>
+        </Button>
+      </StackPanel>
+    </Border>
+
+    <v:GotoLineBar Grid.Row="0"
+                   x:Name="GotoLineBar"
                    IsVisible="False"
                    VerticalAlignment="Top" HorizontalAlignment="Center"
                    Margin="0,4,0,0"
