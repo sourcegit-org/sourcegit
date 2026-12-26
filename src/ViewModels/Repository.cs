@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -152,7 +153,6 @@ namespace SourceGit.ViewModels
                     var builder = BuildBranchTree(_branches, _remotes);
                     LocalBranchTrees = builder.Locals;
                     RemoteBranchTrees = builder.Remotes;
-                    RebuildPinnedBranchTrees();
                     VisibleTags = BuildVisibleTags();
                     VisibleSubmodules = BuildVisibleSubmodules();
                 }
@@ -434,6 +434,15 @@ namespace SourceGit.ViewModels
 
             _uiStates.Save();
             RebuildPinnedBranchTrees();
+            if (HasPinnedBranchHistoryExclusion(branch.FullName))
+                RefreshCommits();
+        }
+
+        private bool HasPinnedBranchHistoryExclusion(string fullName)
+        {
+            return !_uiStates.FocusOnCurrentBranch &&
+                _uiStates.GetHistoryFilterMode() == Models.FilterMode.Excluded &&
+                _uiStates.HistoryFilters.Any(filter => filter.MatchesBranch(fullName));
         }
 
         private void RebuildPinnedBranchTrees(bool removeStale = false)
@@ -444,20 +453,15 @@ namespace SourceGit.ViewModels
 
             foreach (var fullName in pinned)
             {
-                var branch = _branches.Find(x => x.IsLocal &&
-                    x.FullName.Equals(fullName, StringComparison.Ordinal));
+                var branch = _branches.Find(x => x.FullName.Equals(fullName, StringComparison.Ordinal));
                 if (branch == null)
                 {
                     stale.Add(fullName);
                     continue;
                 }
 
-                if (!string.IsNullOrEmpty(_filter) &&
-                    !branch.FullName.Contains(_filter, StringComparison.OrdinalIgnoreCase))
-                    continue;
-
                 nodes.Add(BranchTreeNode.Create(
-                    branch.Name,
+                    branch.FriendlyName,
                     branch.FullName,
                     branch,
                     branch.CommitterDate));
@@ -1375,6 +1379,8 @@ namespace SourceGit.ViewModels
             _cancellationRefreshCommits = new CancellationTokenSource();
             var token = _cancellationRefreshCommits.Token;
 
+            var pinned = _uiStates.PinnedBranches.Where(HasPinnedBranchHistoryExclusion).ToHashSet(StringComparer.Ordinal);
+
             Task.Run(async () =>
             {
                 await Dispatcher.UIThread.InvokeAsync(() => _histories.IsLoading = true);
@@ -1385,6 +1391,7 @@ namespace SourceGit.ViewModels
                     .Append(Preferences.Instance.MaxHistoryCommits)
                     .Append(' ');
 
+                HashSet<Models.HistoryFilter> retainedDecorations = null;
                 if (_uiStates.FocusOnCurrentBranch)
                 {
                     var upstream = await new Commands.QueryUpstreamOfCurrentBranch(FullPath)
@@ -1394,7 +1401,21 @@ namespace SourceGit.ViewModels
                 }
                 else
                 {
-                    builder.Append(_uiStates.BuildHistoryParams_NormalMode(GitDir));
+                    if (_uiStates.GetHistoryFilterMode() == Models.FilterMode.Excluded && pinned.Count > 0)
+                        retainedDecorations = _uiStates.HistoryFilters.Where(filter => pinned.Any(filter.MatchesBranch)).ToHashSet();
+
+                    builder.Append(_uiStates.BuildHistoryParams_NormalMode(GitDir, retainedDecorations));
+                    if (retainedDecorations != null)
+                    {
+                        foreach (var fullName in pinned)
+                        {
+                            var sha = await new Commands.QueryRevisionByRefName(FullPath, $"--verify --quiet {fullName.Quoted()}")
+                                .GetResultAsync()
+                                .ConfigureAwait(false);
+                            if (sha != null)
+                                builder.Append(sha).Append(' ');
+                        }
+                    }
                 }
 
                 var commits = await new Commands.QueryCommits(FullPath, builder.ToString())
@@ -1404,6 +1425,21 @@ namespace SourceGit.ViewModels
                 var merged = new HashSet<string>();
                 foreach (var c in commits)
                 {
+                    if (retainedDecorations != null)
+                    {
+                        c.Decorators.RemoveAll(decorator =>
+                        {
+                            var fullName = decorator.Type switch
+                            {
+                                Models.DecoratorType.LocalBranchHead => $"refs/heads/{decorator.Name}",
+                                Models.DecoratorType.RemoteBranchHead => $"refs/remotes/{decorator.Name}",
+                                _ => null,
+                            };
+                            return fullName != null && !pinned.Contains(fullName) &&
+                                retainedDecorations.Any(filter => filter.MatchesBranch(fullName));
+                        });
+                    }
+
                     if (merged.Remove(c.SHA))
                         c.IsMerged = true;
 
