@@ -344,7 +344,11 @@ namespace SourceGit.ViewModels
             {
                 if (Native.OS.GitExecutable != value)
                 {
-                    Native.OS.GitExecutable = value;
+                    if (_isLoading)
+                        Native.OS.SetGitExecutableDeferred(value);
+                    else
+                        Native.OS.GitExecutable = value;
+
                     OnPropertyChanged();
                 }
             }
@@ -676,7 +680,10 @@ namespace SourceGit.ViewModels
         {
             var path = Native.OS.GitExecutable;
             if (string.IsNullOrEmpty(path) || !File.Exists(path))
-                GitInstallPath = Native.OS.FindGitExecutable();
+            {
+                Native.OS.SetGitExecutableDeferred(Native.OS.FindGitExecutable());
+                OnPropertyChanged(nameof(GitInstallPath));
+            }
         }
 
         private void PrepareShellOrTerminal()
