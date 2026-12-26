@@ -1,10 +1,13 @@
 using System;
+using System.Collections;
+using System.Collections.Generic;
 
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
+using AvaloniaEdit;
 
 namespace SourceGit.Views
 {
@@ -564,6 +567,120 @@ namespace SourceGit.Views
             {
                 SidebarMinWidth = 0;
                 SidebarWidth = new GridLength(0, GridUnitType.Pixel);
+            }
+        }
+
+        public void FocusNextPane(bool backward)
+        {
+            var panes = CollectFocusablePanes();
+            if (panes.Count == 0)
+                return;
+
+            var current = panes.FindIndex(p => p.Exists(c => c.IsKeyboardFocusWithin));
+            int next;
+            if (current < 0)
+                next = backward ? panes.Count - 1 : 0;
+            else
+                next = (current + (backward ? panes.Count - 1 : 1)) % panes.Count;
+
+            FocusPane(panes[next]);
+        }
+
+        private List<List<Control>> CollectFocusablePanes()
+        {
+            var panes = new List<List<Control>>();
+            List<Control> sidebar = null;
+
+            foreach (var visual in this.GetVisualDescendants())
+            {
+                if (visual is not Control ctrl || !IsPaneControl(ctrl))
+                    continue;
+
+                if (!ctrl.IsEffectivelyVisible || !ctrl.IsEffectivelyEnabled || ctrl.Bounds.Width < 1 || ctrl.Bounds.Height < 1)
+                    continue;
+
+                if (IsInside(ctrl, ViewSwitcher) || HasPaneAncestor(ctrl))
+                    continue;
+
+                // All lists of the left sidebar (branches, tags, submodules...) are treated as one pane.
+                if (IsInside(ctrl, LeftSidebarGroups))
+                {
+                    if (sidebar == null)
+                    {
+                        sidebar = [];
+                        panes.Add(sidebar);
+                    }
+
+                    sidebar.Add(ctrl);
+                }
+                else
+                {
+                    panes.Add([ctrl]);
+                }
+            }
+
+            return panes;
+        }
+
+        private static bool IsPaneControl(Control ctrl)
+        {
+            return ctrl is ListBox or DataGrid or TextEditor or CommitMessageTextBox;
+        }
+
+        private bool HasPaneAncestor(Control ctrl)
+        {
+            for (var parent = ctrl.GetVisualParent(); parent != null && parent != this; parent = parent.GetVisualParent())
+            {
+                if (parent is Control c && IsPaneControl(c))
+                    return true;
+            }
+
+            return false;
+        }
+
+        private static bool IsInside(Visual visual, Visual container)
+        {
+            return container != null && (visual == container || container.IsVisualAncestorOf(visual));
+        }
+
+        private void FocusPane(List<Control> pane)
+        {
+            var target = pane.Find(c => c.IsKeyboardFocusWithin) ??
+                pane.Find(c => c is ListBox { SelectedItem: not null }) ??
+                pane.Find(c => c is ItemsControl { ItemCount: > 0 }) ??
+                pane[0];
+
+            switch (target)
+            {
+                case DataGrid grid:
+                    if (grid.SelectedItem == null && grid.ItemsSource is IList { Count: > 0 } rows)
+                        grid.SelectedItem = rows[0];
+                    grid.Focus(NavigationMethod.Tab);
+                    break;
+                case ListBox list:
+                    if (list.ItemCount > 0)
+                    {
+                        // Do not change selection in the sidebar: selecting a branch there navigates the history.
+                        if (list.SelectedIndex < 0 && !IsInside(list, LeftSidebarGroups) && list.SelectionMode != SelectionMode.AlwaysSelected)
+                            list.SelectedIndex = 0;
+
+                        var index = Math.Max(list.SelectedIndex, 0);
+                        list.ScrollIntoView(index);
+                        if (list.ContainerFromIndex(index) is { } container)
+                        {
+                            container.Focus(NavigationMethod.Tab);
+                            break;
+                        }
+                    }
+
+                    list.Focus(NavigationMethod.Tab);
+                    break;
+                case TextEditor editor:
+                    editor.TextArea.Focus(NavigationMethod.Tab);
+                    break;
+                default:
+                    target.Focus(NavigationMethod.Tab);
+                    break;
             }
         }
 
