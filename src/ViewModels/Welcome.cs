@@ -56,6 +56,15 @@ namespace SourceGit.ViewModels
             Rows.AddRange(rows);
         }
 
+        public async Task RefreshInvalidAsync(CancellationToken? token)
+        {
+            var nodes = new List<RepositoryNode>();
+            nodes.AddRange(Preferences.Instance.RepositoryNodes);
+
+            foreach (var node in nodes)
+                await node.RefreshInvalidAsync(token);
+        }
+
         public async Task UpdateStatusAsync(bool force, CancellationToken? token)
         {
             if (_isUpdatingStatus)

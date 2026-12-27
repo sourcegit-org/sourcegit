@@ -84,6 +84,7 @@ namespace SourceGit.Views
         {
             base.OnLoaded(e);
             SearchBox.Focus(NavigationMethod.Directional);
+            await ViewModels.Welcome.Instance.RefreshInvalidAsync(ViewModels.Welcome.Instance.StatusCheckCancellationToken);
             if (ViewModels.Preferences.Instance.CheckRepositoryStatusOnWelcome)
                 await ViewModels.Welcome.Instance.UpdateStatusAsync(false, ViewModels.Welcome.Instance.StatusCheckCancellationToken);
         }
