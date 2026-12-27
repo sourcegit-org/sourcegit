@@ -42,6 +42,9 @@ namespace SourceGit.Commands
         {
             _result.TextDiff = new Models.TextDiff();
 
+            _encoding = Models.FileEncodingMap.Get(repo).Resolve(opt.Path);
+            _result.TextEncoding = _encoding.Name;
+
             WorkingDirectory = repo;
             Context = repo;
 
@@ -142,8 +145,8 @@ namespace SourceGit.Commands
 
         private void ParseLine(ArraySegment<byte> lineBytes)
         {
-            // Decode line bytes to UTF-8 string
-            var line = Encoding.UTF8.GetString(lineBytes.Array, lineBytes.Offset, lineBytes.Count);
+            // Decode line bytes with the encoding declared for this file by `.gitencoding`
+            var line = DecodeLine(lineBytes);
             if (line.Length == 0)
                 return;
 
@@ -167,6 +170,15 @@ namespace SourceGit.Commands
 
             // Fallback to diff headers to support type-changed diff (multiple headers).
             ParseDiffHeaderLine(line);
+        }
+
+        private string DecodeLine(ArraySegment<byte> lineBytes)
+        {
+            var line = Models.FileEncodingDecoder.Decode(lineBytes.Array, lineBytes.Offset, lineBytes.Count, _encoding, out var failed);
+            if (failed)
+                _result.EncodingWarning = true;
+
+            return line;
         }
 
         private void ParseDiffHeaderLine(string line)
@@ -363,6 +375,7 @@ namespace SourceGit.Commands
         }
 
         private readonly Models.DiffResult _result = new Models.DiffResult();
+        private readonly Models.FileEncodingRule _encoding = null;
         private readonly List<Models.TextDiffLine> _deleted = new List<Models.TextDiffLine>();
         private readonly List<Models.TextDiffLine> _added = new List<Models.TextDiffLine>();
         private Models.TextDiffLine _last = null;

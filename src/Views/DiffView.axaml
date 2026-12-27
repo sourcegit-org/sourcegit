@@ -13,7 +13,7 @@
              BorderThickness="1"
              BorderBrush="{DynamicResource Brush.Border2}">
   <Border CornerRadius="4" Background="{DynamicResource Brush.Window}" ClipToBounds="True">
-    <Grid RowDefinitions="26,*">
+    <Grid RowDefinitions="26,Auto,*">
       <!-- Toolbar -->
       <Border Grid.Row="0" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource Brush.Border2}">
         <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto">
@@ -240,8 +240,19 @@
         </Grid>
       </Border>
 
+      <!-- Encoding Warning -->
+      <Border Grid.Row="1"
+              Padding="8,4"
+              Background="{DynamicResource Brush.Conflict}"
+              IsVisible="{Binding HasEncodingWarning}">
+        <TextBlock FontSize="11"
+                   TextWrapping="Wrap"
+                   Foreground="{DynamicResource Brush.Conflict.Foreground}"
+                   Text="{Binding EncodingWarning}"/>
+      </Border>
+
       <!-- Diff Contents -->
-      <ContentControl Grid.Row="1" Content="{Binding Content}">
+      <ContentControl Grid.Row="2" Content="{Binding Content}">
         <ContentControl.DataTemplates>
           <!-- Binary Diff -->
           <DataTemplate DataType="m:BinaryDiff">
