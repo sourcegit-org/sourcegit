@@ -132,7 +132,8 @@ namespace SourceGit.ViewModels
                 }
 
                 await using var contentStream = await Commands.QueryFileContent.RunAsync(_repo, _revision.SHA, _file).ConfigureAwait(false);
-                var content = await new StreamReader(contentStream).ReadToEndAsync();
+                var encoding = Models.FileEncodingMap.Get(_repo).Resolve(_file);
+                var (content, failed) = await Models.FileEncodingDecoder.ReadAllTextAsync(contentStream, encoding).ConfigureAwait(false);
                 var lfs = Models.LFSObject.Parse(content);
                 if (lfs != null)
                 {
@@ -148,6 +149,9 @@ namespace SourceGit.ViewModels
                 }
 
                 var txt = new Models.RevisionTextFile() { FileName = obj.Path, Content = content };
+                if (failed)
+                    txt.EncodingWarning = App.Text("Diff.EncodingWarning", encoding.Name);
+
                 return new FileHistoriesRevisionFile(_file, txt, true);
             }
 

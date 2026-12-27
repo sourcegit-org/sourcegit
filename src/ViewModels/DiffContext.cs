@@ -49,6 +49,21 @@ namespace SourceGit.ViewModels
             private set => SetProperty(ref _unifiedLines, value);
         }
 
+        public string EncodingWarning
+        {
+            get => _encodingWarning;
+            private set
+            {
+                if (SetProperty(ref _encodingWarning, value))
+                    OnPropertyChanged(nameof(HasEncodingWarning));
+            }
+        }
+
+        public bool HasEncodingWarning
+        {
+            get => !string.IsNullOrEmpty(_encodingWarning);
+        }
+
         public DiffContext(string repo, Models.DiffOption option, DiffContext previous = null)
         {
             _repo = repo;
@@ -62,6 +77,7 @@ namespace SourceGit.ViewModels
                 _oldMode = previous._oldMode;
                 _newMode = previous._newMode;
                 _unifiedLines = previous._unifiedLines;
+                _encodingWarning = previous._encodingWarning;
                 _info = previous._info;
             }
 
@@ -122,6 +138,7 @@ namespace SourceGit.ViewModels
                 NewMode = 160000;
                 IsTextDiff = false;
                 IsIgnoreWhitespaceVisible = false;
+                EncodingWarning = null;
                 Content = null;
                 _info = null;
                 return;
@@ -182,6 +199,7 @@ namespace SourceGit.ViewModels
                 {
                     OldMode = latest.OldMode;
                     NewMode = latest.NewMode;
+                    EncodingWarning = latest.EncodingWarning ? App.Text("Diff.EncodingWarning", latest.TextEncoding) : null;
 
                     if (rs is Models.TextDiff cur)
                     {
@@ -388,6 +406,7 @@ namespace SourceGit.ViewModels
         private int _unifiedLines = 4;
         private bool _isTextDiff = false;
         private bool _isIgnoreWhitespaceVisible = true;
+        private string _encodingWarning = null;
         private object _content = null;
         private Info _info = null;
     }

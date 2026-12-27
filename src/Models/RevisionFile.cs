@@ -39,6 +39,8 @@ namespace SourceGit.Models
     {
         public string FileName { get; set; }
         public string Content { get; set; }
+        public string EncodingWarning { get; set; }
+        public bool HasEncodingWarning => !string.IsNullOrEmpty(EncodingWarning);
     }
 
     public class RevisionLFSObject

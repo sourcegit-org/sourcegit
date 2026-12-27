@@ -25,12 +25,24 @@
     </DataTemplate>
 
     <DataTemplate DataType="m:RevisionTextFile">
-      <Grid>
-        <v:RevisionTextFileView FontFamily="{DynamicResource Fonts.Monospace}"
+      <Grid RowDefinitions="Auto,*">
+        <Border Grid.Row="0"
+                Padding="8,4"
+                Background="{DynamicResource Brush.Conflict}"
+                IsVisible="{Binding HasEncodingWarning}">
+          <TextBlock FontSize="11"
+                     TextWrapping="Wrap"
+                     Foreground="{DynamicResource Brush.Conflict.Foreground}"
+                     Text="{Binding EncodingWarning}"/>
+        </Border>
+
+        <v:RevisionTextFileView Grid.Row="1"
+                                FontFamily="{DynamicResource Fonts.Monospace}"
                                 FontSize="{Binding Source={x:Static vm:Preferences.Instance}, Path=EditorFontSize}"
                                 TabWidth="{Binding Source={x:Static vm:Preferences.Instance}, Path=EditorTabWidth}"
                                 Background="{DynamicResource Brush.Contents}"/>
-        <v:GotoLineBar IsVisible="False"
+        <v:GotoLineBar Grid.Row="1"
+                       IsVisible="False"
                        VerticalAlignment="Top" HorizontalAlignment="Center"
                        Margin="0,4,0,0"
                        Preview="OnGotoLinePreview"

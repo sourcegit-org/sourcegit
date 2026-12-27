@@ -111,6 +111,8 @@ namespace SourceGit.Models
         public string NewHash { get; set; } = string.Empty;
         public int OldMode { get; set; } = 0;
         public int NewMode { get; set; } = 0;
+        public string TextEncoding { get; set; } = string.Empty;
+        public bool EncodingWarning { get; set; } = false;
         public TextDiff TextDiff { get; set; } = null;
         public LFSDiff LFSDiff { get; set; } = null;
     }
