@@ -61,7 +61,8 @@ namespace SourceGit.ViewModels
         [JsonIgnore]
         public bool IsInvalid
         {
-            get => _isRepository && !Directory.Exists(_id);
+            get => _isInvalid;
+            private set => SetProperty(ref _isInvalid, value);
         }
 
         [JsonIgnore]
@@ -143,6 +144,35 @@ namespace SourceGit.ViewModels
                 activePage.Popup = new DeleteRepositoryNode(this);
         }
 
+        public async Task RefreshInvalidAsync(CancellationToken? token)
+        {
+            if (token is { IsCancellationRequested: true })
+                return;
+
+            if (!_isRepository)
+            {
+                IsInvalid = false;
+
+                if (SubNodes.Count > 0)
+                {
+                    var nodes = new List<RepositoryNode>();
+                    nodes.AddRange(SubNodes);
+
+                    foreach (var node in nodes)
+                        await node.RefreshInvalidAsync(token);
+                }
+
+                return;
+            }
+
+            var path = _id;
+            var exists = await Task.Run(() => Directory.Exists(path)).ConfigureAwait(true);
+            if (token is { IsCancellationRequested: true })
+                return;
+
+            IsInvalid = !exists;
+        }
+
         public async Task UpdateStatusAsync(bool force, CancellationToken? token)
         {
             if (token is { IsCancellationRequested: true })
@@ -151,6 +181,7 @@ namespace SourceGit.ViewModels
             if (!_isRepository)
             {
                 Status = null;
+                IsInvalid = false;
 
                 if (SubNodes.Count > 0)
                 {
@@ -165,12 +196,20 @@ namespace SourceGit.ViewModels
                 return;
             }
 
-            if (!Directory.Exists(_id))
+            var path = _id;
+            var exists = await Task.Run(() => Directory.Exists(path)).ConfigureAwait(true);
+            if (token is { IsCancellationRequested: true })
+                return;
+
+            if (!exists)
             {
+                IsInvalid = true;
                 _lastUpdateStatus = DateTime.Now;
                 Status = null;
                 return;
             }
+
+            IsInvalid = false;
 
             if (!force)
             {
@@ -180,7 +219,7 @@ namespace SourceGit.ViewModels
             }
 
             _lastUpdateStatus = DateTime.Now;
-            Status = await new Commands.QueryRepositoryStatus(_id).GetResultAsync();
+            Status = await Task.Run(() => new Commands.QueryRepositoryStatus(path).GetResultAsync()).ConfigureAwait(true);
         }
 
         public void LoadMinimalInfo(string gitDir)
@@ -230,6 +269,7 @@ namespace SourceGit.ViewModels
         private int _bookmark = 0;
         private bool _isExpanded = false;
         private bool _isVisible = true;
+        private bool _isInvalid = false;
         private Models.RepositoryStatus _status = null;
         private DateTime _lastUpdateStatus = DateTime.UnixEpoch.ToLocalTime();
     }
