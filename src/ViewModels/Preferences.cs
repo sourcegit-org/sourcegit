@@ -414,6 +414,12 @@ namespace SourceGit.ViewModels
             }
         }
 
+        public bool UseExternalMergeToolByDefault
+        {
+            get => _useExternalMergeToolByDefault;
+            set => SetProperty(ref _useExternalMergeToolByDefault, value);
+        }
+
         public int ExternalMergeToolType
         {
             get => Native.OS.ExternalMergerType;
@@ -867,5 +873,6 @@ namespace SourceGit.ViewModels
 
         private string _gitDefaultCloneDir = string.Empty;
         private int _shellOrTerminalType = -1;
+        private bool _useExternalMergeToolByDefault = false;
     }
 }
