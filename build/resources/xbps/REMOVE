@@ -1,0 +1,11 @@
+#!/bin/sh
+case "$1" in
+post)
+    if [ -x /usr/bin/update-desktop-database ]; then
+        /usr/bin/update-desktop-database -q /usr/share/applications 2>/dev/null || true
+    fi
+    if [ -x /usr/bin/gtk-update-icon-cache ]; then
+        /usr/bin/gtk-update-icon-cache -q -f -t /usr/share/icons/hicolor 2>/dev/null || true
+    fi
+    ;;
+esac
