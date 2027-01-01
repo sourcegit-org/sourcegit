@@ -233,8 +233,8 @@ namespace SourceGit.Models
                     {
                         if (revert)
                             Append(writer, ' ', line);
-                        else
-                            _selection.IgnoredAdds++;
+
+                        _selection.IgnoredAdds++;
                     }
                     else
                     {
@@ -251,8 +251,8 @@ namespace SourceGit.Models
                     {
                         if (!revert)
                             Append(writer, ' ', line);
-                        else
-                            _selection.IgnoredDeletes++;
+
+                        _selection.IgnoredDeletes++;
                     }
                 }
             }
@@ -344,9 +344,15 @@ namespace SourceGit.Models
             var end = _selection.EndLine;
             var match = REG_INDICATOR().Match(indicator.Content);
             var oldStart = int.Parse(match.Groups[1].Value);
-            var newStart = int.Parse(match.Groups[2].Value) + ignoreRemoves - ignoreAdds;
+            var newStart = int.Parse(match.Groups[2].Value);
             var oldCount = 0;
             var newCount = 0;
+
+            // When reverting, the ignored changes are still in the file.
+            if (revert)
+                oldStart += ignoreAdds - ignoreRemoves;
+            else
+                newStart += ignoreRemoves - ignoreAdds;
 
             for (int i = idx + 1; i <= end; i++)
             {
@@ -417,9 +423,15 @@ namespace SourceGit.Models
             var end = _selection.EndLine;
             var match = REG_INDICATOR().Match(indicator.Content);
             var oldStart = int.Parse(match.Groups[1].Value);
-            var newStart = int.Parse(match.Groups[2].Value) + ignoreRemoves - ignoreAdds;
+            var newStart = int.Parse(match.Groups[2].Value);
             var oldCount = 0;
             var newCount = 0;
+
+            // When reverting, the ignored changes are still in the file.
+            if (revert)
+                oldStart += ignoreAdds - ignoreRemoves;
+            else
+                newStart += ignoreRemoves - ignoreAdds;
 
             for (int i = idx + 1; i <= end; i++)
             {
