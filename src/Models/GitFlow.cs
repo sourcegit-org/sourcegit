@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Globalization;
 
 namespace SourceGit.Models
 {
@@ -25,6 +26,7 @@ namespace SourceGit.Models
         public string FeaturePrefix { get; set; } = string.Empty;
         public string ReleasePrefix { get; set; } = string.Empty;
         public string HotfixPrefix { get; set; } = string.Empty;
+        public string VersionTagPrefix { get; set; } = string.Empty;
 
         public void Parse(Dictionary<string, string> config)
         {
@@ -34,6 +36,7 @@ namespace SourceGit.Models
             FeaturePrefix = string.Empty;
             ReleasePrefix = string.Empty;
             HotfixPrefix = string.Empty;
+            VersionTagPrefix = string.Empty;
 
             // Try to parse `git-flow-next` style configuration first if the `git-flow-next` is installed.
             if (Native.OS.GitFlowVersion == GitFlowVersion.Next &&
@@ -63,6 +66,12 @@ namespace SourceGit.Models
                         else if (t.Equals("hotfix", StringComparison.Ordinal))
                             HotfixPrefix = kv.Value;
                     }
+                    else if (kv.Key.EndsWith(".tagprefix", StringComparison.Ordinal))
+                    {
+                        var t = kv.Key.Substring("gitflow.branch.".Length, kv.Key.Length - "gitflow.branch.".Length - ".tagprefix".Length);
+                        if (t.Equals("release", StringComparison.Ordinal) || t.Equals("hotfix", StringComparison.Ordinal))
+                            VersionTagPrefix = kv.Value;
+                    }
                 }
             }
 
@@ -79,6 +88,8 @@ namespace SourceGit.Models
                     ReleasePrefix = releasePrefix;
                 if (config.TryGetValue("gitflow.prefix.hotfix", out var hotfixPrefix))
                     HotfixPrefix = hotfixPrefix;
+                if (config.TryGetValue("gitflow.prefix.versiontag", out var versionTagPrefix))
+                    VersionTagPrefix = versionTagPrefix;
             }
         }
 
@@ -103,6 +114,59 @@ namespace SourceGit.Models
                 GitFlowBranchType.Hotfix => HotfixPrefix,
                 _ => string.Empty,
             };
+        }
+
+        /// <summary>
+        ///     Suggests the name of the next release/hotfix, based on the highest `major.minor.patch` version tag.
+        ///     A release bumps the minor number (and resets the patch number), a hotfix bumps the patch number.
+        /// </summary>
+        /// <returns>The suggested name (without branch prefix), or null if there is nothing to suggest.</returns>
+        public string SuggestNextVersion(GitFlowBranchType type, List<Tag> tags)
+        {
+            if (type != GitFlowBranchType.Release && type != GitFlowBranchType.Hotfix)
+                return null;
+
+            if (tags == null)
+                return null;
+
+            var found = false;
+            var major = 0;
+            var minor = 0;
+            var patch = 0;
+
+            foreach (var tag in tags)
+            {
+                var name = tag.Name;
+                if (!string.IsNullOrEmpty(VersionTagPrefix))
+                {
+                    if (!name.StartsWith(VersionTagPrefix, StringComparison.Ordinal))
+                        continue;
+
+                    name = name.Substring(VersionTagPrefix.Length);
+                }
+
+                var parts = name.Split('.');
+                if (parts.Length != 3 ||
+                    !int.TryParse(parts[0], NumberStyles.None, CultureInfo.InvariantCulture, out var a) ||
+                    !int.TryParse(parts[1], NumberStyles.None, CultureInfo.InvariantCulture, out var b) ||
+                    !int.TryParse(parts[2], NumberStyles.None, CultureInfo.InvariantCulture, out var c))
+                    continue;
+
+                if (!found || a > major || (a == major && (b > minor || (b == minor && c > patch))))
+                {
+                    found = true;
+                    major = a;
+                    minor = b;
+                    patch = c;
+                }
+            }
+
+            if (!found)
+                return null;
+
+            return type == GitFlowBranchType.Release
+                ? $"{major}.{minor + 1}.0"
+                : $"{major}.{minor}.{patch + 1}";
         }
     }
 }
