@@ -983,17 +983,6 @@ namespace SourceGit.Views
 
             if (!branch.IsDetachedHead)
             {
-                var pin = new MenuItem();
-                pin.Header = repo.IsBranchPinned(branch)
-                    ? App.Text("BranchCM.Unpin", branch.Name)
-                    : App.Text("BranchCM.Pin", branch.Name);
-                pin.Icon = this.CreateMenuIcon("Icons.Pin");
-                pin.Click += (_, e) =>
-                {
-                    repo.TogglePinBranch(branch);
-                    e.Handled = true;
-                };
-
                 var editDescription = new MenuItem();
                 editDescription.Header = App.Text("BranchCM.EditDescription", branch.Name);
                 editDescription.Icon = this.CreateMenuIcon("Icons.Edit");
@@ -1029,7 +1018,7 @@ namespace SourceGit.Views
                 };
 
                 menu.Items.Add(new MenuItem() { Header = "-" });
-                menu.Items.Add(pin);
+                menu.Items.Add(CreatePinBranchMenuItem(repo, branch));
                 menu.Items.Add(editDescription);
                 menu.Items.Add(rename);
                 menu.Items.Add(delete);
@@ -1447,10 +1436,24 @@ namespace SourceGit.Views
             };
 
             menu.Items.Add(archive);
+            menu.Items.Add(CreatePinBranchMenuItem(repo, branch));
             menu.Items.Add(new MenuItem() { Header = "-" });
             TryToAddCustomActionsToBranchContextMenu(repo, menu, branch);
             menu.Items.Add(copy);
             return menu;
+        }
+
+        private MenuItem CreatePinBranchMenuItem(ViewModels.Repository repo, Models.Branch branch)
+        {
+            var pin = new MenuItem();
+            pin.Header = App.Text(repo.IsBranchPinned(branch) ? "BranchCM.Unpin" : "BranchCM.Pin", branch.FriendlyName);
+            pin.Icon = this.CreateMenuIcon("Icons.Pin");
+            pin.Click += (_, e) =>
+            {
+                repo.TogglePinBranch(branch);
+                e.Handled = true;
+            };
+            return pin;
         }
 
         private void TryToAddCustomActionsToBranchContextMenu(ViewModels.Repository repo, ContextMenu menu, Models.Branch branch)

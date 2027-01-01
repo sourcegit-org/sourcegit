@@ -1,4 +1,5 @@
-﻿using System.Text.Json.Serialization;
+﻿using System;
+using System.Text.Json.Serialization;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace SourceGit.Models
@@ -55,6 +56,18 @@ namespace SourceGit.Models
             _pattern = pattern;
             _mode = mode;
             Type = type;
+        }
+
+        public bool MatchesBranch(string fullName)
+        {
+            return Type switch
+            {
+                FilterType.LocalBranch or FilterType.RemoteBranch =>
+                    fullName.Equals(Pattern, StringComparison.Ordinal),
+                FilterType.LocalBranchFolder or FilterType.RemoteBranchFolder =>
+                    fullName.StartsWith(Pattern + "/", StringComparison.Ordinal),
+                _ => false,
+            };
         }
 
         private string _pattern = string.Empty;
