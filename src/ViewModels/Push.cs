@@ -87,14 +87,14 @@ namespace SourceGit.ViewModels
 
         public bool CheckSubmodules
         {
-            get;
-            set;
-        } = true;
+            get => _checkSubmodules;
+            set => SetProperty(ref _checkSubmodules, value);
+        }
 
         public bool PushAllTags
         {
-            get => _repo.UIStates.PushAllTags;
-            set => _repo.UIStates.PushAllTags = value;
+            get => _pushAllTags;
+            set => SetProperty(ref _pushAllTags, value);
         }
 
         public bool ForcePush
@@ -105,13 +105,22 @@ namespace SourceGit.ViewModels
 
         public bool NoVerify
         {
-            get;
-            set;
+            get => _noVerify;
+            set => SetProperty(ref _noVerify, value);
+        }
+
+        public override bool HasDefaultOptions
+        {
+            get => true;
         }
 
         public Push(Repository repo, Models.Branch localBranch)
         {
             _repo = repo;
+            _tracking = repo.UIStates.SetTrackingOnPush;
+            _checkSubmodules = repo.UIStates.CheckSubmodulesOnPush;
+            _pushAllTags = repo.UIStates.PushAllTags;
+            _noVerify = repo.UIStates.NoVerifyOnPush;
             CanTerminate = true;
 
             // Gather all local branches and find current branch.
@@ -162,6 +171,33 @@ namespace SourceGit.ViewModels
             SelectedRemoteBranch = fake;
         }
 
+        public override void SaveOptionsAsDefault()
+        {
+            // Tracking is always turned on for branches without upstream, so it is not a choice to remember.
+            if (HasUpstream())
+                _repo.UIStates.SetTrackingOnPush = _tracking;
+
+            _repo.UIStates.CheckSubmodulesOnPush = _checkSubmodules;
+            _repo.UIStates.PushAllTags = _pushAllTags;
+            _repo.UIStates.NoVerifyOnPush = _noVerify;
+            _repo.UIStates.Save();
+        }
+
+        public override void ResetDefaultOptions()
+        {
+            var defaults = new Models.RepositoryUIStates();
+            _repo.UIStates.SetTrackingOnPush = defaults.SetTrackingOnPush;
+            _repo.UIStates.CheckSubmodulesOnPush = defaults.CheckSubmodulesOnPush;
+            _repo.UIStates.PushAllTags = defaults.PushAllTags;
+            _repo.UIStates.NoVerifyOnPush = defaults.NoVerifyOnPush;
+            _repo.UIStates.Save();
+
+            Tracking = !HasUpstream() || defaults.SetTrackingOnPush;
+            CheckSubmodules = defaults.CheckSubmodulesOnPush;
+            PushAllTags = defaults.PushAllTags;
+            NoVerify = defaults.NoVerifyOnPush;
+        }
+
         public override bool CanStartDirectly()
         {
             return !string.IsNullOrEmpty(_selectedRemoteBranch?.Head);
@@ -201,14 +237,19 @@ namespace SourceGit.ViewModels
             var _ = _cancellation?.CancelAsync();
         }
 
+        private bool HasUpstream()
+        {
+            return !string.IsNullOrEmpty(_selectedLocalBranch?.Upstream);
+        }
+
         private void PostLocalBranchChanged()
         {
             if (_selectedLocalBranch == null)
                 return;
 
-            // Turn on `Set as tracking branch` if the selected local branch has no upstream.
+            // Turn on `Set as tracking branch` if the selected local branch has no upstream. Otherwise, use the saved default.
             // But don't change the visibility of the CheckBox, because it may be hidden by `PostSelectedRemoteChanged`.
-            Tracking = string.IsNullOrEmpty(_selectedLocalBranch.Upstream);
+            Tracking = !HasUpstream() || _repo.UIStates.SetTrackingOnPush;
 
             var remotes = new List<Models.Remote>();
             remotes.AddRange(_repo.Remotes);
@@ -362,6 +403,9 @@ namespace SourceGit.ViewModels
         private Models.Branch _selectedRemoteBranch = null;
         private bool _isSetTrackOptionVisible = false;
         private bool _tracking = false;
+        private bool _checkSubmodules = true;
+        private bool _pushAllTags = false;
+        private bool _noVerify = false;
         private CancellationTokenSource _cancellation = null;
     }
 }
