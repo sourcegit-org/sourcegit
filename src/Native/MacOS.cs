@@ -102,6 +102,15 @@ namespace SourceGit.Native
             finder.Cursor(() => "/Applications/Cursor.app/Contents/Resources/app/bin/cursor");
             finder.FindJetBrainsFromToolbox(() => Path.Combine(home, "Library/Application Support/JetBrains/Toolbox"));
             finder.SublimeText(() => "/Applications/Sublime Text.app/Contents/SharedSupport/bin/subl");
+            finder.Kate(() =>
+            {
+                const string bundleExecutable = "kate.app/Contents/MacOS/kate";
+                var executable = "/Applications/" + bundleExecutable;
+                if (File.Exists(executable))
+                    return executable;
+
+                return string.IsNullOrEmpty(home) ? string.Empty : Path.Combine(home, "Applications", bundleExecutable);
+            });
             finder.Zed(() => File.Exists("/usr/local/bin/zed") ? "/usr/local/bin/zed" : "/Applications/Zed.app/Contents/MacOS/cli");
             return finder.Tools;
         }

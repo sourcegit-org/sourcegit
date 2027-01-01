@@ -113,6 +113,7 @@ namespace SourceGit.Native
             finder.Cursor(() => FindExecutable("cursor"));
             finder.FindJetBrainsFromToolbox(() => Path.Combine(localAppDataDir, "JetBrains/Toolbox"));
             finder.SublimeText(() => FindExecutable("subl"));
+            finder.Kate(() => FindExecutable("kate"));
             finder.Zed(() =>
             {
                 var exec = FindExecutable("zeditor");
