@@ -496,6 +496,17 @@ namespace SourceGit.ViewModels
 
         private void PostCommitsChanged()
         {
+            if (!_isInitialSelectionDone && _commits.Count > 0)
+            {
+                _isInitialSelectionDone = true;
+                if (_selectedCommits.Count == 0)
+                {
+                    var head = _commits.Find(x => x.IsCurrentHead) ?? _commits[0];
+                    SelectedCommits = [head];
+                    return;
+                }
+            }
+
             if (_selectedCommits.Count == 0)
                 return;
 
@@ -593,6 +604,7 @@ namespace SourceGit.ViewModels
         private Models.Bisect _bisect = null;
         private object _detailContext = Models.Null.Instance;
         private bool _ignoreSelectionChange = false;
+        private bool _isInitialSelectionDone = false;
 
         private bool _isSearchingCommits = false;
         private SearchCommitContext _searchCommitContext = null;

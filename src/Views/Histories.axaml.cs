@@ -12,6 +12,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Platform.Storage;
+using Avalonia.Threading;
 using Avalonia.VisualTree;
 
 namespace SourceGit.Views
@@ -129,6 +130,15 @@ namespace SourceGit.Views
         {
             base.OnLoaded(e);
             ApplySelection();
+
+            // Take keyboard focus so the commit list can be navigated with arrow keys right away,
+            // unless the user is already typing somewhere else (e.g. in a search box).
+            Dispatcher.UIThread.Post(() =>
+            {
+                var focused = TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement();
+                if (IsLoaded && focused is not TextBox)
+                    Focus(NavigationMethod.Tab);
+            });
         }
 
         protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
