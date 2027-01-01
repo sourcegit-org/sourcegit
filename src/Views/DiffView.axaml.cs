@@ -1,7 +1,6 @@
 ﻿using System;
-using Avalonia;
+using System.ComponentModel;
 using Avalonia.Controls;
-using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
@@ -42,6 +41,7 @@ namespace SourceGit.Views
         {
             base.OnLoaded(e);
 
+            ViewModels.Preferences.Instance.PropertyChanged += OnPreferencesPropertyChanged;
             if (DataContext is ViewModels.DiffContext vm)
                 vm.CheckSettings();
 
@@ -51,6 +51,7 @@ namespace SourceGit.Views
         protected override void OnUnloaded(RoutedEventArgs e)
         {
             base.OnUnloaded(e);
+            ViewModels.Preferences.Instance.PropertyChanged -= OnPreferencesPropertyChanged;
             ToggleHotkeyBindings(false);
         }
 
@@ -84,9 +85,13 @@ namespace SourceGit.Views
             e.Handled = true;
         }
 
-        private void OnToggleButtonPropertyChanged(object sender, AvaloniaPropertyChangedEventArgs e)
+        private void OnPreferencesPropertyChanged(object sender, PropertyChangedEventArgs e)
         {
-            if (e.Property == ToggleButton.IsCheckedProperty && DataContext is ViewModels.DiffContext vm)
+            if (DataContext is ViewModels.DiffContext vm &&
+                e.PropertyName is nameof(ViewModels.Preferences.UseFullTextDiff)
+                    or nameof(ViewModels.Preferences.IgnoreWhitespaceChangesInDiff)
+                    or nameof(ViewModels.Preferences.IgnoreCRAtEOLInDiff)
+                    or nameof(ViewModels.Preferences.UseSideBySideDiff))
                 vm.CheckSettings();
         }
 

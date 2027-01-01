@@ -108,8 +108,8 @@ namespace SourceGit.Views
                         return;
 
                     var succ = await compare.SaveAsPatch(storageFile.Path.LocalPath);
-                    if (succ)
-                        await new Alert().ShowAsync(this, "Saved as patch successfully.", false);
+                    var message = succ ? App.Text("SaveAsPatchSuccess") : "No patch was generated for the selected file versions.";
+                    await new Alert().ShowAsync(this, message, !succ);
                 }
                 catch (Exception exception)
                 {

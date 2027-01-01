@@ -8,6 +8,38 @@ namespace SourceGit.Commands
 {
     public static class SaveChangesAsPatch
     {
+        internal static async Task<bool> ProcessFileHistoryAsync(string repo, Models.FileVersion start, Models.FileVersion end, string saveTo)
+        {
+            // A blob diff misses pure renames. Exclude modifications to unrelated files that reused either name.
+            var option = new Models.DiffOption(start, end);
+            var revisions = string.IsNullOrEmpty(option.OrgPath)
+                ? option.ToString()
+                : $"--find-renames --diff-filter=ADR {start.SHA} {end.SHA} -- {start.Path.Quoted()} {end.Path.Quoted()}";
+
+            // Git also exits successfully for identical versions. Keep the destination intact until a patch exists.
+            var tmp = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(saveTo)), Path.GetRandomFileName());
+            try
+            {
+                var cmd = new Command
+                {
+                    WorkingDirectory = repo,
+                    Context = repo,
+                    // Git apply strips one path component even when diff.noprefix is configured.
+                    Args = "--literal-pathspecs diff --no-color --no-ext-diff --no-textconv --binary --unified=4 " +
+                        $"--src-prefix=a/ --dst-prefix=b/ --output={tmp.Quoted()} {revisions}",
+                };
+                if (!await cmd.ExecAsync().ConfigureAwait(false) || new FileInfo(tmp).Length == 0)
+                    return false;
+
+                File.Move(tmp, saveTo, true);
+                return true;
+            }
+            finally
+            {
+                File.Delete(tmp);
+            }
+        }
+
         public static async Task<bool> ProcessLocalChangesAsync(string repo, List<Models.Change> changes, bool isUnstaged, string saveTo)
         {
             await using (var sw = File.Create(saveTo))

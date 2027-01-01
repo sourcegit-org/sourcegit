@@ -54,14 +54,15 @@ namespace SourceGit.ViewModels
             _repo = repo;
             _option = option;
 
-            if (previous != null)
+            _unifiedLines = previous?._unifiedLines ?? 4;
+            // A different file or revision must not expose the previous diff under its new title.
+            if (previous?._info != null && previous._option.ToString() == option.ToString())
             {
                 _isTextDiff = previous._isTextDiff;
                 _isIgnoreWhitespaceVisible = previous._isIgnoreWhitespaceVisible;
                 _content = previous._content;
                 _oldMode = previous._oldMode;
                 _newMode = previous._newMode;
-                _unifiedLines = previous._unifiedLines;
                 _info = previous._info;
             }
 
@@ -92,26 +93,20 @@ namespace SourceGit.ViewModels
 
         public void CheckSettings()
         {
+            // A toggle can return to the displayed settings while another load is pending.
+            if (Content is null or TextDiffContext or Models.NoOrEOLChange && _requestedSettings != GetSettings())
+                LoadContent();
+
+            if (Content is TextDiffContext ctx && !ctx.Data.IsNewOrDeletedFile &&
+                ctx.IsSideBySide() != Preferences.Instance.UseSideBySideDiff)
+                Content = ctx.SwitchMode();
+        }
+
+        private Settings GetSettings()
+        {
             var pref = Preferences.Instance;
-
-            if (Content is TextDiffContext ctx)
-            {
-                if ((pref.UseFullTextDiff && _info.UnifiedLines != _entireFileLines) ||
-                    (!pref.UseFullTextDiff && _info.UnifiedLines == _entireFileLines) ||
-                    (pref.IgnoreWhitespaceChangesInDiff != _info.IgnoreWhitespace))
-                {
-                    LoadContent();
-                    return;
-                }
-
-                if (ctx.IsSideBySide() != pref.UseSideBySideDiff && !ctx.Data.IsNewOrDeletedFile)
-                    Content = ctx.SwitchMode();
-            }
-            else if (Content is Models.NoOrEOLChange)
-            {
-                if (pref.IgnoreWhitespaceChangesInDiff != _info.IgnoreWhitespace)
-                    LoadContent();
-            }
+            return new(pref.UseFullTextDiff ? _entireFileLines : _unifiedLines,
+                pref.IgnoreWhitespaceChangesInDiff, pref.IgnoreCRAtEOLInDiff);
         }
 
         private void LoadContent()
@@ -127,22 +122,19 @@ namespace SourceGit.ViewModels
                 return;
             }
 
+            var loadId = ++_loadId;
+            var previous = _info;
+            var settings = GetSettings();
+            _requestedSettings = settings;
             Task.Run(async () =>
             {
-                var pref = Preferences.Instance;
-                var numLines = pref.UseFullTextDiff ? _entireFileLines : _unifiedLines;
-                var ignoreWhitespace = pref.IgnoreWhitespaceChangesInDiff;
-                var ignoreCRAtEOL = pref.IgnoreCRAtEOLInDiff;
-
-                var latest = await new Commands.Diff(_repo, _option, numLines, ignoreWhitespace, ignoreCRAtEOL)
+                var latest = await new Commands.Diff(_repo, _option, settings.Lines, settings.IgnoreWhitespace, settings.IgnoreCRAtEOL)
                     .ReadAsync()
                     .ConfigureAwait(false);
 
-                var info = new Info(_option, numLines, ignoreWhitespace, latest);
-                if (_info != null && info.IsSame(_info))
+                var info = new Info(settings, latest.OldHash, latest.NewHash, latest.OldMode, latest.NewMode);
+                if (info == previous)
                     return;
-
-                _info = info;
 
                 object rs = null;
                 if (latest.TextDiff is { } textDiff)
@@ -180,6 +172,11 @@ namespace SourceGit.ViewModels
 
                 Dispatcher.UIThread.Post(() =>
                 {
+                    // A newer request may reuse the displayed diff without posting a result.
+                    if (loadId != _loadId)
+                        return;
+
+                    _info = info;
                     OldMode = latest.OldMode;
                     NewMode = latest.NewMode;
 
@@ -353,42 +350,20 @@ namespace SourceGit.ViewModels
             return false;
         }
 
-        private class Info
-        {
-            public string Argument { get; }
-            public int UnifiedLines { get; }
-            public bool IgnoreWhitespace { get; }
-            public string OldHash { get; }
-            public string NewHash { get; }
-
-            public Info(Models.DiffOption option, int unifiedLines, bool ignoreWhitespace, Models.DiffResult result)
-            {
-                Argument = option.ToString();
-                UnifiedLines = unifiedLines;
-                IgnoreWhitespace = ignoreWhitespace;
-                OldHash = result.OldHash;
-                NewHash = result.NewHash;
-            }
-
-            public bool IsSame(Info other)
-            {
-                return Argument.Equals(other.Argument, StringComparison.Ordinal) &&
-                    UnifiedLines == other.UnifiedLines &&
-                    IgnoreWhitespace == other.IgnoreWhitespace &&
-                    OldHash.Equals(other.OldHash, StringComparison.Ordinal) &&
-                    NewHash.Equals(other.NewHash, StringComparison.Ordinal);
-            }
-        }
+        private readonly record struct Settings(int Lines, bool IgnoreWhitespace, bool IgnoreCRAtEOL);
+        private record Info(Settings Settings, string OldHash, string NewHash, int OldMode, int NewMode);
 
         private readonly int _entireFileLines = 999999999;
         private readonly string _repo;
         private readonly Models.DiffOption _option = null;
         private int _oldMode = 0;
         private int _newMode = 0;
-        private int _unifiedLines = 4;
+        private int _unifiedLines;
         private bool _isTextDiff = false;
         private bool _isIgnoreWhitespaceVisible = true;
         private object _content = null;
+        private int _loadId = 0;
+        private Settings _requestedSettings;
         private Info _info = null;
     }
 }

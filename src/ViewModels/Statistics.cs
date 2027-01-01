@@ -87,16 +87,21 @@ namespace SourceGit.ViewModels
 
         private void LoadStatistics()
         {
+            var loadId = ++_loadId;
+            var branch = _selectedBranch;
             IsLoading = true;
 
             Task.Run(async () =>
             {
-                var result = await new Commands.Statistics(_repo, 200000, _selectedBranch)
+                var result = await new Commands.Statistics(_repo, 200000, branch)
                     .ReadAsync()
                     .ConfigureAwait(false);
 
                 Dispatcher.UIThread.Post(() =>
                 {
+                    if (loadId != _loadId)
+                        return;
+
                     _data = result;
                     RefreshReport();
                     IsLoading = false;
@@ -120,6 +125,7 @@ namespace SourceGit.ViewModels
         }
 
         private string _repo = null;
+        private int _loadId = 0;
         private bool _isLoading = true;
         private List<Models.Branch> _branches = new List<Models.Branch>();
         private Models.Branch _selectedBranch = new Models.Branch() { Name = "--- (All)", IsLocal = true, FullName = "", Head = "---" }; // Fake branch to represent all branches

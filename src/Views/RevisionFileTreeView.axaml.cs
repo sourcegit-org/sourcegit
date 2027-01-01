@@ -238,12 +238,13 @@ namespace SourceGit.Views
         public async Task SetSearchResultAsync(string file)
         {
             Rows.Clear();
-            _searchResult.Clear();
+            _searchResult = null;
 
             var rows = new List<ViewModels.RevisionFileTreeNode>();
             if (string.IsNullOrEmpty(file))
             {
-                MakeRows(rows, _tree, 0);
+                if (_tree != null)
+                    MakeRows(rows, _tree, 0);
             }
             else
             {
@@ -251,51 +252,39 @@ namespace SourceGit.Views
                 if (vm?.Commit == null)
                     return;
 
+                var result = new List<ViewModels.RevisionFileTreeNode>();
+                _searchResult = result;
                 var objects = await vm.GetRevisionFilesUnderFolderAsync(file);
-                if (objects is not { Count: 1 })
+                if (result != _searchResult || objects is not { Count: 1 })
                     return;
 
                 var routes = file.Split('/');
-                if (routes.Length == 1)
+                var last = result;
+                var prefix = string.Empty;
+                for (var i = 0; i < routes.Length - 1; i++)
                 {
-                    _searchResult.Add(new ViewModels.RevisionFileTreeNode
+                    var folder = new ViewModels.RevisionFileTreeNode
                     {
-                        Backend = objects[0]
-                    });
-                }
-                else
-                {
-                    var last = _searchResult;
-                    var prefix = string.Empty;
-                    for (var i = 0; i < routes.Length - 1; i++)
-                    {
-                        var folder = new ViewModels.RevisionFileTreeNode
+                        Backend = new Models.Object
                         {
-                            Backend = new Models.Object
-                            {
-                                Type = Models.ObjectType.Tree,
-                                Path = prefix + routes[i],
-                            },
-                            IsExpanded = true,
-                        };
+                            Type = Models.ObjectType.Tree,
+                            Path = prefix + routes[i],
+                        },
+                        IsExpanded = true,
+                    };
 
-                        last.Add(folder);
-                        last = folder.Children;
-                        prefix = folder.Backend.Path + "/";
-                    }
-
-                    last.Add(new ViewModels.RevisionFileTreeNode
-                    {
-                        Backend = objects[0]
-                    });
+                    last.Add(folder);
+                    last = folder.Children;
+                    prefix = folder.Backend.Path + "/";
                 }
 
-                MakeRows(rows, _searchResult, 0);
+                last.Add(new ViewModels.RevisionFileTreeNode { Backend = objects[0] });
+                MakeRows(rows, result, 0);
             }
 
             Rows.AddRange(rows);
 
-            if (_searchResult.Count > 0)
+            if (_searchResult != null)
             {
                 var lastNode = Rows[^1];
                 RowsList.SelectedItem = lastNode;
@@ -307,8 +296,23 @@ namespace SourceGit.Views
 
         public async Task ToggleNodeIsExpandedAsync(ViewModels.RevisionFileTreeNode node)
         {
-            _disableSelectionChangingEvent = true;
             node.IsExpanded = !node.IsExpanded;
+
+            // Other folders can move this row or remove it while Git reads its children.
+            if (node.IsExpanded && node.Children.Count == 0)
+            {
+                if (DataContext is not ViewModels.CommitDetail { Commit: not null } vm)
+                    return;
+
+                var objects = await vm.GetRevisionFilesUnderFolderAsync(node.Backend.Path + "/");
+                if (!node.IsExpanded || node.Children.Count > 0)
+                    return;
+
+                foreach (var obj in objects)
+                    node.Children.Add(new ViewModels.RevisionFileTreeNode { Backend = obj });
+
+                SortNodes(node.Children);
+            }
 
             var depth = node.Depth;
             var idx = Rows.IndexOf(node);
@@ -317,29 +321,19 @@ namespace SourceGit.Views
 
             if (node.IsExpanded)
             {
-                var subtree = await GetChildrenOfTreeNodeAsync(node);
-                if (subtree is { Count: > 0 })
-                {
-                    var subrows = new List<ViewModels.RevisionFileTreeNode>();
-                    MakeRows(subrows, subtree, depth + 1);
-                    Rows.InsertRange(idx + 1, subrows);
-                }
+                var subrows = new List<ViewModels.RevisionFileTreeNode>();
+                MakeRows(subrows, node.Children, depth + 1);
+                Rows.InsertRange(idx + 1, subrows);
             }
             else
             {
-                var removeCount = 0;
-                for (int i = idx + 1; i < Rows.Count; i++)
-                {
-                    var row = Rows[i];
-                    if (row.Depth <= depth)
-                        break;
+                var end = idx + 1;
+                while (end < Rows.Count && Rows[end].Depth > depth)
+                    end++;
 
-                    removeCount++;
-                }
-                Rows.RemoveRange(idx + 1, removeCount);
+                // Removing the selected descendant must also clear its preview.
+                Rows.RemoveRange(idx + 1, end - idx - 1);
             }
-
-            _disableSelectionChangingEvent = false;
         }
 
         protected override async void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
@@ -348,13 +342,12 @@ namespace SourceGit.Views
 
             if (change.Property == RevisionProperty)
             {
-                _tree.Clear();
-                _searchResult.Clear();
+                _tree = null;
+                _searchResult = null;
+                Rows.Clear();
 
                 if (DataContext is ViewModels.CommitDetail { ActiveTabIndex: 2 } vm)
                     await ReloadTreeData(vm);
-                else
-                    Rows.Clear();
             }
         }
 
@@ -362,7 +355,7 @@ namespace SourceGit.Views
         {
             base.OnLoaded(e);
 
-            if (DataContext is ViewModels.CommitDetail vm && _tree.Count == 0)
+            if (DataContext is ViewModels.CommitDetail vm && _tree == null)
                 await ReloadTreeData(vm);
         }
 
@@ -396,35 +389,13 @@ namespace SourceGit.Views
 
         private async void OnRowsSelectionChanged(object sender, SelectionChangedEventArgs _)
         {
-            if (_disableSelectionChangingEvent || DataContext is not ViewModels.CommitDetail vm)
+            if (DataContext is not ViewModels.CommitDetail vm)
                 return;
 
             if (sender is ListBox { SelectedItem: ViewModels.RevisionFileTreeNode { IsFolder: false } node })
                 await vm.ViewRevisionFileAsync(node.Backend);
             else
                 await vm.ViewRevisionFileAsync(null);
-        }
-
-        private async Task<List<ViewModels.RevisionFileTreeNode>> GetChildrenOfTreeNodeAsync(ViewModels.RevisionFileTreeNode node)
-        {
-            if (!node.IsFolder)
-                return null;
-
-            if (node.Children.Count > 0)
-                return node.Children;
-
-            if (DataContext is not ViewModels.CommitDetail vm)
-                return null;
-
-            var objects = await vm.GetRevisionFilesUnderFolderAsync(node.Backend.Path + "/");
-            if (objects == null || objects.Count == 0)
-                return null;
-
-            foreach (var obj in objects)
-                node.Children.Add(new ViewModels.RevisionFileTreeNode() { Backend = obj });
-
-            SortNodes(node.Children);
-            return node.Children;
         }
 
         private void MakeRows(List<ViewModels.RevisionFileTreeNode> rows, List<ViewModels.RevisionFileTreeNode> nodes, int depth)
@@ -453,37 +424,26 @@ namespace SourceGit.Views
 
         private async Task ReloadTreeData(ViewModels.CommitDetail vm)
         {
-            if (_isReloadingTreeData)
+            if (vm.Commit == null)
                 return;
 
-            _isReloadingTreeData = true;
-
-            if (vm?.Commit == null)
-            {
-                Rows.Clear();
-                _isReloadingTreeData = false;
-                return;
-            }
-
+            // Each revision owns its tree, even if the previous query has not finished.
+            var tree = new List<ViewModels.RevisionFileTreeNode>();
+            _tree = tree;
             var objects = await vm.GetRevisionFilesUnderFolderAsync(null);
-            if (objects == null || objects.Count == 0)
-            {
-                Rows.Clear();
-                _isReloadingTreeData = false;
+            if (tree != _tree)
                 return;
-            }
 
             foreach (var obj in objects)
-                _tree.Add(new ViewModels.RevisionFileTreeNode { Backend = obj });
+                tree.Add(new ViewModels.RevisionFileTreeNode { Backend = obj });
 
-            SortNodes(_tree);
+            SortNodes(tree);
+            if (_searchResult != null)
+                return;
 
             var topTree = new List<ViewModels.RevisionFileTreeNode>();
-            MakeRows(topTree, _tree, 0);
-
-            Rows.Clear();
+            MakeRows(topTree, tree, 0);
             Rows.AddRange(topTree);
-            _isReloadingTreeData = false;
         }
 
         private ContextMenu CreateRevisionFileContextMenuByFolder(ViewModels.Repository repo, Models.Commit commit, string path)
@@ -784,9 +744,7 @@ namespace SourceGit.Views
         }
 
         private string _revision = string.Empty;
-        private List<ViewModels.RevisionFileTreeNode> _tree = [];
-        private bool _disableSelectionChangingEvent = false;
-        private List<ViewModels.RevisionFileTreeNode> _searchResult = [];
-        private bool _isReloadingTreeData = false;
+        private List<ViewModels.RevisionFileTreeNode> _tree = null;
+        private List<ViewModels.RevisionFileTreeNode> _searchResult = null;
     }
 }

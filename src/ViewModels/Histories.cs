@@ -308,6 +308,7 @@ namespace SourceGit.ViewModels
                 return;
             }
 
+            var navigationId = ++_navigationId;
             Task.Run(async () =>
             {
                 var c = await new Commands.QuerySingleCommit(_repo.FullPath, commitSHA)
@@ -316,6 +317,9 @@ namespace SourceGit.ViewModels
 
                 Dispatcher.UIThread.Post(() =>
                 {
+                    if (navigationId != _navigationId)
+                        return;
+
                     _ignoreSelectionChange = true;
                     SelectedCommits = [];
 
@@ -478,9 +482,10 @@ namespace SourceGit.ViewModels
             var head = _commits.Find(x => x.IsCurrentHead);
             if (head == null)
             {
+                var navigationId = ++_navigationId;
                 _searchCommitContext.Selected = null;
                 head = await new Commands.QuerySingleCommit(_repo.FullPath, "HEAD").GetResultAsync();
-                if (head != null)
+                if (head != null && navigationId == _navigationId)
                     DetailContext = new RevisionCompare(_repo, commit, head);
 
                 return null;
@@ -491,6 +496,7 @@ namespace SourceGit.ViewModels
 
         public void CompareWithWorktree(Models.Commit commit)
         {
+            _navigationId++;
             DetailContext = new RevisionCompare(_repo, commit, null);
         }
 
@@ -529,6 +535,8 @@ namespace SourceGit.ViewModels
             if (_ignoreSelectionChange)
                 return;
 
+            // Selecting a visible commit supersedes a lookup outside the loaded history.
+            _navigationId++;
             if (_selectedCommits.Count == 0)
             {
                 _searchCommitContext.Selected = null;
@@ -593,6 +601,7 @@ namespace SourceGit.ViewModels
         private Models.Bisect _bisect = null;
         private object _detailContext = Models.Null.Instance;
         private bool _ignoreSelectionChange = false;
+        private int _navigationId = 0;
 
         private bool _isSearchingCommits = false;
         private SearchCommitContext _searchCommitContext = null;

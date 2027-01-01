@@ -226,8 +226,8 @@ namespace SourceGit.Views
 
         private async void OnCopyAllCommitMessage(object sender, RoutedEventArgs e)
         {
-            if (DataContext is ViewModels.CommitDetail detail)
-                await this.CopyTextAsync(detail.FullMessage.Message);
+            if (FullMessage != null)
+                await this.CopyTextAsync(FullMessage.Message);
             e.Handled = true;
         }
 

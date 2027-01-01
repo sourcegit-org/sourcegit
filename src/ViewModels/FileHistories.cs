@@ -14,6 +14,50 @@ namespace SourceGit.ViewModels
         public bool CanOpenWithDefaultEditor { get; set; } = canOpenWithDefaultEditor;
     }
 
+    internal static class RevisionFileContent
+    {
+        internal static async Task<object> LoadAsync(string repo, string revision, Models.Object file)
+        {
+            if (file == null)
+                return null;
+
+            var path = file.Path;
+            if (file.Type == Models.ObjectType.Commit)
+            {
+                var root = Path.Combine(repo, path).Replace('\\', '/').TrimEnd('/');
+                return await new Commands.QuerySubmoduleRevision(root, file.SHA).GetResultAsync().ConfigureAwait(false);
+            }
+
+            if (file.Type != Models.ObjectType.Blob)
+                return null;
+
+            if (await new Commands.IsBinary(repo, revision, path).GetResultAsync().ConfigureAwait(false))
+            {
+                var decoder = ImageSource.GetDecoder(path);
+                if (decoder != Models.ImageDecoder.None)
+                {
+                    var source = await ImageSource.FromRevisionAsync(repo, revision, path, decoder).ConfigureAwait(false);
+                    return new Models.RevisionImageFile(path, source.Bitmap, source.Size);
+                }
+
+                var size = await new Commands.QueryFileSize(repo, path, revision).GetResultAsync().ConfigureAwait(false);
+                return new Models.RevisionBinaryFile(repo, path, revision, size);
+            }
+
+            await using var stream = await Commands.QueryFileContent.RunAsync(repo, revision, path).ConfigureAwait(false);
+            var content = await new StreamReader(stream).ReadToEndAsync().ConfigureAwait(false);
+            var lfs = Models.LFSObject.Parse(content);
+            if (lfs == null)
+                return new Models.RevisionTextFile() { FileName = path, Content = content };
+
+            var imgDecoder = ImageSource.GetDecoder(path);
+            if (imgDecoder != Models.ImageDecoder.None)
+                return new RevisionLFSImage(repo, path, lfs, imgDecoder);
+
+            return new Models.RevisionLFSObject() { Object = lfs };
+        }
+    }
+
     public class FileHistoriesSingleRevisionViewMode
     {
         public bool IsDiff
@@ -47,17 +91,13 @@ namespace SourceGit.ViewModels
         public FileHistoriesSingleRevision(string repo, Models.FileVersion revision, FileHistoriesSingleRevisionViewMode viewMode)
         {
             _repo = repo;
-            _file = revision.Path;
             _revision = revision;
             _viewMode = viewMode;
-            _viewContent = null;
-
             RefreshViewContent();
         }
 
         public void SetRevision(Models.FileVersion revision)
         {
-            _file = revision.Path;
             _revision = revision;
             RefreshViewContent();
         }
@@ -65,7 +105,7 @@ namespace SourceGit.ViewModels
         public async Task<bool> ResetToSelectedRevisionAsync()
         {
             return await new Commands.Checkout(_repo)
-                .FileWithRevisionAsync(_file, $"{_revision.SHA}")
+                .FileWithRevisionAsync(_revision.Path, _revision.SHA)
                 .ConfigureAwait(false);
         }
 
@@ -74,13 +114,13 @@ namespace SourceGit.ViewModels
             if (_viewContent is not FileHistoriesRevisionFile { CanOpenWithDefaultEditor: true })
                 return;
 
-            var fullPath = Native.OS.GetAbsPath(_repo, _file);
+            var fullPath = Native.OS.GetAbsPath(_repo, _revision.Path);
             var fileName = Path.GetFileNameWithoutExtension(fullPath) ?? "";
             var fileExt = Path.GetExtension(fullPath) ?? "";
             var tmpFile = Path.Combine(Path.GetTempPath(), $"{fileName}~{_revision.SHA.AsSpan(0, 10)}{fileExt}");
 
             await Commands.SaveRevisionFile
-                .RunAsync(_repo, _revision.SHA, _file, tmpFile)
+                .RunAsync(_repo, _revision.SHA, _revision.Path, tmpFile)
                 .ConfigureAwait(false);
 
             Native.OS.OpenWithDefaultEditor(tmpFile);
@@ -88,83 +128,35 @@ namespace SourceGit.ViewModels
 
         private void RefreshViewContent()
         {
+            var loadId = ++_loadId;
             if (_viewMode.IsDiff)
             {
                 ViewContent = new DiffContext(_repo, new(_revision), _viewContent as DiffContext);
                 return;
             }
 
+            var revision = _revision;
+            ViewContent = null;
             Task.Run(async () =>
             {
-                var objs = await new Commands.QueryRevisionObjects(_repo, _revision.SHA, _file)
+                var objects = await new Commands.QueryRevisionObjects(_repo, revision.SHA, revision.Path)
                     .GetResultAsync()
                     .ConfigureAwait(false);
 
-                if (objs.Count == 0)
+                var file = objects.Count > 0 ? objects[0] : null;
+                var content = await RevisionFileContent.LoadAsync(_repo, revision.SHA, file).ConfigureAwait(false);
+                Dispatcher.UIThread.Post(() =>
                 {
-                    Dispatcher.UIThread.Post(() => ViewContent = new FileHistoriesRevisionFile(_file));
-                    return;
-                }
-
-                var revisionContent = await GetRevisionFileContentAsync(objs[0]).ConfigureAwait(false);
-                Dispatcher.UIThread.Post(() => ViewContent = revisionContent);
+                    if (loadId == _loadId)
+                        ViewContent = new FileHistoriesRevisionFile(revision.Path, content, file?.Type == Models.ObjectType.Blob);
+                });
             });
         }
 
-        private async Task<object> GetRevisionFileContentAsync(Models.Object obj)
-        {
-            if (obj.Type == Models.ObjectType.Blob)
-            {
-                var isBinary = await new Commands.IsBinary(_repo, _revision.SHA, _file).GetResultAsync().ConfigureAwait(false);
-                if (isBinary)
-                {
-                    var imgDecoder = ImageSource.GetDecoder(_file);
-                    if (imgDecoder != Models.ImageDecoder.None)
-                    {
-                        var source = await ImageSource.FromRevisionAsync(_repo, _revision.SHA, _file, imgDecoder).ConfigureAwait(false);
-                        var image = new Models.RevisionImageFile(_file, source.Bitmap, source.Size);
-                        return new FileHistoriesRevisionFile(_file, image, true);
-                    }
-
-                    var size = await new Commands.QueryFileSize(_repo, _file, _revision.SHA).GetResultAsync().ConfigureAwait(false);
-                    var binaryFile = new Models.RevisionBinaryFile(_repo, _file, _revision.SHA, size);
-                    return new FileHistoriesRevisionFile(_file, binaryFile, true);
-                }
-
-                await using var contentStream = await Commands.QueryFileContent.RunAsync(_repo, _revision.SHA, _file).ConfigureAwait(false);
-                var content = await new StreamReader(contentStream).ReadToEndAsync();
-                var lfs = Models.LFSObject.Parse(content);
-                if (lfs != null)
-                {
-                    var imgDecoder = ImageSource.GetDecoder(_file);
-                    if (imgDecoder != Models.ImageDecoder.None)
-                    {
-                        var combined = new RevisionLFSImage(_repo, _file, lfs, imgDecoder);
-                        return new FileHistoriesRevisionFile(_file, combined, true);
-                    }
-
-                    var rlfs = new Models.RevisionLFSObject() { Object = lfs };
-                    return new FileHistoriesRevisionFile(_file, rlfs, true);
-                }
-
-                var txt = new Models.RevisionTextFile() { FileName = obj.Path, Content = content };
-                return new FileHistoriesRevisionFile(_file, txt, true);
-            }
-
-            if (obj.Type == Models.ObjectType.Commit)
-            {
-                var submoduleRoot = Path.Combine(_repo, _file).Replace('\\', '/').TrimEnd('/');
-                var module = await new Commands.QuerySubmoduleRevision(submoduleRoot, obj.SHA).GetResultAsync().ConfigureAwait(false);
-                return new FileHistoriesRevisionFile(_file, module);
-            }
-
-            return new FileHistoriesRevisionFile(_file);
-        }
-
         private string _repo = null;
-        private string _file = null;
         private Models.FileVersion _revision = null;
         private FileHistoriesSingleRevisionViewMode _viewMode = null;
+        private int _loadId = 0;
         private object _viewContent = null;
     }
 
@@ -202,17 +194,14 @@ namespace SourceGit.ViewModels
             ViewContent = new(_repo, new(_startPoint, _endPoint), _viewContent);
         }
 
-        public async Task<bool> SaveAsPatch(string saveTo)
+        public Task<bool> SaveAsPatch(string saveTo)
         {
-            return await Commands.SaveChangesAsPatch
-                .ProcessRevisionCompareChangesAsync(_repo, _changes, _startPoint.SHA, _endPoint.SHA, saveTo)
-                .ConfigureAwait(false);
+            return Commands.SaveChangesAsPatch.ProcessFileHistoryAsync(_repo, _startPoint, _endPoint, saveTo);
         }
 
         private string _repo = null;
         private Models.FileVersion _startPoint = null;
         private Models.FileVersion _endPoint = null;
-        private List<Models.Change> _changes = [];
         private DiffContext _viewContent = null;
     }
 

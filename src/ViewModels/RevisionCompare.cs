@@ -40,23 +40,27 @@ namespace SourceGit.ViewModels
 
         public bool CanResetToLeft
         {
-            get => !_repo.IsBare && _startPoint != null;
+            get => !_repo.IsBare && _startPoint is Models.Commit;
         }
 
         public bool CanResetToRight
         {
-            get => !_repo.IsBare && _endPoint != null;
+            get => !_repo.IsBare && _endPoint is Models.Commit;
         }
 
         public bool CanSaveAsPatch
         {
-            get => _startPoint != null && _endPoint != null;
+            get => _totalChanges > 0;
         }
 
         public int TotalChanges
         {
             get => _totalChanges;
-            private set => SetProperty(ref _totalChanges, value);
+            private set
+            {
+                if (SetProperty(ref _totalChanges, value))
+                    OnPropertyChanged(nameof(CanSaveAsPatch));
+            }
         }
 
         public List<Models.Change> VisibleChanges
@@ -111,18 +115,14 @@ namespace SourceGit.ViewModels
 
         public void SetTargets(Models.Commit l, Models.Commit r)
         {
-            var hashes = new HashSet<string>();
-            hashes.Add(l.SHA);
-            hashes.Add(r.SHA);
-
+            // Preserve the user's swap when the history refreshes the same pair.
             if (_startPoint is Models.Commit s &&
                 _endPoint is Models.Commit e &&
-                hashes.Contains(s.SHA) &&
-                hashes.Contains(e.SHA))
+                ((s.SHA == l.SHA && e.SHA == r.SHA) || (s.SHA == r.SHA && e.SHA == l.SHA)))
                 return;
 
-            _startPoint = l;
-            _endPoint = r;
+            StartPoint = l;
+            EndPoint = r;
             Refresh();
         }
 
@@ -140,9 +140,6 @@ namespace SourceGit.ViewModels
         public void Swap()
         {
             (StartPoint, EndPoint) = (_endPoint, _startPoint);
-            VisibleChanges = [];
-            ChangeSelection = new(null);
-            IsLoading = true;
             Refresh();
         }
 
@@ -309,6 +306,9 @@ namespace SourceGit.ViewModels
 
         public async Task SaveChangesAsPatchAsync(List<Models.Change> changes, string saveTo)
         {
+            if (!CanSaveAsPatch)
+                return;
+
             var succ = await Commands.SaveChangesAsPatch.ProcessRevisionCompareChangesAsync(_repo.FullPath, changes ?? _changes, GetSHA(_startPoint), GetSHA(_endPoint), saveTo);
             if (succ)
                 _repo.SendNotification(App.Text("SaveAsPatchSuccess"));
@@ -324,52 +324,42 @@ namespace SourceGit.ViewModels
             if (_changes == null)
                 return;
 
-            if (string.IsNullOrEmpty(_searchFilter))
-            {
-                VisibleChanges = _changes;
-            }
-            else
-            {
-                var visible = new List<Models.Change>();
-                foreach (var c in _changes)
-                {
-                    if (c.Path.Contains(_searchFilter, StringComparison.OrdinalIgnoreCase))
-                        visible.Add(c);
-                }
-
-                VisibleChanges = visible;
-            }
+            VisibleChanges = string.IsNullOrEmpty(_searchFilter)
+                ? _changes
+                : _changes.FindAll(c => c.Path.Contains(_searchFilter, StringComparison.OrdinalIgnoreCase));
         }
 
         private void Refresh()
         {
+            var loadId = ++_loadId;
+            var start = GetSHA(_startPoint);
+            var end = GetSHA(_endPoint);
+
+            // File actions must not use changes from the previous pair of revisions.
+            _changes = null;
+            VisibleChanges = [];
+            TotalChanges = 0;
+            ChangeSelection = new(null);
+            IsLoading = true;
+
             Task.Run(async () =>
             {
-                _changes = await new Commands.CompareRevisions(_repo.FullPath, GetSHA(_startPoint), GetSHA(_endPoint))
+                var changes = await new Commands.CompareRevisions(_repo.FullPath, start, end)
                     .ReadAsync()
                     .ConfigureAwait(false);
 
-                var visible = _changes;
-                if (!string.IsNullOrWhiteSpace(_searchFilter))
-                {
-                    visible = [];
-                    foreach (var c in _changes)
-                    {
-                        if (c.Path.Contains(_searchFilter, StringComparison.OrdinalIgnoreCase))
-                            visible.Add(c);
-                    }
-                }
-
                 Dispatcher.UIThread.Post(() =>
                 {
-                    TotalChanges = _changes.Count;
-                    VisibleChanges = visible;
+                    if (loadId != _loadId)
+                        return;
+
+                    _changes = changes;
+                    TotalChanges = changes.Count;
+                    RefreshVisible();
                     IsLoading = false;
 
                     if (VisibleChanges.Count > 0)
                         ChangeSelection = new(VisibleChanges.GetRange(0, 1));
-                    else
-                        ChangeSelection = new(null);
                 });
             });
         }
@@ -385,6 +375,7 @@ namespace SourceGit.ViewModels
         }
 
         private Repository _repo;
+        private int _loadId = 0;
         private bool _isLoading = true;
         private object _startPoint = null;
         private object _endPoint = null;

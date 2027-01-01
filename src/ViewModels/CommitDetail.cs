@@ -407,24 +407,17 @@ namespace SourceGit.ViewModels
 
         public async Task ViewRevisionFileAsync(Models.Object file)
         {
-            var obj = file ?? new Models.Object() { Path = string.Empty, Type = Models.ObjectType.None };
-            ViewRevisionFilePath = obj.Path;
+            var loadId = ++_viewRevisionFileLoadId;
+            ViewRevisionFilePath = file?.Path ?? string.Empty;
+            CanOpenRevisionFileWithDefaultEditor = file?.Type == Models.ObjectType.Blob;
+            ViewRevisionFileContent = null;
 
-            switch (obj.Type)
-            {
-                case Models.ObjectType.Blob:
-                    CanOpenRevisionFileWithDefaultEditor = true;
-                    await SetViewingBlobAsync(obj);
-                    break;
-                case Models.ObjectType.Commit:
-                    CanOpenRevisionFileWithDefaultEditor = false;
-                    await SetViewingCommitAsync(obj);
-                    break;
-                default:
-                    CanOpenRevisionFileWithDefaultEditor = false;
-                    ViewRevisionFileContent = null;
-                    break;
-            }
+            if (_commit == null)
+                return;
+
+            var content = await RevisionFileContent.LoadAsync(_repo.FullPath, _commit.SHA, file);
+            if (loadId == _viewRevisionFileLoadId)
+                ViewRevisionFileContent = content;
         }
 
         public async Task OpenRevisionFileAsync(string file, Models.ExternalTool tool)
@@ -453,10 +446,16 @@ namespace SourceGit.ViewModels
 
         private void Refresh()
         {
+            _cancellationSource?.Cancel();
+            _viewRevisionFileLoadId++;
             _requestingRevisionFiles = false;
             _revisionFiles = null;
 
+            FullMessage = null;
             SignInfo = null;
+            Changes = [];
+            VisibleChanges = Changes;
+            ChangeSelection = new(null);
             ViewRevisionFileContent = null;
             ViewRevisionFilePath = string.Empty;
             CanOpenRevisionFileWithDefaultEditor = false;
@@ -464,78 +463,57 @@ namespace SourceGit.ViewModels
             RevisionFileSearchSuggestion = null;
             ScrollOffset = Vector.Zero;
 
-            if (_commit == null)
-            {
-                Changes = [];
-                VisibleChanges = [];
-                ChangeSelection = new(null);
+            var commit = _commit;
+            if (commit == null)
                 return;
-            }
-
-            if (_cancellationSource is { IsCancellationRequested: false })
-                _cancellationSource.Cancel();
 
             _cancellationSource = new CancellationTokenSource();
             var token = _cancellationSource.Token;
 
+            // The selection can change while a completed query waits in the UI queue.
             Task.Run(async () =>
             {
-                var message = await new Commands.QueryCommitFullMessage(_repo.FullPath, _commit.SHA)
+                var message = await new Commands.QueryCommitFullMessage(_repo.FullPath, commit.SHA)
                     .GetResultAsync()
                     .ConfigureAwait(false);
                 var inlines = await ParseInlinesInMessageAsync(message).ConfigureAwait(false);
 
-                if (!token.IsCancellationRequested)
-                    Dispatcher.UIThread.Post(() =>
-                    {
-                        FullMessage = new Models.CommitFullMessage
-                        {
-                            Message = message,
-                            Inlines = inlines
-                        };
-                    });
+                Dispatcher.UIThread.Post(() =>
+                {
+                    if (!token.IsCancellationRequested)
+                        FullMessage = new Models.CommitFullMessage { Message = message, Inlines = inlines };
+                });
             }, token);
 
             Task.Run(async () =>
             {
-                var signInfo = await new Commands.QueryCommitSignInfo(_repo.FullPath, _commit.SHA, !_repo.HasAllowedSignersFile)
+                var signInfo = await new Commands.QueryCommitSignInfo(_repo.FullPath, commit.SHA, !_repo.HasAllowedSignersFile)
                     .GetResultAsync()
                     .ConfigureAwait(false);
 
-                if (!token.IsCancellationRequested)
-                    Dispatcher.UIThread.Post(() => SignInfo = signInfo);
+                Dispatcher.UIThread.Post(() =>
+                {
+                    if (!token.IsCancellationRequested)
+                        SignInfo = signInfo;
+                });
             }, token);
 
             Task.Run(async () =>
             {
-                var changes = await new Commands.CompareRevisions(_repo.FullPath, _commit.FirstParentToCompare, _commit.SHA)
+                var changes = await new Commands.CompareRevisions(_repo.FullPath, commit.FirstParentToCompare, commit.SHA)
                     .ReadAsync()
                     .ConfigureAwait(false);
 
-                var visible = changes;
-                if (!string.IsNullOrWhiteSpace(_searchChangeFilter))
+                Dispatcher.UIThread.Post(() =>
                 {
-                    visible = new List<Models.Change>();
-                    foreach (var c in changes)
-                    {
-                        if (c.Path.Contains(_searchChangeFilter, StringComparison.OrdinalIgnoreCase))
-                            visible.Add(c);
-                    }
-                }
+                    if (token.IsCancellationRequested)
+                        return;
 
-                if (!token.IsCancellationRequested)
-                {
-                    Dispatcher.UIThread.Post(() =>
-                    {
-                        Changes = changes;
-                        VisibleChanges = visible;
-
-                        if (visible.Count == 0)
-                            ChangeSelection = new(null);
-                        else
-                            ChangeSelection = new(VisibleChanges.GetRange(0, 1));
-                    });
-                }
+                    Changes = changes;
+                    RefreshVisibleChanges();
+                    if (VisibleChanges.Count > 0)
+                        ChangeSelection = new(VisibleChanges.GetRange(0, 1));
+                });
             }, token);
         }
 
@@ -600,26 +578,14 @@ namespace SourceGit.ViewModels
 
         private void RefreshVisibleChanges()
         {
-            if (string.IsNullOrEmpty(_searchChangeFilter))
-            {
-                VisibleChanges = _changes;
-            }
-            else
-            {
-                var visible = new List<Models.Change>();
-                foreach (var c in _changes)
-                {
-                    if (c.Path.Contains(_searchChangeFilter, StringComparison.OrdinalIgnoreCase))
-                        visible.Add(c);
-                }
-
-                VisibleChanges = visible;
-            }
+            VisibleChanges = string.IsNullOrEmpty(_searchChangeFilter)
+                ? _changes
+                : _changes.FindAll(c => c.Path.Contains(_searchChangeFilter, StringComparison.OrdinalIgnoreCase));
         }
 
         private void RefreshRevisionSearchSuggestion()
         {
-            if (!string.IsNullOrEmpty(_revisionFileSearchFilter))
+            if (_commit != null && !string.IsNullOrEmpty(_revisionFileSearchFilter))
             {
                 if (_revisionFiles == null)
                 {
@@ -637,7 +603,7 @@ namespace SourceGit.ViewModels
 
                         Dispatcher.UIThread.Post(() =>
                         {
-                            if (sha == Commit.SHA && _requestingRevisionFiles)
+                            if (sha == _commit?.SHA && _requestingRevisionFiles)
                             {
                                 _revisionFiles = files;
                                 _requestingRevisionFiles = false;
@@ -676,49 +642,6 @@ namespace SourceGit.ViewModels
             RevisionFileSearchSuggestion = suggestion;
         }
 
-        private async Task SetViewingBlobAsync(Models.Object file)
-        {
-            var isBinary = await new Commands.IsBinary(_repo.FullPath, _commit.SHA, file.Path).GetResultAsync();
-            if (isBinary)
-            {
-                var imgDecoder = ImageSource.GetDecoder(file.Path);
-                if (imgDecoder != Models.ImageDecoder.None)
-                {
-                    var source = await ImageSource.FromRevisionAsync(_repo.FullPath, _commit.SHA, file.Path, imgDecoder);
-                    ViewRevisionFileContent = new Models.RevisionImageFile(file.Path, source.Bitmap, source.Size);
-                }
-                else
-                {
-                    var size = await new Commands.QueryFileSize(_repo.FullPath, file.Path, _commit.SHA).GetResultAsync();
-                    ViewRevisionFileContent = new Models.RevisionBinaryFile(_repo.FullPath, file.Path, _commit.SHA, size);
-                }
-
-                return;
-            }
-
-            await using var contentStream = await Commands.QueryFileContent.RunAsync(_repo.FullPath, _commit.SHA, file.Path);
-            var content = await new StreamReader(contentStream).ReadToEndAsync();
-            var lfs = Models.LFSObject.Parse(content);
-            if (lfs != null)
-            {
-                var imgDecoder = ImageSource.GetDecoder(file.Path);
-                if (imgDecoder != Models.ImageDecoder.None)
-                    ViewRevisionFileContent = new RevisionLFSImage(_repo.FullPath, file.Path, lfs, imgDecoder);
-                else
-                    ViewRevisionFileContent = new Models.RevisionLFSObject() { Object = lfs };
-            }
-            else
-            {
-                ViewRevisionFileContent = new Models.RevisionTextFile() { FileName = file.Path, Content = content };
-            }
-        }
-
-        private async Task SetViewingCommitAsync(Models.Object file)
-        {
-            var submoduleRoot = Path.Combine(_repo.FullPath, file.Path).Replace('\\', '/').TrimEnd('/');
-            ViewRevisionFileContent = await new Commands.QuerySubmoduleRevision(submoduleRoot, file.SHA).GetResultAsync();
-        }
-
         [GeneratedRegex(@"\b(https?://|ftp://)[\w\d\._/\-~%@()+:?&=#!]*[\w\d/]")]
         private static partial Regex REG_URL_FORMAT();
 
@@ -740,6 +663,7 @@ namespace SourceGit.ViewModels
         private DiffContext _diffContext = null;
         private string _viewRevisionFilePath = string.Empty;
         private object _viewRevisionFileContent = null;
+        private int _viewRevisionFileLoadId = 0;
         private CancellationTokenSource _cancellationSource = null;
         private bool _requestingRevisionFiles = false;
         private List<string> _revisionFiles = null;
