@@ -77,9 +77,9 @@ namespace SourceGit.Models
                 return time.AddDays(-1);
 
             if (time.Month == 1)
-                return new DateTime(time.Year - 1, 12, 1).ToLocalTime().Date;
+                return new DateTime(time.Year - 1, 12, 1);
 
-            return new DateTime(time.Year, time.Month - 1, 1).ToLocalTime().Date;
+            return new DateTime(time.Year, time.Month - 1, 1);
         }
 
         private static readonly string[] s_weekdays = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"];
@@ -128,7 +128,7 @@ namespace SourceGit.Models
             }
             else
             {
-                normalized = new DateTime(time.Year, time.Month, 1).ToLocalTime().Date;
+                normalized = new DateTime(time.Year, time.Month, 1);
 
                 if (normalized < _minSampleTime)
                     _minSampleTime = normalized;
