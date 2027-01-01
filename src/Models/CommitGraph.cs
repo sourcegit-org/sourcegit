@@ -19,6 +19,9 @@ namespace SourceGit.Models
 
     public class CommitGraph
     {
+        public static Pen GrayedCurvePen { get; private set; } = new Pen(new SolidColorBrush(Colors.Gray, 0.4), 2);
+        public static Pen GrayedDotPen { get; private set; } = new Pen(Brushes.Gray, 2);
+
         public static void SetDefaultPens(double thickness = 2)
         {
             SetPens(s_defaultPenColors, thickness);
@@ -30,6 +33,8 @@ namespace SourceGit.Models
             for (var i = 0; i < colors.Count; i++)
                 pens[i] = new Pen(colors[i].ToUInt32(), thickness);
 
+            GrayedCurvePen = new Pen(new SolidColorBrush(Colors.Gray, 0.4), thickness);
+            GrayedDotPen = new Pen(Brushes.Gray, thickness);
             s_pens = pens;
             s_penCount = colors.Count;
         }
