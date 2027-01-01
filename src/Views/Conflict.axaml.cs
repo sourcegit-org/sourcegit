@@ -37,6 +37,14 @@ namespace SourceGit.Views
             e.Handled = true;
         }
 
+        private void OnMergeDefault(object sender, RoutedEventArgs e)
+        {
+            if (ViewModels.Preferences.Instance.UseExternalMergeToolByDefault)
+                OnMergeExternal(sender, e);
+            else
+                OnMerge(sender, e);
+        }
+
         private void OnMerge(object _, RoutedEventArgs e)
         {
             if (DataContext is ViewModels.Conflict vm)

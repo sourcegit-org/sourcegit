@@ -73,7 +73,7 @@
           </Button>
           <SplitButton Height="28"
                        Margin="8,0,0,0" Padding="8,0"
-                       Click="OnMerge"
+                       Click="OnMergeDefault"
                        IsVisible="{Binding State, Mode=OneWay, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static m:ConflictFileState.UnmergedText}}">
             <SplitButton.Styles>
               <Style Selector="SplitButton">
@@ -133,8 +133,16 @@
 
             <SplitButton.Flyout>
               <MenuFlyout Placement="BottomEdgeAlignedLeft">
+                <MenuItem Header="{DynamicResource Text.ChangeCM.Merge}"
+                          Click="OnMerge"
+                          IsVisible="{Binding Source={x:Static vm:Preferences.Instance}, Path=UseExternalMergeToolByDefault}">
+                  <MenuItem.Icon>
+                    <Path Width="12" Height="12" Data="{StaticResource Icons.Conflict}"/>
+                  </MenuItem.Icon>
+                </MenuItem>
                 <MenuItem Header="{DynamicResource Text.WorkingCopy.Conflicts.MergeExternal}"
-                          Click="OnMergeExternal">
+                          Click="OnMergeExternal"
+                          IsVisible="{Binding Source={x:Static vm:Preferences.Instance}, Path=UseExternalMergeToolByDefault, Converter={x:Static BoolConverters.Not}}">
                   <MenuItem.Icon>
                     <Path Width="12" Height="12" Data="{StaticResource Icons.OpenWith}"/>
                   </MenuItem.Icon>
@@ -142,10 +150,18 @@
               </MenuFlyout>
             </SplitButton.Flyout>
 
-            <StackPanel Orientation="Horizontal">
-              <Path Width="12" Height="12" Data="{StaticResource Icons.Conflict}" Fill="White"/>
-              <TextBlock Margin="6,0,0,0" Text="{DynamicResource Text.WorkingCopy.Conflicts.Merge}" Foreground="White"/>
-            </StackPanel>
+            <Grid>
+              <StackPanel Orientation="Horizontal"
+                          IsVisible="{Binding Source={x:Static vm:Preferences.Instance}, Path=UseExternalMergeToolByDefault, Converter={x:Static BoolConverters.Not}}">
+                <Path Width="12" Height="12" Data="{StaticResource Icons.Conflict}" Fill="White"/>
+                <TextBlock Margin="6,0,0,0" Text="{DynamicResource Text.WorkingCopy.Conflicts.Merge}" Foreground="White"/>
+              </StackPanel>
+              <StackPanel Orientation="Horizontal"
+                          IsVisible="{Binding Source={x:Static vm:Preferences.Instance}, Path=UseExternalMergeToolByDefault}">
+                <Path Width="12" Height="12" Data="{StaticResource Icons.OpenWith}" Fill="White"/>
+                <TextBlock Margin="6,0,0,0" Text="{DynamicResource Text.WorkingCopy.Conflicts.MergeExternal}" Foreground="White"/>
+              </StackPanel>
+            </Grid>
           </SplitButton>
         </StackPanel>
       </StackPanel>
