@@ -75,12 +75,8 @@
 
             <!-- Splitter -->
             <GridSplitter Grid.Column="1"
-                          MinWidth="1"
-                          HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
-                          Background="Transparent"
                           BorderThickness="1,0,0,0"
-                          BorderBrush="{DynamicResource Brush.Border2}"
-                          Focusable="False"/>
+                          BorderBrush="{DynamicResource Brush.Border2}"/>
 
             <v:SingleSideTextDiffPresenter Grid.Column="2"
                                            IsOld="False"

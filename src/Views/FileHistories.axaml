@@ -112,11 +112,7 @@
         </ListBox.ItemTemplate>
       </ListBox>
 
-      <GridSplitter Grid.Column="1"
-                    MinWidth="1"
-                    HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
-                    Background="Transparent"
-                    Focusable="False"/>
+      <GridSplitter Grid.Column="1"/>
 
       <ContentControl Grid.Column="2" Content="{Binding ViewContent}">
         <ContentControl.DataTemplates>

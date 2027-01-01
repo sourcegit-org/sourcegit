@@ -11,7 +11,7 @@
   <Grid SizeChanged="OnMainLayoutSizeChanged" Background="{DynamicResource Brush.SubPanel}">
     <Grid.ColumnDefinitions>
       <ColumnDefinition Width="{Binding Source={x:Static vm:Preferences.Instance}, Path=Layout.WorkingCopyLeftWidth, Mode=TwoWay}" MinWidth="300"/>
-      <ColumnDefinition Width="4"/>
+      <ColumnDefinition Width="Auto"/>
       <ColumnDefinition Width="*" MinWidth="470"/>
     </Grid.ColumnDefinitions>
 
@@ -170,10 +170,7 @@
 
       <!-- Splitter -->
       <GridSplitter Grid.Row="2"
-                    MinHeight="1"
-                    HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
-                    Background="{DynamicResource Brush.Border0}"
-                    Focusable="False"/>
+                    Background="{DynamicResource Brush.Border0}"/>
 
       <!-- Staged -->
       <Grid Grid.Row="3" RowDefinitions="27,*">
@@ -231,18 +228,14 @@
     </Grid>
 
     <GridSplitter Grid.Column="1"
-                  MinWidth="1"
-                  HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
-                  Background="Transparent"
                   BorderThickness="1,0,0,0"
-                  BorderBrush="{DynamicResource Brush.Border0}"
-                  Focusable="False"/>
+                  BorderBrush="{DynamicResource Brush.Border0}"/>
 
     <!-- Right -->
     <Grid Grid.Column="2" Margin="4,4,6,0">
       <Grid.RowDefinitions>
         <RowDefinition Height="*" MinHeight="100"/>
-        <RowDefinition Height="4"/>
+        <RowDefinition Height="Auto"/>
         <RowDefinition Height="128" MinHeight="100"/>
         <RowDefinition Height="40"/>
       </Grid.RowDefinitions>
@@ -272,10 +265,7 @@
       </Grid>
 
       <!-- Splitter -->
-      <GridSplitter Grid.Row="1" MinHeight="1"
-                    HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
-                    Background="Transparent"
-                    Focusable="False"/>
+      <GridSplitter Grid.Row="1"/>
 
       <!-- Commit Message -->
       <v:CommitMessageToolBox Grid.Row="2"
