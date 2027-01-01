@@ -1058,7 +1058,7 @@ Agregar manualmente un filtro del historial a una rama/etiqueta desactivará est
   <x:String x:Key="Text.Welcome.OpenTerminal" xml:space="preserve">Abrir Terminal</x:String>
   <x:String x:Key="Text.Welcome.RefreshStatus" xml:space="preserve">Actualizar Estado</x:String>
   <x:String x:Key="Text.Welcome.ScanDefaultCloneDir" xml:space="preserve">Reescanear Repositorios en el Directorio de Clonado por Defecto</x:String>
-  <x:String x:Key="Text.Welcome.Search" xml:space="preserve">Buscar Repositorios...</x:String>
+  <x:String x:Key="Text.Welcome.Search" xml:space="preserve">Buscar, cargar o abrir repositorios</x:String>
   <x:String x:Key="Text.Welcome.ToggleStatusCheck" xml:space="preserve">Checar estado de los repositorios cuando se abre la página de Bienvenida</x:String>
   <x:String x:Key="Text.WorkingCopy" xml:space="preserve">Cambios</x:String>
   <x:String x:Key="Text.WorkingCopy.AddToGitIgnore" xml:space="preserve">Git Ignore</x:String>

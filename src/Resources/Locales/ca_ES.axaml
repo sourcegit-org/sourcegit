@@ -1058,7 +1058,7 @@ Si afegiu manualment un filtre de l'historial de branca/etiqueta, aquesta opció
   <x:String x:Key="Text.Welcome.OpenTerminal" xml:space="preserve">Obre el terminal</x:String>
   <x:String x:Key="Text.Welcome.RefreshStatus" xml:space="preserve">Actualitza l'estat</x:String>
   <x:String x:Key="Text.Welcome.ScanDefaultCloneDir" xml:space="preserve">Torna a escanejar els repositoris al directori de clonació per defecte</x:String>
-  <x:String x:Key="Text.Welcome.Search" xml:space="preserve">Cerca repositoris...</x:String>
+  <x:String x:Key="Text.Welcome.Search" xml:space="preserve">Cerca, carrega o obre repositoris</x:String>
   <x:String x:Key="Text.Welcome.ToggleStatusCheck" xml:space="preserve">Comprova l'estat dels repositoris en obrir la pàgina de benvinguda</x:String>
   <x:String x:Key="Text.WorkingCopy" xml:space="preserve">Canvis locals</x:String>
   <x:String x:Key="Text.WorkingCopy.AddToGitIgnore" xml:space="preserve">Git Ignore</x:String>

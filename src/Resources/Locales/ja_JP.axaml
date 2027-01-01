@@ -1057,7 +1057,7 @@
   <x:String x:Key="Text.Welcome.OpenTerminal" xml:space="preserve">端末を開く</x:String>
   <x:String x:Key="Text.Welcome.RefreshStatus" xml:space="preserve">状態を再読み込み</x:String>
   <x:String x:Key="Text.Welcome.ScanDefaultCloneDir" xml:space="preserve">既定のクローンディレクトリ内のリポジトリを再スキャン</x:String>
-  <x:String x:Key="Text.Welcome.Search" xml:space="preserve">リポジトリを検索...</x:String>
+  <x:String x:Key="Text.Welcome.Search" xml:space="preserve">リポジトリを検索、読み込み、または開く</x:String>
   <x:String x:Key="Text.Welcome.ToggleStatusCheck" xml:space="preserve">ようこそページを開いたときにリポジトリの状態を確認</x:String>
   <x:String x:Key="Text.WorkingCopy" xml:space="preserve">ローカルの変更</x:String>
   <x:String x:Key="Text.WorkingCopy.AddToGitIgnore" xml:space="preserve">無視</x:String>

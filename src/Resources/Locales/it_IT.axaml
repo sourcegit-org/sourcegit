@@ -914,11 +914,15 @@ Aggiungere manualmente un filtro della cronologia per un branch o un tag disatti
   <x:String x:Key="Text.ScanRepositories.RootDir" xml:space="preserve">Cartella Principale:</x:String>
   <x:String x:Key="Text.ScanRepositories.UseCustomDir" xml:space="preserve">Scansiona un'altra cartella personalizzata</x:String>
   <x:String x:Key="Text.SelfUpdate" xml:space="preserve">Controlla Aggiornamenti...</x:String>
+  <x:String x:Key="Text.SelfUpdate.AutoUpdate" xml:space="preserve">Aggiorna Automaticamente</x:String>
+  <x:String x:Key="Text.SelfUpdate.AutoUpdateFailed" xml:space="preserve">Aggiornamento automatico non riuscito!</x:String>
   <x:String x:Key="Text.SelfUpdate.Available" xml:space="preserve">È disponibile una nuova versione del software:</x:String>
   <x:String x:Key="Text.SelfUpdate.CurrentVersion" xml:space="preserve">Versione Corrente: </x:String>
+  <x:String x:Key="Text.SelfUpdate.Downloading" xml:space="preserve">Download dell'aggiornamento in corso...</x:String>
   <x:String x:Key="Text.SelfUpdate.Error" xml:space="preserve">Errore durante il controllo degli aggiornamenti!</x:String>
   <x:String x:Key="Text.SelfUpdate.GotoDownload" xml:space="preserve">Scarica</x:String>
   <x:String x:Key="Text.SelfUpdate.IgnoreThisVersion" xml:space="preserve">Salta questa versione</x:String>
+  <x:String x:Key="Text.SelfUpdate.Installing" xml:space="preserve">Installazione dell'aggiornamento. SourceGit verrà riavviato...</x:String>
   <x:String x:Key="Text.SelfUpdate.ReleaseDate" xml:space="preserve">Data di Rilascio della Nuova Versione: </x:String>
   <x:String x:Key="Text.SelfUpdate.Title" xml:space="preserve">Aggiornamento Software</x:String>
   <x:String x:Key="Text.SelfUpdate.UpToDate" xml:space="preserve">Non ci sono aggiornamenti disponibili.</x:String>
@@ -1058,7 +1062,7 @@ Aggiungere manualmente un filtro della cronologia per un branch o un tag disatti
   <x:String x:Key="Text.Welcome.OpenTerminal" xml:space="preserve">Apri Terminale</x:String>
   <x:String x:Key="Text.Welcome.RefreshStatus" xml:space="preserve">Aggiorna Stato</x:String>
   <x:String x:Key="Text.Welcome.ScanDefaultCloneDir" xml:space="preserve">Riscansiona Repository nella Cartella Clone Predefinita</x:String>
-  <x:String x:Key="Text.Welcome.Search" xml:space="preserve">Cerca Repository...</x:String>
+  <x:String x:Key="Text.Welcome.Search" xml:space="preserve">Cerca, carica o apri repository</x:String>
   <x:String x:Key="Text.Welcome.ToggleStatusCheck" xml:space="preserve">Controlla lo stato dei repository all'apertura della Pagina di Benvenuto</x:String>
   <x:String x:Key="Text.WorkingCopy" xml:space="preserve">MODIFICHE LOCALI</x:String>
   <x:String x:Key="Text.WorkingCopy.AddToGitIgnore" xml:space="preserve">Git Ignore</x:String>

@@ -183,6 +183,21 @@ namespace SourceGit.Native
             ExternalTools = _backend.FindExternalTools();
         }
 
+        public static void StartDetached(string execFile)
+        {
+            try
+            {
+                var start = new ProcessStartInfo(execFile);
+                start.WorkingDirectory = Path.GetDirectoryName(execFile);
+                start.UseShellExecute = false;
+                Process.Start(start)?.Dispose();
+            }
+            catch (Exception e)
+            {
+                LogException(e);
+            }
+        }
+
         public static void SetupForWindow(Window window)
         {
             _backend.SetupWindow(window);

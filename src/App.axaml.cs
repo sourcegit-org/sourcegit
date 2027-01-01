@@ -234,6 +234,14 @@ namespace SourceGit
             else
                 Environment.Exit(exitCode);
         }
+
+        public static void Restart(string execFile)
+        {
+            if (Current is App app)
+                app._restartExecFile = execFile;
+
+            Quit(0);
+        }
         #endregion
 
         #region Overrides
@@ -514,6 +522,10 @@ namespace SourceGit
             {
                 _ipcChannel?.Dispose();
                 _ipcChannel = null;
+
+                // The new process must be started after the singleton lock has been released.
+                if (!string.IsNullOrEmpty(_restartExecFile))
+                    Native.OS.StartDetached(_restartExecFile);
             };
 
             _ipcChannel.MessageReceived += repo =>
@@ -527,6 +539,8 @@ namespace SourceGit
             };
 
 #if !DISABLE_UPDATE_DETECTION
+            _ = Models.SelfUpdater.CleanupLeftoversAsync();
+
             if (pref.ShouldCheck4UpdateOnStartup())
                 Check4Update();
 #endif
@@ -598,6 +612,7 @@ namespace SourceGit
 
         private Models.IpcChannel _ipcChannel = null;
         private ViewModels.Launcher _launcher = null;
+        private string _restartExecFile = null;
         private ResourceDictionary _activeLocale = null;
         private ResourceDictionary _themeOverrides = null;
         private ResourceDictionary _fontsOverrides = null;

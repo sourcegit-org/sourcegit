@@ -75,6 +75,32 @@ namespace SourceGit.Views
             Close();
         }
 
+        protected override void OnClosing(WindowClosingEventArgs e)
+        {
+            base.OnClosing(e);
+
+            if (DataContext is ViewModels.SelfUpdate vm)
+            {
+                // Replacing files can not be interrupted safely.
+                if (vm.IsInstalling)
+                    e.Cancel = true;
+                else
+                    vm.Cancel();
+            }
+        }
+
+        private async void AutoUpdate(object _, RoutedEventArgs e)
+        {
+            e.Handled = true;
+
+            if (DataContext is ViewModels.SelfUpdate vm)
+            {
+                var execFile = await vm.AutoUpdateAsync();
+                if (!string.IsNullOrEmpty(execFile))
+                    App.Restart(execFile);
+            }
+        }
+
         private void GotoDownload(object _, RoutedEventArgs e)
         {
             Native.OS.OpenBrowser("https://github.com/sourcegit-org/sourcegit/releases/latest");
