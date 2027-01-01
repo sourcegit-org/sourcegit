@@ -473,7 +473,6 @@ namespace SourceGit
                 return;
             }
 
-            Native.OS.SetupExternalTools();
             Models.AvatarManager.Instance.Start();
 
             if (this.TryGetFeature<IActivatableLifetime>() is { } activatable)
