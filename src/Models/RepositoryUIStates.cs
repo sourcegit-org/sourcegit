@@ -57,6 +57,18 @@ namespace SourceGit.Models
             set;
         } = CommitGraphHighlighting.All;
 
+        public bool CollapseAllMerges
+        {
+            get;
+            set;
+        } = false;
+
+        public List<string> ToggledMerges
+        {
+            get;
+            set;
+        } = [];
+
         public BranchSortMode LocalBranchSortMode
         {
             get;
