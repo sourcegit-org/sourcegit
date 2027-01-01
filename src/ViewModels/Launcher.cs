@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Threading.Tasks;
 
 using Avalonia.Collections;
 using Avalonia.Threading;
@@ -53,22 +55,49 @@ namespace SourceGit.ViewModels
             Pages = new AvaloniaList<LauncherPage>();
             AddNewTab();
 
+            _restoringStartup = true;
             var repos = ActiveWorkspace.Repositories.ToArray();
-            foreach (var repo in repos)
-                OpenRepositoryInTab(repo, null);
 
-            _ignoreIndexChange = false;
-
-            if (!TryOpenRepositoryFromPath(startupRepo))
+            if (TryOpenRepositoryFromPath(startupRepo))
+            {
+                if (repos.Length > 0)
+                    _deferredStartupRepos = repos;
+            }
+            else if (repos.Length > 0)
             {
                 var activeIdx = ActiveWorkspace.ActiveIdx;
-                if (activeIdx > 0 && activeIdx < Pages.Count)
-                    ActivePage = Pages[activeIdx];
-                else
-                    ActivePage = Pages[0];
+                if (activeIdx < 0 || activeIdx >= repos.Length)
+                    activeIdx = 0;
+
+                OpenRepositoryInTab(repos[activeIdx], null);
+
+                if (repos.Length > 1)
+                    _deferredStartupRepos = repos;
+            }
+            else
+            {
+                ActivePage = Pages[0];
             }
 
+            _ignoreIndexChange = false;
+            _restoringStartup = false;
             PostActivePageChanged();
+        }
+
+        public async Task StartInitialRefreshes()
+        {
+            _initialRefreshesStarted = true;
+            if (_activePage?.Data is Repository active)
+                active.RefreshInitial();
+
+            RestoreDeferredStartupTabs();
+
+            foreach (var page in new List<LauncherPage>(Pages))
+            {
+                await Task.Delay(100);
+                if (Pages.Contains(page) && page.Data is Repository repo)
+                    repo.RefreshInitial();
+            }
         }
 
         public bool TryOpenRepositoryFromPath(string repo)
@@ -125,6 +154,7 @@ namespace SourceGit.ViewModels
             if (to == null || to.IsActive)
                 return;
 
+            _deferredStartupRepos = null;
             _ignoreIndexChange = true;
 
             var pref = Preferences.Instance;
@@ -171,12 +201,7 @@ namespace SourceGit.ViewModels
             var toIdx = Pages.IndexOf(to);
             Pages.Move(fromIdx, toIdx);
 
-            _activeWorkspace.Repositories.Clear();
-            foreach (var p in Pages)
-            {
-                if (p.Data is Repository r)
-                    _activeWorkspace.Repositories.Add(r.FullPath);
-            }
+            SyncWorkspaceRepositories();
 
             _ignoreIndexChange = false;
             ActivePage = from;
@@ -284,17 +309,7 @@ namespace SourceGit.ViewModels
 
         public void OpenRepositoryInTab(string repo, LauncherPage page)
         {
-            var normalizedPath = repo.Replace('\\', '/').TrimEnd('/');
-            var node = Preferences.Instance.FindNode(normalizedPath) ?? new RepositoryNode
-            {
-                Id = normalizedPath,
-                Name = Path.GetFileName(normalizedPath),
-                Bookmark = 0,
-                IsRepository = true,
-                IsUnmanaged = true
-            };
-
-            OpenRepositoryInTab(node, null);
+            OpenRepositoryInTab(FindOrCreateNode(repo), null);
         }
 
         public void OpenRepositoryInTab(RepositoryNode node, LauncherPage page)
@@ -308,35 +323,9 @@ namespace SourceGit.ViewModels
                 }
             }
 
-            if (!Directory.Exists(node.Id))
-            {
-                ActivePage.Notifications.Add(new Models.Notification
-                {
-                    Group = node.Id,
-                    Message = "Repository does NOT exist any more. Please remove it.",
-                    IsError = true,
-                });
+            var repo = TryOpenRepository(node, true);
+            if (repo == null)
                 return;
-            }
-
-            var isBare = new Commands.IsBareRepository(node.Id).GetResult();
-            var gitDir = isBare ? node.Id : GetRepositoryGitDir(node.Id);
-            if (string.IsNullOrEmpty(gitDir))
-            {
-                ActivePage.Notifications.Add(new Models.Notification
-                {
-                    Group = node.Id,
-                    Message = "Given path is not a valid git repository!",
-                    IsError = true,
-                });
-                return;
-            }
-
-            if (node.IsUnmanaged)
-                node.LoadMinimalInfo(gitDir);
-
-            var repo = new Repository(isBare, node.Id, gitDir);
-            repo.Open();
 
             if (page == null)
             {
@@ -358,12 +347,7 @@ namespace SourceGit.ViewModels
                 page.Data = repo;
             }
 
-            _activeWorkspace.Repositories.Clear();
-            foreach (var p in Pages)
-            {
-                if (p.Data is Repository r)
-                    _activeWorkspace.Repositories.Add(r.FullPath);
-            }
+            SyncWorkspaceRepositories();
 
             if (_activePage == page)
                 PostActivePageChanged();
@@ -513,17 +497,153 @@ namespace SourceGit.ViewModels
             page.Data = null;
         }
 
+        private static RepositoryNode FindOrCreateNode(string repo)
+        {
+            var normalizedPath = repo.Replace('\\', '/').TrimEnd('/');
+            return Preferences.Instance.FindNode(normalizedPath) ?? new RepositoryNode
+            {
+                Id = normalizedPath,
+                Name = Path.GetFileName(normalizedPath),
+                Bookmark = 0,
+                IsRepository = true,
+                IsUnmanaged = true
+            };
+        }
+
+        private Repository TryOpenRepository(RepositoryNode node, bool showNotifications)
+        {
+            if (!Directory.Exists(node.Id))
+            {
+                if (showNotifications)
+                {
+                    ActivePage.Notifications.Add(new Models.Notification
+                    {
+                        Group = node.Id,
+                        Message = "Repository does NOT exist any more. Please remove it.",
+                        IsError = true,
+                    });
+                }
+
+                return null;
+            }
+
+            var isBare = new Commands.IsBareRepository(node.Id).GetResult();
+            var gitDir = isBare ? node.Id : GetRepositoryGitDir(node.Id);
+            if (string.IsNullOrEmpty(gitDir))
+            {
+                if (showNotifications)
+                {
+                    ActivePage.Notifications.Add(new Models.Notification
+                    {
+                        Group = node.Id,
+                        Message = "Given path is not a valid git repository!",
+                        IsError = true,
+                    });
+                }
+
+                return null;
+            }
+
+            if (node.IsUnmanaged)
+                node.LoadMinimalInfo(gitDir);
+
+            var repo = new Repository(isBare, node.Id, gitDir);
+            repo.Open(_restoringStartup);
+            return repo;
+        }
+
+        private void SyncWorkspaceRepositories()
+        {
+            if (_restoringStartup || _deferredStartupRepos != null)
+                return;
+
+            _activeWorkspace.Repositories.Clear();
+            foreach (var p in Pages)
+            {
+                if (p.Data is Repository r)
+                    _activeWorkspace.Repositories.Add(r.FullPath);
+            }
+        }
+
+        private void RestoreDeferredStartupTabs()
+        {
+            if (_deferredStartupRepos == null)
+                return;
+
+            var repos = _deferredStartupRepos;
+            _deferredStartupRepos = null;
+
+            _ignoreIndexChange = true;
+            _restoringStartup = true;
+
+            var insertIdx = 0;
+            foreach (var repoPath in repos)
+            {
+                if (string.IsNullOrEmpty(repoPath))
+                    continue;
+
+                var node = FindOrCreateNode(repoPath);
+                LauncherPage existing = null;
+                foreach (var p in Pages)
+                {
+                    if (p.Node.Id == node.Id)
+                    {
+                        existing = p;
+                        break;
+                    }
+                }
+
+                if (existing != null)
+                {
+                    insertIdx = Pages.IndexOf(existing) + 1;
+                    continue;
+                }
+
+                var repo = TryOpenRepository(node, false);
+                if (repo == null)
+                    continue;
+
+                if (Pages.Count == 1 && !Pages[0].Node.IsRepository && Pages[0].Popup == null)
+                {
+                    Pages[0].Node = node;
+                    Pages[0].Data = repo;
+                    ActivePage = Pages[0];
+                    insertIdx = 1;
+                }
+                else
+                {
+                    var page = new LauncherPage(node, repo);
+                    Pages.Insert(Math.Min(insertIdx, Pages.Count), page);
+                    insertIdx++;
+                }
+            }
+
+            _restoringStartup = false;
+            _ignoreIndexChange = false;
+
+            SyncWorkspaceRepositories();
+
+            if (_activePage is { Data: Repository activeRepo })
+                _activeWorkspace.ActiveIdx = _activeWorkspace.Repositories.IndexOf(activeRepo.FullPath);
+        }
+
         private void PostActivePageChanged()
         {
             if (_ignoreIndexChange)
                 return;
 
-            if (_activePage is { Data: Repository repo })
+            if (_deferredStartupRepos == null && _activePage is { Data: Repository repo })
                 _activeWorkspace.ActiveIdx = _activeWorkspace.Repositories.IndexOf(repo.FullPath);
+
+            if (!_restoringStartup && _initialRefreshesStarted && _activePage?.Data is Repository selected)
+                selected.RefreshInitial();
 
             CommandPalette = null;
         }
 
+        private string[] _deferredStartupRepos;
+        private bool _restoringStartup;
+        private bool _initialRefreshesStarted;
         private Workspace _activeWorkspace;
         private LauncherPage _activePage;
         private bool _ignoreIndexChange;
