@@ -1075,6 +1075,23 @@ namespace SourceGit.ViewModels
             }
         }
 
+        public List<string> GetCommitsAboveBranches(List<Models.Branch> branches)
+        {
+            if (SelectedViewIndex != 0 || _histories == null)
+                return null;
+
+            var heads = new List<string>();
+            foreach (var b in branches)
+                heads.Add(b.Head);
+
+            return _histories.GetCommitsAbove(heads);
+        }
+
+        public void NavigateToFirstExistingCommitDelayed(List<string> shas)
+        {
+            _navigateToCommitsDelayed = shas;
+        }
+
         public void SetCommitMessage(string message)
         {
             if (_workingCopy is not null)
@@ -1425,11 +1442,14 @@ namespace SourceGit.ViewModels
                         _histories.Commits = commits;
                         BisectState = _histories.UpdateBisectInfo();
 
-                        if (!string.IsNullOrEmpty(_navigateToCommitDelayed))
+                        if (_navigateToCommitsDelayed is { Count: > 0 } candidates)
+                            _histories.NavigateToFirstExisting(candidates);
+                        else if (!string.IsNullOrEmpty(_navigateToCommitDelayed))
                             NavigateToCommit(_navigateToCommitDelayed);
                     }
 
                     _navigateToCommitDelayed = string.Empty;
+                    _navigateToCommitsDelayed = null;
                 });
             }, token);
         }
@@ -2165,6 +2185,7 @@ namespace SourceGit.ViewModels
         private List<Models.Submodule> _submodules = [];
         private object _visibleSubmodules = null;
         private string _navigateToCommitDelayed = string.Empty;
+        private List<string> _navigateToCommitsDelayed = null;
 
         private bool _isAutoFetching = false;
         private Timer _autoFetchTimer = null;
