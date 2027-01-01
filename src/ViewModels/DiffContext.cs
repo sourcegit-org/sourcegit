@@ -214,12 +214,16 @@ namespace SourceGit.ViewModels
                 if (_option.Revisions[0].Equals("-R", StringComparison.Ordinal)) // `-R` means the old side is the working tree
                 {
                     var oldImage = await ImageSource.FromFileAsync(fullPath, imgDecoder).ConfigureAwait(false);
+                    imgDiff.HeadImage = oldImage.Bitmap;
+                    imgDiff.HeadFileSize = oldImage.Size;
                     imgDiff.Old = oldImage.Bitmap;
                     imgDiff.OldFileSize = oldImage.Size;
                 }
                 else
                 {
                     var oldImage = await ImageSource.FromRevisionAsync(_repo, _option.Revisions[0], oldPath, imgDecoder).ConfigureAwait(false);
+                    imgDiff.HeadImage = oldImage.Bitmap;
+                    imgDiff.HeadFileSize = oldImage.Size;
                     imgDiff.Old = oldImage.Bitmap;
                     imgDiff.OldFileSize = oldImage.Size;
                 }
@@ -239,22 +243,47 @@ namespace SourceGit.ViewModels
             }
             else if (_option.IsUnstaged) // Unstaged change compared to staged or HEAD
             {
+                imgDiff.IsUnstaged = true;
+
                 if (!oldPath.Equals("/dev/null", StringComparison.Ordinal))
                 {
-                    var oldImage = await ImageSource.FromRevisionAsync(_repo, string.Empty, oldPath, imgDecoder).ConfigureAwait(false);
-                    imgDiff.Old = oldImage.Bitmap;
-                    imgDiff.OldFileSize = oldImage.Size;
+                    var headImage = await ImageSource.FromRevisionAsync(_repo, "HEAD", oldPath, imgDecoder).ConfigureAwait(false);
+                    imgDiff.HeadImage = headImage.Bitmap;
+                    imgDiff.HeadFileSize = headImage.Size;
+                    imgDiff.Old = headImage.Bitmap;
+                    imgDiff.OldFileSize = headImage.Size;
+                }
+
+                var stagedPath = !oldPath.Equals("/dev/null", StringComparison.Ordinal) ? oldPath : _option.Path;
+                if (!string.IsNullOrEmpty(stagedPath) && !stagedPath.Equals("/dev/null", StringComparison.Ordinal))
+                {
+                    var stagedImage = await ImageSource.FromStagedAsync(_repo, stagedPath, imgDecoder).ConfigureAwait(false);
+                    if (stagedImage.Bitmap != null)
+                    {
+                        imgDiff.StagedImage = stagedImage.Bitmap;
+                        imgDiff.StagedFileSize = stagedImage.Size;
+                    }
                 }
 
                 var newImage = await ImageSource.FromFileAsync(fullPath, imgDecoder).ConfigureAwait(false);
                 imgDiff.New = newImage.Bitmap;
                 imgDiff.NewFileSize = newImage.Size;
+
+                if (imgDiff.StagedImage != null)
+                {
+                    imgDiff.IsComparingWithStaged = true;
+                }
             }
             else // Staged change compared to the last commit (HEAD)
             {
-                var oldImage = await ImageSource.FromRevisionAsync(_repo, "HEAD", oldPath, imgDecoder).ConfigureAwait(false);
-                imgDiff.Old = oldImage.Bitmap;
-                imgDiff.OldFileSize = oldImage.Size;
+                if (!oldPath.Equals("/dev/null", StringComparison.Ordinal))
+                {
+                    var oldImage = await ImageSource.FromRevisionAsync(_repo, "HEAD", oldPath, imgDecoder).ConfigureAwait(false);
+                    imgDiff.HeadImage = oldImage.Bitmap;
+                    imgDiff.HeadFileSize = oldImage.Size;
+                    imgDiff.Old = oldImage.Bitmap;
+                    imgDiff.OldFileSize = oldImage.Size;
+                }
 
                 var newImage = await ImageSource.FromRevisionAsync(_repo, string.Empty, _option.Path, imgDecoder).ConfigureAwait(false);
                 imgDiff.New = newImage.Bitmap;

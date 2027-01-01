@@ -57,6 +57,12 @@ namespace SourceGit.ViewModels
             return await Task.Run(() => LoadFromStream(stream, decoder)).ConfigureAwait(false);
         }
 
+        public static async Task<ImageSource> FromStagedAsync(string repo, string file, Models.ImageDecoder decoder)
+        {
+            await using var stream = await Commands.QueryFileContent.FromStagedAsync(repo, file).ConfigureAwait(false);
+            return await Task.Run(() => LoadFromStream(stream, decoder)).ConfigureAwait(false);
+        }
+
         public static async Task<ImageSource> FromLFSObjectAsync(string repo, Models.LFSObject lfs, Models.ImageDecoder decoder)
         {
             if (string.IsNullOrEmpty(lfs.Oid) || lfs.Size == 0)
