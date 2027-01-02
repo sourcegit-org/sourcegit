@@ -6,9 +6,10 @@ namespace SourceGit.Commands
 {
     public partial class QueryStagedChangesWithAmend : Command
     {
-        [GeneratedRegex(@"^:[\d]{6} ([\d]{6}) ([0-9a-f]{4,64}) [0-9a-f]{4,64} ([ADMT])\d{0,6}$")]
+        // The mode and object hash must both describe the parent entry being restored.
+        [GeneratedRegex(@"^:([\d]{6}) [\d]{6} ([0-9a-f]{4,64}) [0-9a-f]{4,64} ([ADMT])\d{0,6}$")]
         private static partial Regex REG_FORMAT1();
-        [GeneratedRegex(@"^:[\d]{6} ([\d]{6}) ([0-9a-f]{4,64}) [0-9a-f]{4,64} ([RC])\d{0,6}$")]
+        [GeneratedRegex(@"^:([\d]{6}) [\d]{6} ([0-9a-f]{4,64}) [0-9a-f]{4,64} ([RC])\d{0,6}$")]
         private static partial Regex REG_FORMAT2();
 
         public QueryStagedChangesWithAmend(string repo)

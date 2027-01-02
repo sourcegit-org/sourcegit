@@ -1,3 +1,4 @@
 [submodule "depends/AvaloniaEdit"]
 	path = depends/AvaloniaEdit
 	url = https://github.com/sourcegit-org/AvaloniaEdit.git
+	branch = patch-on-12.x
