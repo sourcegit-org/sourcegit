@@ -174,6 +174,15 @@ namespace SourceGit.Native
             }
         }
 
+        public void OpenWithChooser(string file)
+        {
+            // xdg-open has no equivalent of the Windows "Open with" dialog. There is no portable
+            // way to list candidate applications from here, so open the registered default and
+            // state plainly what happened instead of pretending a chooser appeared.
+            Models.Notification.Send(string.Empty, "Linux 没有系统级“打开方式”对话框，已使用默认程序打开；如需其它程序请用文件管理器。");
+            OpenWithDefaultEditor(file);
+        }
+
         public bool SupportSetSid()
         {
             return true;
